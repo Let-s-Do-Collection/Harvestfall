@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_post",
+  "textures": {
+    "pane": "harvestfall:block/sunscorched_window_pane_bottom",
+    "edge": "harvestfall:block/sunscorched_window_pane_side"
+  }
+}

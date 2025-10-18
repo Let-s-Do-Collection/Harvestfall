@@ -1,0 +1,49 @@
+/locate biome harvestfall:harvestfall
+/gamemode creative
+/locate biome harvestfall:harvestfall
+/tp @s -1983 63 -1797
+/locate biome harvestfall:harvestfall
+/tp @s -647 80 522
+/place feature harvestfall:sunsorched_tree
+/gamemode spectator
+/place feature harvestfall:sunsorched_tree
+/time set day
+/gamemode creative
+/gamemode spectator
+/give Dev harvestfall:mailbox
+/gamemode creative
+/give Dev harvestfall:dustwatch_banner
+/place feature minecraft:patch_grass
+/place feature harvestfall:patch_wheat_farmed
+/place feature harvestfall:mature_wheat
+/gamemode spectatorp
+/gamemode spectator
+/gamemode creative
+/place feature minecraft:patch_grass
+/place feature harvestfall:sunsorched_tree
+/time set day
+/gamemode spectator
+/place feature harvestfall:mature_wheat
+/place feature harvestfall:wheat_column
+/tp 1000 120 1000
+/gamemode spectator
+/tp 1200 120 1000
+/gamerule randomTickSpeed 3000
+/tp -12000 120 -1000
+/tp 10000 120 10000
+/tp -2494884 21 -29482
+/time set day
+/tp 12000 120 12000
+/tp 12000 120 1200
+/tp 1000 120 1000
+/tp 1000 120 1000222
+/tp 1000 120 100022
+/tp 1000 120 100021
+/tp 1000 120 10002
+/gamemode spectator
+/tp 1000 120 1000
+/locate biome harvestfall:harvestfall
+/tp @s 1444 56 458
+/tp 1000 120 1000
+/place feature harvestfall:sunscorched_tree
+/time set day

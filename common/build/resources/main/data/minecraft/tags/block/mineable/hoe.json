@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "harvestfall:sunscorched_leaves",
+    "harvestfall:spectral_pumpkin",
+    "harvestfall:spectral_jack_o_lantern",
+    "harvestfall:spectral_carved_pumpkin"
+  ]
+}

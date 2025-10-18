@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/praerie_grass_0",
+        "weight": 1
+      },
+      {
+        "model": "harvestfall:block/praerie_grass_1",
+        "weight": 1
+      },
+      {
+        "model": "harvestfall:block/praerie_grass_2",
+        "weight": 1
+      }
+    ]
+  }
+}

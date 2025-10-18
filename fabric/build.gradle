@@ -1,0 +1,194 @@
+plugins {
+    id "com.github.johnrengelman.shadow" version "8.0.0"
+    id "com.modrinth.minotaur" version "2.+"
+    id "com.matthewprenger.cursegradle" version "1.4.0"
+}
+
+architectury {
+    platformSetupLoomIde()
+    fabric()
+}
+
+loom {
+    accessWidenerPath = project(":common").loom.accessWidenerPath
+}
+
+def changelogText = rootProject.file("CHANGELOG.md").text
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentFabric.extendsFrom common
+
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+repositories {
+    maven { url = "https://maven.blamejared.com/" }
+    maven { url = "https://api.modrinth.com/maven" }
+    maven { url = "https://maven.terraformersmc.com" }
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
+    modImplementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
+    modImplementation "com.terraformersmc:modmenu:${rootProject.mod_menu_version}"
+
+
+    modApi include("me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_fabric_version}")
+    modApi "com.terraformersmc:biolith-fabric:${rootProject.biolith_version}"
+
+    modCompileOnlyApi("maven.modrinth:sodium:mc1.20.1-0.5.11")
+    modCompileOnlyApi("maven.modrinth:iris:1.7.5+1.20.1")
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
+}
+
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+}
+
+remapJar {
+    input.set shadowJar.archiveFile
+}
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN")
+    projectId = "harvestfall"
+    versionNumber = rootProject.mod_version
+    versionName = "${rootProject.archives_base_name}-${rootProject.mod_version} [${rootProject.minecraft_version}-fabric]"
+    versionType = "release"
+    changelog = rootProject.file("CHANGELOG.md").exists() ? rootProject.file("CHANGELOG.md").text : " "
+    gameVersions = [rootProject.minecraft_version]
+    loaders = ["fabric"]
+    uploadFile = remapJar
+    additionalFiles = [tasks.sourcesJar.archiveFile]
+
+    dependencies {
+        required.project "architectury-api"
+        required.project "cloth-config"
+        required.project "biolith"
+    }
+}
+
+curseforge {
+    apiKey = System.getenv("CURSEFORGE_API_KEY")
+    project {
+        id = "1124163"
+        releaseType = "release"
+        addGameVersion rootProject.minecraft_version
+        addGameVersion "Fabric"
+        mainArtifact(remapJar) {
+            displayName = "Harvestfall - ${rootProject.mod_version} - FABRIC - ${rootProject.minecraft_version}"
+            changelog = changelogText
+            changelogType = "markdown"
+        }
+
+        relations {
+            requiredDependency "architectury-api"
+            requiredDependency "cloth-config"
+            requiredDependency "biolith"
+
+        }
+    }
+}
+
+def escapeJson = { String s ->
+    if (s == null) return ""
+    s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "").replace("\n", "\\n")
+}
+
+tasks.register("releaseChangelog") {
+    group = "publishing"
+    description = "Send the latest changelog block to Discord"
+
+    doLast {
+        def discordWebhookUrl = (project.findProperty("webhook") ?: System.getenv("DISCORD_WEBHOOK_URL"))?.toString()?.trim()
+        if (!discordWebhookUrl) {
+            println "No Discord webhook set. Provide -Pwebhook=... or set DISCORD_WEBHOOK_URL"
+            return
+        }
+        println "Using Discord webhook: ${discordWebhookUrl.replaceAll('/api/webhooks/[^/]+/[^/]+$', '/api/webhooks/********/********')}"
+
+        def modName = (project.findProperty("modDisplayName") ?: "sleepy hollows").toString()
+        def versionLabel = rootProject.mod_version
+        def full = rootProject.file("CHANGELOG.md").exists() ? rootProject.file("CHANGELOG.md").text : ""
+        def m = (full =~ /(?s)(\[[^\]]+][\s\S]*?)(\n\*\*\*\n)/)
+        def block = m.find() ? m.group(1).trim() : full.trim()
+        if (block.length() > 1900) block = block.substring(0, 1900) + "…"
+
+        def linksMd = "[Modrinth](https://modrinth.com/mod/harvestfall)\n[CurseForge](https://www.curseforge.com/minecraft/mc-mods/harvestfall)"
+        def contentLine = "**${modName} ${versionLabel} has been released! 🎉**\n\nLearn about all changes and improvements below:"
+        def payload = """{
+  "username": "[Let’s Do] Assistant",
+"avatar_url": "https://raw.githubusercontent.com/Cursee-Development/Harvestfall/main/common/src/main/resources/pack.png",
+  "content": "${escapeJson(contentLine)}",
+    "embeds": [{
+    "title": "**Changelog**",
+    "description": "${escapeJson(block)}",
+    "fields": [
+      { "name": "**Download it on**", "value": "${escapeJson(linksMd)}", "inline": false }
+    ]
+  }],
+  "components": [{
+    "type": 1,
+    "components": [
+      { "type": 2, "style": 5, "label": "Download on Modrinth",   "url": "https://modrinth.com/mod/harvestfall" },
+      { "type": 2, "style": 5, "label": "Download on CurseForge", "url": "https://www.curseforge.com/minecraft/mc-mods/harvestfall" }
+    ]
+  }]
+}"""
+
+        if ((project.findProperty("dryRun") ?: "false").toString().toBoolean()) {
+            println "DRY RUN — would send payload:\n${payload}"
+            return
+        }
+
+        HttpURLConnection conn = null
+        try {
+            conn = (HttpURLConnection) new URL(discordWebhookUrl).openConnection()
+            conn.setRequestMethod("POST")
+            conn.setDoOutput(true)
+            byte[] body = payload.getBytes("UTF-8")
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.setRequestProperty("Content-Length", Integer.toString(body.length))
+            conn.getOutputStream().write(body)
+            int code = conn.getResponseCode()
+            String resp = ""
+            try {
+                resp = conn.getInputStream().getText("UTF-8")
+            } catch (IOException ignored) {
+                resp = conn.getErrorStream() != null ? conn.getErrorStream().getText("UTF-8") : ""
+            }
+            println "Discord webhook response: ${code} ${conn.getResponseMessage()}"
+            if (resp) println "Response body:\n${resp}"
+            if (code == 204) println "(204 No Content is success for Discord webhooks)"
+        } finally {
+            if (conn != null) conn.disconnect()
+        }
+    }
+}
+
+tasks.named("modrinth").configure {
+    finalizedBy(tasks.named("releaseChangelog"))
+}
+
+

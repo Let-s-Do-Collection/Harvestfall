@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/chiseled_sunbaked_stone",
+        "weight": 1
+      }
+    ]
+  }
+}

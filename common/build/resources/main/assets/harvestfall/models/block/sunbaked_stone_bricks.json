@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "harvestfall:block/sunbaked_stone_bricks"
+  }
+}

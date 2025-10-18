@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "harvestfall:sunscorched_log",
+    "harvestfall:stripped_sunscorched_log",
+    "harvestfall:sunscorched_wood",
+    "harvestfall:stripped_sunscorched_wood"
+  ]
+}

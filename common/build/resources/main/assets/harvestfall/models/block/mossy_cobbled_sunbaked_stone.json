@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "harvestfall:block/mossy_cobbled_sunbaked_stone"
+  }
+}

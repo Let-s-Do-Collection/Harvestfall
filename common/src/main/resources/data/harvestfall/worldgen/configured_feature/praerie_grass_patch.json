@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 14,
+          "data": {
+            "Name": "harvestfall:praerie_grass"
+          }
+        },
+        {
+          "weight": 4,
+          "data": {
+            "Name": "harvestfall:tall_praerie_grass",
+            "Properties": {
+              "half": "lower"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

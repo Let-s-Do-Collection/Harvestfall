@@ -1,0 +1,50 @@
+/locate biome harvestfall:harvestfall
+/tp 100210 120 100012
+/locate biome harvestfall:harvestfall
+/tp @s -232 67 186
+/gamerule randomTickSpeed 300
+/locate structure harvestfall:cemetary
+/tp @s -1808 ~ -1360
+/gamemode spectator
+/locate structure harvestfall:cemetary
+/tp @s -384 ~ -400
+/playsound harvestfall:welcome_to_harvestfall music p -288.02 96.00 -400.59 1 1
+/playsound harvestfall:welcome_to_harvestfall music Player349 -288.02 96.00 -400.59 1 1
+/enchant Player349 minecraft:smite 5
+/gamemode survival
+/locate biome harvestfall:harvestfall
+/tp @s 4 50 139
+/locate structure harvestfall:cemetary
+/tp @s 4128 ~ -5456
+/give Player500 minecraft:netherite_pickaxe
+/give Player500 minecraft:netherite_sword
+/enchant Player500 minecraft:smite 5
+/time set day
+/give Player989 minecraft:netherite_sword
+/enchant Player989 minecraft:sharpness 5
+/clear
+/tp 100000 120 10000
+/locate structure harvestfall:cemetary
+/tp @s 103504 ~ 4336
+/locate structure harvestfall:cemetary
+/tp @s -4880 ~ -4400
+/locate structure harvestfall:cemetary
+/tp @s -496 ~ -1344
+/locate structure harvestfall:cemetary
+/tp @s -496 ~ -1344
+/gamemode spectator
+/gamemode creative
+/locate structure harvestfall:cemetary
+/tp @s -496 ~ -1344
+/locate structure harvestfall:cemetary
+/tp @s -7536 ~ 6240
+/locate structure harvestfall:cemetary
+/tp @s -4512 ~ 64
+/locate structure harvestfall:cemetary
+/tp @s 7824 ~ -8496
+/kill cc77de5c-d5e2-4ce1-8454-805ad6db25f0
+/enchant Player355 minecraft:power 5
+/gamerule randomTickSpeed 3000
+/give Player618 minecraft:debug_stick
+/locate structure harvestfall:cemetary
+/tp @s -9152 ~ -2432

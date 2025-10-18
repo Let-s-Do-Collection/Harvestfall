@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "harvestfall:block/cobbled_sunbaked_stone"
+  }
+}

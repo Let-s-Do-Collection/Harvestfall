@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "harvestfall",
+  "version": "1.1.0",
+  "name": "Harvestfall",
+  "description": "A dry land scorched by endless sun, where abandoned farms and silent machines mark the end of the harvest age.",
+  "authors": [
+    "Satisfy"
+  ],
+  "contributors": [
+    "MissLilitu"
+  ],
+  "contact": {
+    "homepage": "https://github.com/Cursee-Development/Harvestfall",
+    "issues": "https://github.com/Cursee-Development/Harvestfall/issues"
+  },
+  "license": "Custom",
+  "icon": "pack.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.satisfy.harvestfall.fabric.HarvestfallFabric"
+    ],
+    "client": [
+      "net.satisfy.harvestfall.fabric.client.HarvestfallFabricClient"
+    ],
+    "modmenu": [
+      "net.satisfy.harvestfall.fabric.config.ModMenu"
+    ]
+  },
+  "mixins": [
+    "harvestfall.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.11",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "architectury": ">=13.0.8",
+    "fabric-api": ">=0.114.0"
+  }
+}

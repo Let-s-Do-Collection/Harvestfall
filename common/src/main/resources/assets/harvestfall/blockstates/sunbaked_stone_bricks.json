@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/sunbaked_stone_bricks",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "horseman": {
+    "maxHealth": 400.0,
+    "armor": 26.0,
+    "movementSpeed": 0.34,
+    "attackDamage": 16.0,
+    "attackKnockback": 0.0,
+    "loot": {
+      "horsemanLootItems": [
+        "harvestfall:lootbag:3"
+      ]
+    }
+  },
+  "fleeingPumpkinHead": {
+    "maxHealth": 100.0,
+    "armor": 22.0,
+    "movementSpeed": 0.43000000417232515
+  },
+  "infectedZombie": {
+    "maxHealth": 30.0,
+    "armor": 1.0,
+    "movementSpeed": 0.23000000417232513,
+    "attackDamage": 5.0
+  },
+  "weapons": {
+    "spectralToolSpeed": 8.0,
+    "spectralToolDamage": 5.0,
+    "raubbauToolSpeed": 6.0,
+    "raubbauToolDamage": 3.0
+  },
+  "armor": {
+    "enableDustwatchSetBonus": true
+  }
+}

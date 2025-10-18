@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "harvestfall:item/sunscorched_hanging_sign"
+  }
+}
