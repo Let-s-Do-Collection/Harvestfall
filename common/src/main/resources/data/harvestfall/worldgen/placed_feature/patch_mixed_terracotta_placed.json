@@ -1,15 +1,15 @@
 {
-  "feature": "harvestfall:mixed_dirt_patch",
+  "feature": "harvestfall:patch_mixed_dirt",
   "placement": [
     {
       "type": "minecraft:rarity_filter",
-      "chance": 34
+      "chance": 22
     },
     {
       "type": "minecraft:noise_threshold_count",
-      "noise_level": 0.25,
-      "below_noise": 0,
-      "above_noise": 1
+      "noise_level": -0.2,
+      "below_noise": 1,
+      "above_noise": 3
     },
     {
       "type": "minecraft:in_square"

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "tries": 80,
+    "xz_spread": 7,
+    "y_spread": 3,
+    "feature": {
+      "feature": "harvestfall:wheat",
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "blocks": [
+              "minecraft:dirt_path"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
