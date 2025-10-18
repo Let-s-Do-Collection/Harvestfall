@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_column",
-  "textures": {
-    "end": "harvestfall:block/sunscorched_log_top",
-    "side": "harvestfall:block/sunscorched_log"
-  }
-}

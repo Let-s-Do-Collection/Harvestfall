@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestfall:block/tall_bluff_grass_top_0"
-  }
-}
