@@ -53,9 +53,6 @@
   },
   "features": [
     [
-      "harvestfall:path_coarse_dirt",
-      "harvestfall:path_packed_mud_0",
-      "harvestfall:path_packed_mud_1"
     ],
     [
       "harvestfall:sunscorched_tree_placed",
@@ -74,10 +71,6 @@
       "minecraft:monster_room_deep"
     ],
     [
-      "harvestfall:harvested_field_0",
-      "harvestfall:harvested_field_1",
-      "harvestfall:harvested_field_2",
-      "harvestfall:harvested_field_3",
       "harvestfall:wheat_field_0",
       "harvestfall:wheat_field_1"
     ],
@@ -115,10 +108,7 @@
     [
       "minecraft:ore_infested",
       "harvestfall:sunbaked_stone_boulder_placed",
-      "harvestfall:sunbaked_stone_slabs_placed",
-      "harvestfall:patch_mixed_dirt_placed",
-      "harvestfall:patch_mixed_terracotta_placed",
-      "harvestfall:patch_coarse_dirt_edge_placed"
+      "harvestfall:sunbaked_stone_slabs_placed"
     ],
     [
       "minecraft:spring_water"],

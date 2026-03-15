@@ -18,6 +18,11 @@ public class TabRegistry {
             .icon(() -> new ItemStack(ObjectRegistry.SUNBAKED_STONE.get()))
             .title(Component.translatable("itemGroup.harvestfall").withStyle(ChatFormatting.ITALIC))
             .displayItems(((itemDisplayParameters, out) -> {
+                out.accept(ObjectRegistry.HAY_PILE.get());
+                out.accept(ObjectRegistry.DRIED_DIRT.get());
+                out.accept(ObjectRegistry.DRIED_DIRT_PATH.get());
+                out.accept(ObjectRegistry.DRIED_FARMLAND.get());
+                out.accept(ObjectRegistry.SPENT_FARMLAND.get());
                 out.accept(ObjectRegistry.SUNBAKED_STONE.get());
                 out.accept(ObjectRegistry.SUNBAKED_STONE_SLAB.get());
                 out.accept(ObjectRegistry.SUNBAKED_STONE_STAIRS.get());

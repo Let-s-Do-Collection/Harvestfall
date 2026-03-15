@@ -3,6 +3,9 @@ loaderVersion="[4,)"
 issueTrackerURL = "https://github.com/Cursee-Development/Harvestfall/issues"
 license = "Custom"
 
+[[mixins]]
+config = "harvestfall-neoforge.mixins.json"
+
 [[mods]]
 modId = "harvestfall"
 version = "${mod_version}"

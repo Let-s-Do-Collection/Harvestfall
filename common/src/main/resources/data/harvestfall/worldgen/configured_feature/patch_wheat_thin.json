@@ -2,8 +2,8 @@
   "type": "minecraft:random_patch",
   "config": {
     "tries": 32,
-    "xz_spread": 7,
-    "y_spread": 3,
+    "xz_spread": 8,
+    "y_spread": 2,
     "feature": {
       "feature": "harvestfall:wheat",
       "placement": [

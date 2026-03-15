@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_farmland",
+  "textures": {
+    "dirt": "harvestfall:block/dried_dirt",
+    "top": "harvestfall:block/dried_farmland"
+  }
+}

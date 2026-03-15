@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/dried_dirt",
+        "weight": 1
+      }
+    ]
+  }
+}

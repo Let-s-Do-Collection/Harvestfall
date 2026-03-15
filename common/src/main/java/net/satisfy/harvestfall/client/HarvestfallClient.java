@@ -21,7 +21,7 @@ import static net.satisfy.harvestfall.core.registry.ObjectRegistry.*;
 @Environment(EnvType.CLIENT)
 public class HarvestfallClient {
     public static void initClient() {
-        RenderTypeRegistry.register(RenderType.cutout(), PRAERIE_GRASS.get(), TALL_PRAERIE_GRASS.get(), SUNSCORCHED_WINDOW_PANE.get(), SUNTHORN_BLOSSOM.get(), BLUFF_GRASS.get(), TALL_BLUFF_GRASS.get(), SUNSCORCHED_DOOR.get(), SUNSCORCHED_TRAPDOOR.get(), SUNSCORCHED_SAPLING.get());
+        RenderTypeRegistry.register(RenderType.cutout(), PRAERIE_GRASS.get(), TALL_PRAERIE_GRASS.get(), SUNSCORCHED_WINDOW_PANE.get(), SUNTHORN_BLOSSOM.get(), BLUFF_GRASS.get(), TALL_BLUFF_GRASS.get(), SUNSCORCHED_DOOR.get(), SUNSCORCHED_TRAPDOOR.get(), SUNSCORCHED_SAPLING.get(), HAY_PILE.get());
 
         BlockEntityRendererRegistry.register(EntityTypeRegistry.MAILBOX.get(), MailBoxRenderer::new);
         BlockEntityRendererRegistry.register(EntityTypeRegistry.DUSTWATCH_BANNER.get(), DustwatchBannerRenderer::new);

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/dried_farmland",
+        "weight": 1
+      }
+    ]
+  }
+}

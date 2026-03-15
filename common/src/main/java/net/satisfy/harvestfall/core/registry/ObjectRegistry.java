@@ -20,10 +20,7 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.satisfy.harvestfall.Harvestfall;
-import net.satisfy.harvestfall.core.block.DustwatchBannerBlock;
-import net.satisfy.harvestfall.core.block.DustwatchWallBannerBlock;
-import net.satisfy.harvestfall.core.block.MailBoxBlock;
-import net.satisfy.harvestfall.core.block.WindowBlock;
+import net.satisfy.harvestfall.core.block.*;
 import net.satisfy.harvestfall.core.item.DustwatchBootsItem;
 import net.satisfy.harvestfall.core.item.DustwatchChestplateItem;
 import net.satisfy.harvestfall.core.item.DustwatchHelmetItem;
@@ -40,7 +37,7 @@ public class ObjectRegistry {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Harvestfall.MOD_ID, Registries.ITEM);
     public static final Registrar<Item> ITEM_REGISTRAR = ITEMS.getRegistrar();
 
-    public static final TreeGrower SUNSCORCHED_TREE = new TreeGrower("sunscorched_tree", Optional.empty(), Optional.of(configuredFeatureKey("sunscorched_tree_mid")), Optional.empty());
+    public static final TreeGrower SUNSCORCHED_TREE = new TreeGrower("sunscorched_tree", Optional.empty(), Optional.of(configuredFeatureKey("sunscorched_tree")), Optional.empty());
 
     public static final RegistrySupplier<Block> SUNBAKED_STONE = registerBlockWithBlockItem("sunbaked_stone", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)));
     public static final RegistrySupplier<Block> SUNBAKED_STONE_STAIRS = registerBlockWithBlockItem("sunbaked_stone_stairs", () -> new StairBlock(SUNBAKED_STONE.get().defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(SUNBAKED_STONE.get())));
@@ -85,10 +82,15 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Block> SUNSCORCHED_WINDOW_PANE = registerBlockWithBlockItem("sunscorched_window_pane", () -> new WindowBlock(BlockBehaviour.Properties.of().strength(0.2f).randomTicks().sound(SoundType.GLASS).noOcclusion().isViewBlocking((state, world, pos) -> false).isSuffocating((state, world, pos) -> false).mapColor(MapColor.GRASS).pushReaction(PushReaction.IGNORE)));
     public static final RegistrySupplier<Block> SUNSCORCHED_LEAVES = registerBlockWithBlockItem("sunscorched_leaves", () -> new LeavesBlock(BlockBehaviour.Properties.of().strength(0.2f).randomTicks().sound(SoundType.GRASS).noOcclusion().isViewBlocking((state, world, pos) -> false).isSuffocating((state, world, pos) -> false).mapColor(MapColor.GRASS)));
     public static final RegistrySupplier<Block> SUNSCORCHED_SAPLING = registerBlockWithBlockItem("sunscorched_sapling", () -> new SaplingBlock(SUNSCORCHED_TREE, BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_SAPLING)));
+    public static final RegistrySupplier<Block> HAY_PILE = registerBlockWithBlockItem("hay_pile", () -> new HayPileBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.HAY_BLOCK)));
+    public static final RegistrySupplier<Block> DRIED_DIRT = registerBlockWithBlockItem("dried_dirt", () -> new DriedDirtBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT)));
+    public static final RegistrySupplier<Block> DRIED_DIRT_PATH = registerBlockWithBlockItem("dried_dirt_path", () -> new DriedDirtPathBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT_PATH)));
+    public static final RegistrySupplier<Block> DRIED_FARMLAND = registerBlockWithBlockItem("dried_farmland", () -> new DriedFarmlandBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FARMLAND)));
+    public static final RegistrySupplier<Block> SPENT_FARMLAND = registerBlockWithBlockItem("spent_farmland", () -> new SpentFarmlandBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FARMLAND)));
 
     public static final RegistrySupplier<Block> MAILBOX = registerBlockWithBlockItem("mailbox", () -> new MailBoxBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
     public static final RegistrySupplier<Block> SUNTHORN_BLOSSOM = registerBlockWithBlockItem("sunthorn_blossom", () -> new TallGrassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY)));
-    public static final RegistrySupplier<Block> BLUFF_GRASS = registerBlockWithBlockItem("bluff_grass", () -> new TallGrassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.AZURE_BLUET)));
+    public static final RegistrySupplier<Block> BLUFF_GRASS = registerBlockWithBlockItem("bluff_grass", () -> new TallGrassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SHORT_GRASS)));
     public static final RegistrySupplier<Block> TALL_BLUFF_GRASS = registerBlockWithBlockItem("tall_bluff_grass", () -> new DoublePlantBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.TALL_GRASS)));
     public static final RegistrySupplier<Block> PRAERIE_GRASS = registerBlockWithBlockItem("praerie_grass", () -> new TallGrassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CORNFLOWER)));
     public static final RegistrySupplier<Block> TALL_PRAERIE_GRASS = registerBlockWithBlockItem("tall_praerie_grass", () -> new DoublePlantBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.TALL_GRASS)));
@@ -122,7 +124,6 @@ public class ObjectRegistry {
 
         return new ButtonBlock(BlockSetType.OAK, 30, properties);
     }
-
 
     public static Item.Properties getSettings() {
         return getSettings(settings -> {

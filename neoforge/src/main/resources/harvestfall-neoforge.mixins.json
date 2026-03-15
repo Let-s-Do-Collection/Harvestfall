@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "net.satisfy.harvestfall.neoforge.core.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "FogRendererMixin"
+  ],
+  "mixins": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
