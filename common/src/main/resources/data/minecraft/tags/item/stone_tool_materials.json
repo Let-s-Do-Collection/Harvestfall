@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "harvestfall:sunbaked",
-    "harvestfall:cobbled_sunbaked"
+    "harvestfall:sunbaked_stone",
+    "harvestfall:cobbled_sunbaked_stone"
   ]
 }

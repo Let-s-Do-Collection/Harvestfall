@@ -1,10 +1,10 @@
 {
   "values": [
-    "harvestfall:sunbaked_wall",
-    "harvestfall:cobbled_sunbaked_wall",
-    "harvestfall:sunbaked_brick_wall",
-    "harvestfall:mossy_sunbaked_brick_wall",
-    "harvestfall:mossy_cobbled_sunbaked_wall",
-    "harvestfall:mossy_sunbaked_wall"
+    "harvestfall:sunbaked_stone_wall",
+    "harvestfall:cobbled_sunbaked_stone_wall",
+    "harvestfall:sunbaked_stone_brick_wall",
+    "harvestfall:mossy_sunbaked_stone_brick_wall",
+    "harvestfall:mossy_cobbled_sunbaked_stone_wall",
+    "harvestfall:mossy_sunbaked_stone_wall"
   ]
 }

@@ -71,8 +71,6 @@
       "minecraft:monster_room_deep"
     ],
     [
-      "harvestfall:wheat_field_0",
-      "harvestfall:wheat_field_1"
     ],
     [
       "minecraft:ore_dirt",
@@ -111,12 +109,8 @@
       "harvestfall:sunbaked_stone_slabs_placed"
     ],
     [
-      "minecraft:spring_water"],
+    ],
     [
-      "minecraft:glow_lichen",
-      "harvestfall:bluff_grass_patch_placed",
-      "harvestfall:praerie_grass_patch_placed",
-      "harvestfall:praerie_flower_patch_placed"
     ],
     [
       "minecraft:freeze_top_layer"
