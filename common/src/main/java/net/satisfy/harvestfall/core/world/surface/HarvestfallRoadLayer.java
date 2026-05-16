@@ -9,6 +9,7 @@ public final class HarvestfallRoadLayer {
     private static final int MIN_ROUTE_SEPARATION = 52;
     private static final int PARALLEL_CHECK_STEP = 28;
     private static final int PARALLEL_CHECK_RADIUS = 112;
+    private static final int BRANCH_REGION_SIZE = 128;
     private static final double PRIMARY_PRIORITY_BIAS = 0.2D;
     private static final double SECONDARY_THRESHOLD = 0.55D;
 
@@ -32,7 +33,84 @@ public final class HarvestfallRoadLayer {
             return RoadSample.NONE;
         }
 
-        return new RoadSample(core, edge, (float) strongestRoute.influence);
+        return new RoadSample(core, edge, (float) strongestRoute.influence, strongestRoute.axis);
+    }
+
+    public static BranchSample sampleBranch(int x, int z) {
+        int regionX = floorDiv(x, BRANCH_REGION_SIZE);
+        int regionZ = floorDiv(z, BRANCH_REGION_SIZE);
+
+        for (int offsetX = -1; offsetX <= 1; offsetX++) {
+            for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+                BranchSample branchSample = sampleBranchRegion(x, z, regionX + offsetX, regionZ + offsetZ);
+                if (branchSample.type() != BranchType.NONE) {
+                    return branchSample;
+                }
+            }
+        }
+
+        return BranchSample.NONE;
+    }
+
+    private static BranchSample sampleBranchRegion(int x, int z, int regionX, int regionZ) {
+        long regionSeed = hash2D(regionX, regionZ);
+        int anchorX = (regionX * BRANCH_REGION_SIZE) + 20 + rangedInt(regionSeed ^ 0x9E3779B97F4A7C15L, 0, BRANCH_REGION_SIZE - 41);
+        int anchorZ = (regionZ * BRANCH_REGION_SIZE) + 20 + rangedInt(regionSeed ^ 0xBF58476D1CE4E5B9L, 0, BRANCH_REGION_SIZE - 41);
+
+        RoadSample anchorRoadSample = sample(anchorX, anchorZ);
+        if (anchorRoadSample.axis() == RoadAxis.NONE || anchorRoadSample.influence() < 0.28F) {
+            return BranchSample.NONE;
+        }
+
+        double typeNoise = unitDouble(regionSeed ^ 0x94D049BB133111EBL);
+        BranchType branchType;
+        if (typeNoise < 0.34D) {
+            branchType = BranchType.FARM;
+        } else if (typeNoise < 0.67D) {
+            branchType = BranchType.WINDMILL;
+        } else {
+            branchType = BranchType.HOUSE;
+        }
+
+        int side = unitDouble(regionSeed ^ 0xA24BAED4963EE407L) < 0.5D ? -1 : 1;
+        return sampleBranchShape(x, z, anchorX, anchorZ, anchorRoadSample.axis(), side, branchType);
+    }
+
+    private static BranchSample sampleBranchShape(int x, int z, int anchorX, int anchorZ, RoadAxis roadAxis, int side, BranchType branchType) {
+        int longitudinal;
+        int outward;
+
+        if (roadAxis == RoadAxis.VERTICAL) {
+            longitudinal = z - anchorZ;
+            outward = side * (x - anchorX);
+        } else {
+            longitudinal = x - anchorX;
+            outward = side * (z - anchorZ);
+        }
+
+        if (branchType == BranchType.FARM) {
+            if (outward >= 1 && outward <= 20 && longitudinal >= -9 && longitudinal <= 10) {
+                boolean marker = outward == 17 && longitudinal == 0;
+                return new BranchSample(branchType, false, true, marker);
+            }
+            return BranchSample.NONE;
+        }
+
+        if (outward >= 0 && outward <= 20) {
+            if (Math.abs(longitudinal) <= 1) {
+                return new BranchSample(branchType, true, false, false);
+            }
+            if (Math.abs(longitudinal) <= 3) {
+                return new BranchSample(branchType, false, true, false);
+            }
+        }
+
+        if (outward >= 20 && outward <= 23 && Math.abs(longitudinal) <= 4) {
+            boolean marker = outward == 21 && longitudinal == 0;
+            return new BranchSample(branchType, false, true, marker);
+        }
+
+        return BranchSample.NONE;
     }
 
     private static RouteSample selectStrongest(RouteSample first, RouteSample second, RouteSample third, RouteSample fourth) {
@@ -100,7 +178,7 @@ public final class HarvestfallRoadLayer {
         }
 
         double influence = (1.0D - clamp01(distance / edgeHalfWidth)) * widthProfile.influence * (continuous ? 1.0D : 0.92D);
-        return new RouteSample(distance, coreHalfWidth, edgeHalfWidth, influence);
+        return new RouteSample(distance, coreHalfWidth, edgeHalfWidth, influence, RoadAxis.VERTICAL);
     }
 
     private static RouteSample sampleHorizontalRoute(int x, int z, int spacing, int routeIndex, long familySeed, boolean continuous) {
@@ -124,7 +202,7 @@ public final class HarvestfallRoadLayer {
         }
 
         double influence = (1.0D - clamp01(distance / edgeHalfWidth)) * widthProfile.influence * (continuous ? 1.0D : 0.92D);
-        return new RouteSample(distance, coreHalfWidth, edgeHalfWidth, influence);
+        return new RouteSample(distance, coreHalfWidth, edgeHalfWidth, influence, RoadAxis.HORIZONTAL);
     }
 
     private static double sampleCoreHalfWidth(int axisCoordinate, long routeSeed, double coreScale) {
@@ -422,12 +500,29 @@ public final class HarvestfallRoadLayer {
         return quotient;
     }
 
-    public record RoadSample(boolean core, boolean edge, float influence) {
-        public static final RoadSample NONE = new RoadSample(false, false, 0.0F);
+    public enum RoadAxis {
+        NONE,
+        HORIZONTAL,
+        VERTICAL
     }
 
-    private record RouteSample(double distance, double coreHalfWidth, double edgeHalfWidth, double influence) {
-        private static final RouteSample NONE = new RouteSample(Double.MAX_VALUE, 0.0D, 0.0D, 0.0D);
+    public enum BranchType {
+        NONE,
+        FARM,
+        WINDMILL,
+        HOUSE
+    }
+
+    public record RoadSample(boolean core, boolean edge, float influence, RoadAxis axis) {
+        public static final RoadSample NONE = new RoadSample(false, false, 0.0F, RoadAxis.NONE);
+    }
+
+    public record BranchSample(BranchType type, boolean core, boolean dirt, boolean marker) {
+        public static final BranchSample NONE = new BranchSample(BranchType.NONE, false, false, false);
+    }
+
+    private record RouteSample(double distance, double coreHalfWidth, double edgeHalfWidth, double influence, RoadAxis axis) {
+        private static final RouteSample NONE = new RouteSample(Double.MAX_VALUE, 0.0D, 0.0D, 0.0D, RoadAxis.NONE);
     }
 
     private record WidthProfile(double coreScale, double edgeScale, double influence) {

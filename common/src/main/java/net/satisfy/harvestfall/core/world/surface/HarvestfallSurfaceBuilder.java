@@ -5,6 +5,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -33,10 +34,15 @@ public class HarvestfallSurfaceBuilder extends BiolithSurfaceBuilder {
             roadSample = HarvestfallRoadLayer.RoadSample.NONE;
         }
 
+        HarvestfallRoadLayer.BranchSample branchSample = cliff ? HarvestfallRoadLayer.BranchSample.NONE : HarvestfallRoadLayer.sampleBranch(x, z);
+        if (terrainRoughness >= 4 && branchSample.type() != HarvestfallRoadLayer.BranchType.NONE) {
+            branchSample = HarvestfallRoadLayer.BranchSample.NONE;
+        }
+
         RandomSource localRandom = RandomSource.create(HarvestfallRoadLayer.hash2D(x, z) ^ 0x6A09E667F3BCC909L);
         int soilDepth = 2 + localRandom.nextInt(2);
         int soilStartY = Math.max(1, topY - soilDepth + 1);
-        boolean placeRoadsideMarker = roadSample.edge() && shouldPlaceRoadsideMarker(x, z);
+        BlockState markerState = markerState(branchSample.type());
 
         for (int y = 0; y <= topY; y++) {
             if (column.getBlock(y).is(Blocks.DEEPSLATE)) {
@@ -46,24 +52,29 @@ public class HarvestfallSurfaceBuilder extends BiolithSurfaceBuilder {
             boolean exposed = y == topY || column.getBlock(y + 1).isAir();
 
             if (y == topY) {
-                if (roadSample.core()) {
+                if (branchSample.core()) {
+                    column.setBlock(y, ObjectRegistry.DRIED_DIRT_PATH.get().defaultBlockState());
+                } else if (branchSample.dirt()) {
+                    column.setBlock(y, ObjectRegistry.DRIED_DIRT.get().defaultBlockState());
+                } else if (roadSample.core()) {
                     column.setBlock(y, ObjectRegistry.DRIED_DIRT_PATH.get().defaultBlockState());
                 } else if (roadSample.edge()) {
                     column.setBlock(y, ObjectRegistry.DRIED_DIRT.get().defaultBlockState());
-                    if (placeRoadsideMarker && y < chunk.getMaxBuildHeight() - 1 && column.getBlock(y + 1).isAir()) {
-                        column.setBlock(y + 1, Blocks.RED_WOOL.defaultBlockState());
-                    }
                 } else if (cliff) {
                     column.setBlock(y, localRandom.nextInt(100) < 35 ? ObjectRegistry.COBBLED_SUNBAKED_STONE.get().defaultBlockState() : ObjectRegistry.SUNBAKED_STONE.get().defaultBlockState());
                 } else {
                     column.setBlock(y, Blocks.GRASS_BLOCK.defaultBlockState());
                 }
+
+                if (branchSample.marker() && markerState != null && y < chunk.getMaxBuildHeight() - 1 && column.getBlock(y + 1).isAir()) {
+                    column.setBlock(y + 1, markerState);
+                }
                 continue;
             }
 
             if (y >= soilStartY) {
-                if (roadSample.influence() > 0.08F) {
-                    column.setBlock(y, localRandom.nextInt(100) < (roadSample.core() ? 8 : 14) ? Blocks.ROOTED_DIRT.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState());
+                if (branchSample.type() != HarvestfallRoadLayer.BranchType.NONE || roadSample.influence() > 0.08F) {
+                    column.setBlock(y, localRandom.nextInt(100) < ((branchSample.core() || roadSample.core()) ? 8 : 14) ? Blocks.ROOTED_DIRT.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState());
                     continue;
                 }
 
@@ -92,36 +103,17 @@ public class HarvestfallSurfaceBuilder extends BiolithSurfaceBuilder {
         }
     }
 
-    private static boolean shouldPlaceRoadsideMarker(int x, int z) {
-        int chunkX = x >> 4;
-        int chunkZ = z >> 4;
-        int regionSize = 2 + (int) Math.floor(unitDouble(HarvestfallRoadLayer.hash2D(chunkX >> 2, chunkZ >> 2) ^ 0x94D049BB133111EBL) * 3.0D);
-        int regionX = floorDiv(chunkX, regionSize);
-        int regionZ = floorDiv(chunkZ, regionSize);
-        long regionSeed = HarvestfallRoadLayer.hash2D(regionX, regionZ);
-
-        int selectedChunkX = (regionX * regionSize) + (int) Math.floor(unitDouble(regionSeed ^ 0xBF58476D1CE4E5B9L) * regionSize);
-        int selectedChunkZ = (regionZ * regionSize) + (int) Math.floor(unitDouble(regionSeed ^ 0xD6E8FEB86659FD93L) * regionSize);
-        if (chunkX != selectedChunkX || chunkZ != selectedChunkZ) {
-            return false;
+    private static BlockState markerState(HarvestfallRoadLayer.BranchType branchType) {
+        if (branchType == HarvestfallRoadLayer.BranchType.FARM) {
+            return Blocks.BLUE_WOOL.defaultBlockState();
         }
-
-        int targetLocalX = 1 + (int) Math.floor(unitDouble(regionSeed ^ 0x9E3779B97F4A7C15L) * 14.0D);
-        int targetLocalZ = 1 + (int) Math.floor(unitDouble(regionSeed ^ 0xA24BAED4963EE407L) * 14.0D);
-        return (x & 15) == targetLocalX && (z & 15) == targetLocalZ;
-    }
-
-    private static double unitDouble(long seed) {
-        return (double) ((seed >>> 11) & ((1L << 53) - 1)) / (double) (1L << 53);
-    }
-
-    private static int floorDiv(int value, int divisor) {
-        int quotient = value / divisor;
-        int remainder = value % divisor;
-        if (remainder != 0 && ((remainder < 0) != (divisor < 0))) {
-            quotient--;
+        if (branchType == HarvestfallRoadLayer.BranchType.WINDMILL) {
+            return Blocks.GREEN_WOOL.defaultBlockState();
         }
-        return quotient;
+        if (branchType == HarvestfallRoadLayer.BranchType.HOUSE) {
+            return Blocks.PURPLE_WOOL.defaultBlockState();
+        }
+        return null;
     }
 
     private static int sampleLocalSlope(ChunkAccess chunk, int localX, int localZ, int topY) {
