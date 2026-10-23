@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "harvestfall:block/mesquite_pressure_plate"
+    },
+    "powered=true": {
+      "model": "harvestfall:block/mesquite_pressure_plate_down"
+    }
+  }
+}

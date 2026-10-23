@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "harvestfall:item/mesquite_sapling"
+  }
+}

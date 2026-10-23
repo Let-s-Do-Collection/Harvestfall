@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "harvestfall:block/mesquite_planks",
+    "top": "harvestfall:block/mesquite_planks",
+    "side": "harvestfall:block/mesquite_planks"
+  }
+}

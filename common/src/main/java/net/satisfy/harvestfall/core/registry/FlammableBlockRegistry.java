@@ -11,16 +11,16 @@ import static net.satisfy.harvestfall.core.registry.ObjectRegistry.*;
 public class FlammableBlockRegistry {
     public static void init() {
         addFlammable(5, 20,
-                SUNSCORCHED_PLANKS.get(), SUNSCORCHED_SLAB.get(), SUNSCORCHED_STAIRS.get(),
-                SUNSCORCHED_FENCE.get(), SUNSCORCHED_FENCE_GATE.get(), SUNSCORCHED_WINDOW_PANE.get()
+                MESQUITE_PLANKS.get(), MESQUITE_SLAB.get(), MESQUITE_STAIRS.get(),
+                MESQUITE_FENCE.get(), MESQUITE_FENCE_GATE.get(), MESQUITE_WINDOW_PANE.get()
         );
 
         addFlammable(5, 5,
-                SUNSCORCHED_LOG.get(), SUNSCORCHED_WOOD.get(), STRIPPED_SUNSCORCHED_LOG.get(), STRIPPED_SUNSCORCHED_WOOD.get()
+                MESQUITE_LOG.get(), MESQUITE_WOOD.get(), STRIPPED_MESQUITE_LOG.get(), STRIPPED_MESQUITE_WOOD.get()
         );
 
         addFlammable(30, 60,
-                SUNSCORCHED_LEAVES.get()
+                MESQUITE_LEAVES.get()
         );
     }
 

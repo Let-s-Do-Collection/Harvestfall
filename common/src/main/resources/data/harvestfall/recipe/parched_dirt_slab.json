@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": { "item": "harvestfall:parched_dirt" }
+  },
+  "result": {
+    "id": "harvestfall:parched_dirt_slab",
+    "count": 6
+  }
+}

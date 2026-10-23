@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "UUU",
+    "#B#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "B": {
+      "item": "minecraft:chest"
+    },
+    "U": {
+      "item": "harvestfall:mesquite_slab"
+    }
+  },
+  "result": {
+    "id": "harvestfall:mesquite_cabinet",
+    "count": 2
+  }
+}

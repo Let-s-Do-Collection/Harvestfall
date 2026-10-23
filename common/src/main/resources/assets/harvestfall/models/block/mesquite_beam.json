@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "harvestfall:block/mesquite_beam_top",
+    "side": "harvestfall:block/mesquite_beam_side"
+  }
+}

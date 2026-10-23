@@ -1,0 +1,9 @@
+{
+  "parent": "harvestfall:block/template_desk_single",
+  "textures": {
+    "0": "harvestfall:block/mesquite_table",
+    "1": "harvestfall:block/mesquite_cabinet_top",
+    "2": "harvestfall:block/mesquite_table",
+    "particle": "harvestfall:block/mesquite_table"
+  }
+}

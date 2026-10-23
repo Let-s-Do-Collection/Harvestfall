@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "harvestfall:block/cobbled_sunbaked_stone",
-    "side": "harvestfall:block/cobbled_sunbaked_stone",
-    "top": "harvestfall:block/cobbled_sunbaked_stone"
-  }
-}

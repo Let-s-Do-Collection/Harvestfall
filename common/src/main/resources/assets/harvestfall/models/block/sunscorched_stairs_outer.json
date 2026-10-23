@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "harvestfall:block/sunscorched_planks",
-    "top": "harvestfall:block/sunscorched_planks",
-    "side": "harvestfall:block/sunscorched_planks"
-  }
-}

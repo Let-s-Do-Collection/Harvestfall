@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/mossy_caliche_bricks",
+        "weight": 1
+      }
+    ]
+  }
+}

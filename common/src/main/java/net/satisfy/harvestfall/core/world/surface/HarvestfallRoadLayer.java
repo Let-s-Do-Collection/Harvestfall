@@ -1,430 +1,614 @@
 package net.satisfy.harvestfall.core.world.surface;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.LongFunction;
+
 public final class HarvestfallRoadLayer {
 
-    private static final int PRIMARY_SPACING = 184;
-    private static final int SECONDARY_SPACING = 296;
-    private static final int SECONDARY_NODE_SPACING = 344;
-    private static final int SECONDARY_EDGE_FADE = 18;
-    private static final int MIN_ROUTE_SEPARATION = 52;
-    private static final int PARALLEL_CHECK_STEP = 28;
-    private static final int PARALLEL_CHECK_RADIUS = 112;
-    private static final int BRANCH_REGION_SIZE = 128;
-    private static final double PRIMARY_PRIORITY_BIAS = 0.2D;
-    private static final double SECONDARY_THRESHOLD = 0.55D;
+    private static final int SITE_CELL = 168;
+    private static final int SITE_MARGIN = 22;
+    private static final int SITE_SEARCH = 2;
+    private static final double WARP_SCALE = 220.0D;
+    private static final double WARP_AMPLITUDE = 38.0D;
+    private static final double WARP_MEANDER_SCALE = 78.0D;
+    private static final double WARP_MEANDER_AMPLITUDE = 24.0D;
+    private static final double WARP_DETAIL_SCALE = 57.0D;
+    private static final double WARP_DETAIL_AMPLITUDE = 4.0D;
+    private static final double EDGE_TOLERANCE = 0.75D;
+
+    private static final double ROAD_FADE = 1.5D;
+    private static final double BORDER_WIDTH = 1.0D;
+    private static final double MIN_HALF_WIDTH = 1.75D;
+    private static final double ROAD_MAX_HALF_WIDTH = 2.5D;
+    private static final double FIELD_START = ROAD_MAX_HALF_WIDTH + BORDER_WIDTH + 1.75D;
+    private static final double HEDGE_HALF_WIDTH = 0.75D;
+    private static final double STRIPE_CHANCE = 0.5D;
+    private static final double ROUTE_REACH = 70.0D;
+    private static final int PLOT_MIN = 3;
+    private static final int PLOT_MAX = 5;
+    private static final double PLOT_MIN_RADIUS = 26.0D;
+    private static final double PLOT_MAX_RADIUS = 42.0D;
+    private static final double PLOT_WOBBLE = 0.22D;
+    private static final double PLOT_RAGGED = 0.06D;
+    private static final double PLOT_YARD_KEEP = 8.0D;
+    private static final double PLOT_SPREAD = 8.0D;
+    private static final double PLOT_GAP = 2.0D;
+    private static final double PLOT_PACKING = 0.8D;
+    private static final double PLOT_DRIVE_GAP = 0.6D;
+    private static final double PLOT_ROAD_OVERLAP = 0.2D;
+
+    private static final double FARM_CHANCE = 0.84D;
+    private static final double FARM_SETBACK = 31.0D;
+    private static final double FARM_MIN_SITE_DISTANCE = 44.0D;
+    private static final double YARD_RADIUS = 5.5D;
+    private static final double YARD_CLEARANCE = 6.0D;
+    private static final double HOUSE_YARD_RADIUS = 7.5D;
+    private static final double HOUSE_YARD_CLEARANCE = 4.0D;
+    private static final double DRIVE_HALF_WIDTH = 2.0D;
+    private static final double DRIVE_FADE = 1.5D;
+    private static final double DRIVE_CLEARANCE = 4.0D;
+    private static final int CACHE_LIMIT = 4096;
+    private static final ThreadLocal<Caches> CACHES = new ThreadLocal<>();
+    private static volatile long seedMix = mixSeed(0L);
+    private static volatile int seedGeneration;
 
     private HarvestfallRoadLayer() {
     }
 
-    public static RoadSample sample(int x, int z) {
-        RouteSample verticalPrimary = sampleVerticalFamily(x, z, PRIMARY_SPACING, 0x4F1BBCDCBFA54001L, true);
-        RouteSample horizontalPrimary = sampleHorizontalFamily(x, z, PRIMARY_SPACING, 0x6A09E667F3BCC909L, true);
-        RouteSample verticalSecondary = sampleVerticalFamily(x, z, SECONDARY_SPACING, 0x94D049BB133111EBL, false);
-        RouteSample horizontalSecondary = sampleHorizontalFamily(x, z, SECONDARY_SPACING, 0x2545F4914F6CDD1DL, false);
-
-        RouteSample strongestRoute = selectStrongest(verticalPrimary, horizontalPrimary, verticalSecondary, horizontalSecondary);
-        if (strongestRoute.influence <= 0.0D) {
-            return RoadSample.NONE;
+    public static void setWorldSeed(long worldSeed) {
+        long mixed = mixSeed(worldSeed);
+        if (mixed != seedMix) {
+            seedMix = mixed;
+            seedGeneration++;
         }
-
-        boolean core = strongestRoute.distance <= strongestRoute.coreHalfWidth;
-        boolean edge = !core && strongestRoute.distance <= strongestRoute.edgeHalfWidth;
-        if (!core && !edge) {
-            return RoadSample.NONE;
-        }
-
-        return new RoadSample(core, edge, (float) strongestRoute.influence, strongestRoute.axis);
     }
 
-    public static BranchSample sampleBranch(int x, int z) {
-        int regionX = floorDiv(x, BRANCH_REGION_SIZE);
-        int regionZ = floorDiv(z, BRANCH_REGION_SIZE);
+    private static long mixSeed(long worldSeed) {
+        long mixed = worldSeed ^ 0x5DEECE66DL;
+        mixed ^= mixed >>> 33;
+        mixed *= 0xFF51AFD7ED558CCDL;
+        mixed ^= mixed >>> 33;
+        mixed *= 0xC4CEB9FE1A85EC53L;
+        mixed ^= mixed >>> 33;
+        return mixed;
+    }
 
-        for (int offsetX = -1; offsetX <= 1; offsetX++) {
-            for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
-                BranchSample branchSample = sampleBranchRegion(x, z, regionX + offsetX, regionZ + offsetZ);
-                if (branchSample.type() != BranchType.NONE) {
-                    return branchSample;
-                }
+    private static Caches caches() {
+        Caches caches = CACHES.get();
+        if (caches == null || caches.generation != seedGeneration) {
+            caches = new Caches(seedGeneration);
+            CACHES.set(caches);
+        }
+        return caches;
+    }
+
+    private static <V> V cached(Map<Long, V> cache, long key, LongFunction<V> compute) {
+        V value = cache.get(key);
+        if (value == null) {
+            value = compute.apply(key);
+            if (cache.size() >= CACHE_LIMIT) {
+                cache.clear();
+            }
+            cache.put(key, value);
+        }
+        return value;
+    }
+
+    public static GroundSample sample(int x, int z) {
+        double px = warpedX(x + 0.5D, z + 0.5D);
+        double pz = warpedZ(x + 0.5D, z + 0.5D);
+        Site[] sites = nearbySites(px, pz);
+        Site home = nearestSite(sites, px, pz);
+        Edge[] edges = collectEdges(px, pz, home, sites);
+
+        Farm farm = farmFor(home);
+        FarmSample farmSample = sampleFarm(x, z, px, pz, farm);
+        if (farmSample.ground() != Ground.NONE) {
+            return new GroundSample(farmSample.ground(), farmSample.marker() ? farm.type() : BranchType.NONE);
+        }
+
+        Ground road = edges.length > 0 ? sampleRoadGround(x, z, edges[0]) : Ground.NONE;
+        if (road == Ground.PATH || (road != Ground.NONE && edges[0].distance() <= edges[0].coreHalfWidth())) {
+            return new GroundSample(road, BranchType.NONE);
+        }
+
+        if (farmSample.zone() != FarmZone.CLEAR) {
+            Ground field = samplePlotGround(x, z, px, pz, farm, edges);
+            if (field != Ground.NONE) {
+                return new GroundSample(farmSample.zone() == FarmZone.BORDER ? border(field) : field, BranchType.NONE);
             }
         }
 
-        return BranchSample.NONE;
+        return road == Ground.NONE ? GroundSample.NONE : new GroundSample(road, BranchType.NONE);
     }
 
-    private static BranchSample sampleBranchRegion(int x, int z, int regionX, int regionZ) {
-        long regionSeed = hash2D(regionX, regionZ);
-        int anchorX = (regionX * BRANCH_REGION_SIZE) + 20 + rangedInt(regionSeed ^ 0x9E3779B97F4A7C15L, 0, BRANCH_REGION_SIZE - 41);
-        int anchorZ = (regionZ * BRANCH_REGION_SIZE) + 20 + rangedInt(regionSeed ^ 0xBF58476D1CE4E5B9L, 0, BRANCH_REGION_SIZE - 41);
-
-        RoadSample anchorRoadSample = sample(anchorX, anchorZ);
-        if (anchorRoadSample.axis() == RoadAxis.NONE || anchorRoadSample.influence() < 0.28F) {
-            return BranchSample.NONE;
-        }
-
-        double typeNoise = unitDouble(regionSeed ^ 0x94D049BB133111EBL);
-        BranchType branchType;
-        if (typeNoise < 0.34D) {
-            branchType = BranchType.FARM;
-        } else if (typeNoise < 0.67D) {
-            branchType = BranchType.WINDMILL;
-        } else {
-            branchType = BranchType.HOUSE;
-        }
-
-        int side = unitDouble(regionSeed ^ 0xA24BAED4963EE407L) < 0.5D ? -1 : 1;
-        return sampleBranchShape(x, z, anchorX, anchorZ, anchorRoadSample.axis(), side, branchType);
+    private static double warpedX(double x, double z) {
+        return x + (sampleSignedNoise2D(x, z, WARP_SCALE, 0x4F1BBCDCBFA54001L) * WARP_AMPLITUDE)
+                + (sampleSignedNoise2D(x, z, WARP_MEANDER_SCALE, 0x8A5CD789635D2DFFL) * WARP_MEANDER_AMPLITUDE)
+                + (sampleSignedNoise2D(x, z, WARP_DETAIL_SCALE, 0x94D049BB133111EBL) * WARP_DETAIL_AMPLITUDE);
     }
 
-    private static BranchSample sampleBranchShape(int x, int z, int anchorX, int anchorZ, RoadAxis roadAxis, int side, BranchType branchType) {
-        int longitudinal;
-        int outward;
+    private static double warpedZ(double x, double z) {
+        return z + (sampleSignedNoise2D(x, z, WARP_SCALE, 0x6A09E667F3BCC909L) * WARP_AMPLITUDE)
+                + (sampleSignedNoise2D(x, z, WARP_MEANDER_SCALE, 0x121625E8A15B2A7FL) * WARP_MEANDER_AMPLITUDE)
+                + (sampleSignedNoise2D(x, z, WARP_DETAIL_SCALE, 0x2545F4914F6CDD1DL) * WARP_DETAIL_AMPLITUDE);
+    }
 
-        if (roadAxis == RoadAxis.VERTICAL) {
-            longitudinal = z - anchorZ;
-            outward = side * (x - anchorX);
-        } else {
-            longitudinal = x - anchorX;
-            outward = side * (z - anchorZ);
-        }
-
-        if (branchType == BranchType.FARM) {
-            if (outward >= 1 && outward <= 20 && longitudinal >= -9 && longitudinal <= 10) {
-                boolean marker = outward == 17 && longitudinal == 0;
-                return new BranchSample(branchType, false, true, marker);
-            }
-            return BranchSample.NONE;
-        }
-
-        if (outward >= 0 && outward <= 20) {
-            if (Math.abs(longitudinal) <= 1) {
-                return new BranchSample(branchType, true, false, false);
-            }
-            if (Math.abs(longitudinal) <= 3) {
-                return new BranchSample(branchType, false, true, false);
+    private static Site[] nearbySites(double px, double pz) {
+        int cellX = floorDiv((int) Math.floor(px), SITE_CELL);
+        int cellZ = floorDiv((int) Math.floor(pz), SITE_CELL);
+        int span = (SITE_SEARCH * 2) + 1;
+        Site[] sites = new Site[span * span];
+        int index = 0;
+        for (int offsetX = -SITE_SEARCH; offsetX <= SITE_SEARCH; offsetX++) {
+            for (int offsetZ = -SITE_SEARCH; offsetZ <= SITE_SEARCH; offsetZ++) {
+                sites[index++] = site(cellX + offsetX, cellZ + offsetZ);
             }
         }
-
-        if (outward >= 20 && outward <= 23 && Math.abs(longitudinal) <= 4) {
-            boolean marker = outward == 21 && longitudinal == 0;
-            return new BranchSample(branchType, false, true, marker);
-        }
-
-        return BranchSample.NONE;
+        return sites;
     }
 
-    private static RouteSample selectStrongest(RouteSample first, RouteSample second, RouteSample third, RouteSample fourth) {
-        RouteSample strongestRoute = first;
-        if (second.influence > strongestRoute.influence) {
-            strongestRoute = second;
-        }
-        if (third.influence > strongestRoute.influence) {
-            strongestRoute = third;
-        }
-        if (fourth.influence > strongestRoute.influence) {
-            strongestRoute = fourth;
-        }
-        return strongestRoute;
+    private static Site site(int cellX, int cellZ) {
+        long id = ((long) cellX << 32) ^ (cellZ & 0xFFFFFFFFL);
+        long seed = hash2D(cellX, cellZ);
+        double siteX = (cellX * (double) SITE_CELL) + SITE_MARGIN + rangedInt(seed ^ 0x9E3779B97F4A7C15L, 0, SITE_CELL - (SITE_MARGIN * 2));
+        double siteZ = (cellZ * (double) SITE_CELL) + SITE_MARGIN + rangedInt(seed ^ 0xBF58476D1CE4E5B9L, 0, SITE_CELL - (SITE_MARGIN * 2));
+        return new Site(id, seed, siteX, siteZ);
     }
 
-    private static RouteSample sampleVerticalFamily(int x, int z, int spacing, long familySeed, boolean continuous) {
-        int routeIndex = floorDiv(x, spacing);
-        RouteSample bestSample = RouteSample.NONE;
-
-        for (int candidateOffset = -1; candidateOffset <= 1; candidateOffset++) {
-            int candidateIndex = routeIndex + candidateOffset;
-            RouteSample candidateSample = sampleVerticalRoute(x, z, spacing, candidateIndex, familySeed, continuous);
-            if (candidateSample.influence > bestSample.influence) {
-                bestSample = candidateSample;
+    private static Site nearestSite(Site[] sites, double px, double pz) {
+        Site nearest = sites[0];
+        double nearestDistance = Double.MAX_VALUE;
+        for (Site site : sites) {
+            double distance = squaredDistance(px, pz, site.x(), site.z());
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = site;
             }
         }
-
-        return bestSample;
+        return nearest;
     }
 
-    private static RouteSample sampleHorizontalFamily(int x, int z, int spacing, long familySeed, boolean continuous) {
-        int routeIndex = floorDiv(z, spacing);
-        RouteSample bestSample = RouteSample.NONE;
+    private static Edge[] collectEdges(double px, double pz, Site home, Site[] sites) {
+        Edge[] buffer = new Edge[sites.length];
+        int count = 0;
 
-        for (int candidateOffset = -1; candidateOffset <= 1; candidateOffset++) {
-            int candidateIndex = routeIndex + candidateOffset;
-            RouteSample candidateSample = sampleHorizontalRoute(x, z, spacing, candidateIndex, familySeed, continuous);
-            if (candidateSample.influence > bestSample.influence) {
-                bestSample = candidateSample;
-            }
-        }
-
-        return bestSample;
-    }
-
-    private static RouteSample sampleVerticalRoute(int x, int z, int spacing, int routeIndex, long familySeed, boolean continuous) {
-        long routeSeed = hash1D(routeIndex, familySeed);
-        double routeCenterX = sampleVerticalCenter(routeIndex, spacing, z, routeSeed);
-        if (isParallelBlockedVertical(routeIndex, spacing, z, familySeed, routeCenterX, continuous)) {
-            return RouteSample.NONE;
-        }
-
-        WidthProfile widthProfile = sampleWidthProfile(z, routeSeed, continuous);
-        if (widthProfile.edgeScale <= 0.0D) {
-            return RouteSample.NONE;
-        }
-
-        double coreHalfWidth = sampleCoreHalfWidth(z, routeSeed, widthProfile.coreScale);
-        double edgeHalfWidth = sampleEdgeHalfWidth(x, z, routeSeed, widthProfile.edgeScale, coreHalfWidth);
-
-        double distance = Math.abs(x - routeCenterX);
-        if (distance > edgeHalfWidth) {
-            return RouteSample.NONE;
-        }
-
-        double influence = (1.0D - clamp01(distance / edgeHalfWidth)) * widthProfile.influence * (continuous ? 1.0D : 0.92D);
-        return new RouteSample(distance, coreHalfWidth, edgeHalfWidth, influence, RoadAxis.VERTICAL);
-    }
-
-    private static RouteSample sampleHorizontalRoute(int x, int z, int spacing, int routeIndex, long familySeed, boolean continuous) {
-        long routeSeed = hash1D(routeIndex, familySeed);
-        double routeCenterZ = sampleHorizontalCenter(routeIndex, spacing, x, routeSeed);
-        if (isParallelBlockedHorizontal(routeIndex, spacing, x, familySeed, routeCenterZ, continuous)) {
-            return RouteSample.NONE;
-        }
-
-        WidthProfile widthProfile = sampleWidthProfile(x, routeSeed, continuous);
-        if (widthProfile.edgeScale <= 0.0D) {
-            return RouteSample.NONE;
-        }
-
-        double coreHalfWidth = sampleCoreHalfWidth(x, routeSeed, widthProfile.coreScale);
-        double edgeHalfWidth = sampleEdgeHalfWidth(x, z, routeSeed, widthProfile.edgeScale, coreHalfWidth);
-
-        double distance = Math.abs(z - routeCenterZ);
-        if (distance > edgeHalfWidth) {
-            return RouteSample.NONE;
-        }
-
-        double influence = (1.0D - clamp01(distance / edgeHalfWidth)) * widthProfile.influence * (continuous ? 1.0D : 0.92D);
-        return new RouteSample(distance, coreHalfWidth, edgeHalfWidth, influence, RoadAxis.HORIZONTAL);
-    }
-
-    private static double sampleCoreHalfWidth(int axisCoordinate, long routeSeed, double coreScale) {
-        if (coreScale <= 0.0D) {
-            return 0.0D;
-        }
-
-        double widthNoise = samplePositiveNoise(axisCoordinate + 19.0D, routeSeed ^ 0x9FB21C651E98DF25L, 54.0D);
-        double widthClass;
-        if (widthNoise < 0.18D) {
-            widthClass = 1.5D;
-        } else if (widthNoise < 0.58D) {
-            widthClass = 2.0D;
-        } else if (widthNoise < 0.88D) {
-            widthClass = 2.5D;
-        } else {
-            widthClass = 3.0D;
-        }
-
-        return widthClass * coreScale;
-    }
-
-    private static double sampleEdgeHalfWidth(int x, int z, long routeSeed, double edgeScale, double coreHalfWidth) {
-        double rimNoise = samplePositiveNoise((x * 0.27D) + (z * 0.73D), routeSeed ^ 0x165667B19E3779F9L, 36.0D);
-        double rimWidth;
-        if (rimNoise < 0.22D) {
-            rimWidth = 2.0D;
-        } else if (rimNoise < 0.56D) {
-            rimWidth = 2.5D;
-        } else if (rimNoise < 0.82D) {
-            rimWidth = 3.0D;
-        } else if (rimNoise < 0.94D) {
-            rimWidth = 3.5D;
-        } else {
-            rimWidth = 4.0D;
-        }
-
-        double broadFray = sampleSignedNoise((x * 0.61D) + (z * 0.39D), routeSeed ^ 0xE8FEB86659FD93L, 15.0D) * 0.85D;
-        double mediumFray = sampleSignedNoise((x * 0.43D) - (z * 0.57D), routeSeed ^ 0xA24BAED4963EE407L, 6.4D) * 0.55D;
-        double fineFray = sampleSignedNoise((x * 0.81D) + (z * 0.19D), routeSeed ^ 0x27BB2EE687B0B0FDL, 2.9D) * 0.28D;
-        double frayedRimWidth = rimWidth + broadFray + mediumFray + fineFray;
-        if (frayedRimWidth < 2.0D) {
-            frayedRimWidth = 2.0D;
-        }
-        if (frayedRimWidth > 4.0D) {
-            frayedRimWidth = 4.0D;
-        }
-
-        return coreHalfWidth + (frayedRimWidth * edgeScale);
-    }
-
-    private static boolean isParallelBlockedVertical(int routeIndex, int spacing, int axisCoordinate, long familySeed, double currentCenter, boolean continuous) {
-        long currentSeed = hash1D(routeIndex, familySeed);
-        double currentPriority = routePriority(currentSeed, continuous);
-
-        long previousSeed = hash1D(routeIndex - 1, familySeed);
-        if (isVerticalConflict(routeIndex - 1, spacing, axisCoordinate, previousSeed, currentCenter, currentPriority, continuous)) {
-            return true;
-        }
-
-        long nextSeed = hash1D(routeIndex + 1, familySeed);
-        return isVerticalConflict(routeIndex + 1, spacing, axisCoordinate, nextSeed, currentCenter, currentPriority, continuous);
-    }
-
-    private static boolean isParallelBlockedHorizontal(int routeIndex, int spacing, int axisCoordinate, long familySeed, double currentCenter, boolean continuous) {
-        long currentSeed = hash1D(routeIndex, familySeed);
-        double currentPriority = routePriority(currentSeed, continuous);
-
-        long previousSeed = hash1D(routeIndex - 1, familySeed);
-        if (isHorizontalConflict(routeIndex - 1, spacing, axisCoordinate, previousSeed, currentCenter, currentPriority, continuous)) {
-            return true;
-        }
-
-        long nextSeed = hash1D(routeIndex + 1, familySeed);
-        return isHorizontalConflict(routeIndex + 1, spacing, axisCoordinate, nextSeed, currentCenter, currentPriority, continuous);
-    }
-
-    private static boolean isVerticalConflict(int routeIndex, int spacing, int axisCoordinate, long otherSeed, double currentCenter, double currentPriority, boolean continuous) {
-        double otherPriority = routePriority(otherSeed, continuous);
-        if (otherPriority <= currentPriority) {
-            return false;
-        }
-
-        double smallestDistance = Math.abs(currentCenter - sampleVerticalCenter(routeIndex, spacing, axisCoordinate, otherSeed));
-        if (smallestDistance >= MIN_ROUTE_SEPARATION) {
-            for (int offset = -PARALLEL_CHECK_RADIUS; offset <= PARALLEL_CHECK_RADIUS; offset += PARALLEL_CHECK_STEP) {
-                double sampledDistance = Math.abs(currentCenter - sampleVerticalCenter(routeIndex, spacing, axisCoordinate + offset, otherSeed));
-                if (sampledDistance < smallestDistance) {
-                    smallestDistance = sampledDistance;
-                }
-                if (smallestDistance < MIN_ROUTE_SEPARATION) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        return true;
-    }
-
-    private static boolean isHorizontalConflict(int routeIndex, int spacing, int axisCoordinate, long otherSeed, double currentCenter, double currentPriority, boolean continuous) {
-        double otherPriority = routePriority(otherSeed, continuous);
-        if (otherPriority <= currentPriority) {
-            return false;
-        }
-
-        double smallestDistance = Math.abs(currentCenter - sampleHorizontalCenter(routeIndex, spacing, axisCoordinate, otherSeed));
-        if (smallestDistance >= MIN_ROUTE_SEPARATION) {
-            for (int offset = -PARALLEL_CHECK_RADIUS; offset <= PARALLEL_CHECK_RADIUS; offset += PARALLEL_CHECK_STEP) {
-                double sampledDistance = Math.abs(currentCenter - sampleHorizontalCenter(routeIndex, spacing, axisCoordinate + offset, otherSeed));
-                if (sampledDistance < smallestDistance) {
-                    smallestDistance = sampledDistance;
-                }
-                if (smallestDistance < MIN_ROUTE_SEPARATION) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        return true;
-    }
-
-    private static double routePriority(long routeSeed, boolean continuous) {
-        double priority = unitDouble(routeSeed ^ 0x27BB2EE687B0B0FDL);
-        if (continuous) {
-            priority += PRIMARY_PRIORITY_BIAS;
-        }
-        return priority;
-    }
-
-    private static double sampleVerticalCenter(int routeIndex, int spacing, int z, long routeSeed) {
-        int baseX = routeIndex * spacing + rangedInt(routeSeed ^ 0x9E3779B97F4A7C15L, -26, 26);
-        return baseX + meander(z, routeSeed);
-    }
-
-    private static double sampleHorizontalCenter(int routeIndex, int spacing, int x, long routeSeed) {
-        int baseZ = routeIndex * spacing + rangedInt(routeSeed ^ 0xD1B54A32D192ED03L, -26, 26);
-        return baseZ + meander(x, routeSeed);
-    }
-
-    private static WidthProfile sampleWidthProfile(int axisCoordinate, long routeSeed, boolean continuous) {
-        if (continuous) {
-            return new WidthProfile(1.0D, 1.0D, 1.0D);
-        }
-
-        double routeActivation = samplePositiveNoise(axisCoordinate + rangedInt(routeSeed ^ 0xC6BC279692B5CC83L, -52, 52), routeSeed ^ 0xDB4F0B9175AE2165L, 248.0D);
-        if (routeActivation < SECONDARY_THRESHOLD) {
-            return WidthProfile.NONE;
-        }
-
-        int nodeIndex = floorDiv(axisCoordinate, SECONDARY_NODE_SPACING);
-        double bestInfluence = 0.0D;
-        double bestCoreScale = 0.0D;
-        double bestEdgeScale = 0.0D;
-
-        for (int candidateOffset = -1; candidateOffset <= 1; candidateOffset++) {
-            int candidateIndex = nodeIndex + candidateOffset;
-            long nodeSeed = hash1D(candidateIndex, routeSeed ^ 0x165667B19E3779F9L);
-            int center = candidateIndex * SECONDARY_NODE_SPACING + rangedInt(nodeSeed ^ 0x27BB2EE687B0B0FDL, -108, 108);
-            int totalLength = 184 + rangedInt(nodeSeed ^ 0xE7037ED1A0B428DBL, 0, 112);
-            int coreInset = 10 + rangedInt(nodeSeed ^ 0xA0761D6478BD642FL, 0, 18);
-
-            int edgeStart = center - (totalLength / 2);
-            int edgeEnd = center + (totalLength / 2);
-            int coreStart = edgeStart + coreInset;
-            int coreEnd = edgeEnd - coreInset;
-
-            if (axisCoordinate < edgeStart || axisCoordinate > edgeEnd) {
+        for (Site other : sites) {
+            if (other.id() == home.id()) {
                 continue;
             }
 
-            double edgeScale;
-            if (axisCoordinate < coreStart) {
-                edgeScale = smoothStep(edgeStart, Math.min(coreStart, edgeStart + SECONDARY_EDGE_FADE), axisCoordinate);
-            } else if (axisCoordinate > coreEnd) {
-                edgeScale = 1.0D - smoothStep(Math.max(coreEnd, edgeEnd - SECONDARY_EDGE_FADE), edgeEnd, axisCoordinate);
-            } else {
-                edgeScale = 1.0D;
+            double dx = other.x() - home.x();
+            double dz = other.z() - home.z();
+            double length = Math.sqrt((dx * dx) + (dz * dz));
+            double normalX = dx / length;
+            double normalZ = dz / length;
+            double midX = (home.x() + other.x()) * 0.5D;
+            double midZ = (home.z() + other.z()) * 0.5D;
+            double distance = -(((px - midX) * normalX) + ((pz - midZ) * normalZ));
+            if (distance < 0.0D || distance > ROUTE_REACH) {
+                continue;
             }
 
-            double coreScale;
-            if (axisCoordinate < coreStart || axisCoordinate > coreEnd) {
-                coreScale = 0.0D;
-            } else {
-                int coreFade = Math.max(4, Math.min(11, (coreEnd - coreStart) / 5));
-                if (axisCoordinate < coreStart + coreFade) {
-                    coreScale = smoothStep(coreStart, coreStart + coreFade, axisCoordinate);
-                } else if (axisCoordinate > coreEnd - coreFade) {
-                    coreScale = 1.0D - smoothStep(coreEnd - coreFade, coreEnd, axisCoordinate);
-                } else {
-                    coreScale = 1.0D;
+            double footX = px + (normalX * distance);
+            double footZ = pz + (normalZ * distance);
+            if (!isOnVoronoiEdge(footX, footZ, home, other, sites)) {
+                continue;
+            }
+
+            Site first = home.id() < other.id() ? home : other;
+            Site second = first == home ? other : home;
+            double orderedX = (second.x() - first.x()) / length;
+            double orderedZ = (second.z() - first.z()) / length;
+            double alongExact = ((px - midX) * -orderedZ) + ((pz - midZ) * orderedX);
+            int along = (int) Math.floor(alongExact);
+
+            long edgeSeed = edgeSeed(first, second);
+            long sideSeed = hash1D(home == first ? -1 : 1, edgeSeed ^ 0xA54FF53A5F1D36F1L);
+            double coreHalfWidth = sampleCoreHalfWidth(along, edgeSeed);
+            Edge edge = new Edge(distance, coreHalfWidth, along, alongExact, edgeSeed, sideSeed, midX, midZ, -orderedZ, orderedX, -normalX, -normalZ, home.id());
+
+            int insert = count++;
+            while (insert > 0 && buffer[insert - 1].roadDistance() > edge.roadDistance()) {
+                buffer[insert] = buffer[insert - 1];
+                insert--;
+            }
+            buffer[insert] = edge;
+        }
+
+        Edge[] edges = new Edge[count];
+        System.arraycopy(buffer, 0, edges, 0, count);
+        return edges;
+    }
+
+    private static long edgeSeed(Site first, Site second) {
+        return hash1D((int) (first.id() ^ (first.id() >>> 32)), second.seed() ^ 0x3C6EF372FE94F82BL);
+    }
+
+    private static boolean isOnVoronoiEdge(double footX, double footZ, Site home, Site other, Site[] sites) {
+        double ownDistance = Math.sqrt(squaredDistance(footX, footZ, home.x(), home.z()));
+        for (Site site : sites) {
+            if (site == home || site == other) {
+                continue;
+            }
+            if (Math.sqrt(squaredDistance(footX, footZ, site.x(), site.z())) < ownDistance - EDGE_TOLERANCE) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static double sampleCoreHalfWidth(int along, long edgeSeed) {
+        double base = 1.75D + (unitDouble(edgeSeed ^ 0x9FB21C651E98DF25L) * 0.75D);
+        double sway = sampleSignedNoise(along - 7.0D, edgeSeed ^ 0x165667B19E3779F9L, 13.0D) * 0.35D;
+        return Math.max(MIN_HALF_WIDTH, Math.min(ROAD_MAX_HALF_WIDTH, base + sway));
+    }
+
+    private static Ground sampleRoadGround(int x, int z, Edge edge) {
+        return sampleTrackGround(x, z, edge.distance(), edge.coreHalfWidth(), ROAD_FADE, 0.0D);
+    }
+
+    private static Ground sampleTrackGround(int x, int z, double distance, double halfWidth, double fade, double wear) {
+        if (distance <= halfWidth) {
+            double patch = sampleValueNoise2D(x, z, 3.0D, 0x3A8F05C5D2E1B947L);
+            double roll = unitDouble(hash2D(x, z) ^ 0x6C8E9CF570932BD5L);
+            return patch > 0.9D || roll < 0.015D ? Ground.PATH_COARSE : Ground.PATH;
+        }
+        if (distance <= halfWidth + BORDER_WIDTH) {
+            return Ground.PATH_COARSE;
+        }
+        if (distance > halfWidth + BORDER_WIDTH + fade) {
+            return Ground.NONE;
+        }
+        double closeness = 1.0D - clamp01((distance - halfWidth - BORDER_WIDTH) / fade);
+        return unitDouble(hash2D(x, z) ^ 0x14057B7EF767814FL) < closeness * 0.7D ? Ground.PATH_COARSE : Ground.NONE;
+    }
+
+    private static Ground samplePlotGround(int x, int z, double px, double pz, Farm farm, Edge[] edges) {
+        if (!farm.present()) {
+            return Ground.NONE;
+        }
+        boolean roadside = false;
+        for (Edge edge : edges) {
+            if (edge.distance() < FIELD_START) {
+                return Ground.NONE;
+            }
+            if (edge.distance() < FIELD_START + HEDGE_HALF_WIDTH * 2.0D) {
+                roadside = true;
+            }
+        }
+
+        double worldX = x + 0.5D;
+        double worldZ = z + 0.5D;
+        Plot[] plots = farm.plots();
+        for (int index = 0; index < plots.length; index++) {
+            Plot plot = plots[index];
+            double inside = plotInside(plot, worldX, worldZ);
+            if (inside <= 0.0D) {
+                continue;
+            }
+            for (int other = 0; other < plots.length && !roadside; other++) {
+                if (other != index && plotInside(plots[other], worldX, worldZ) > -HEDGE_HALF_WIDTH * 2.0D) {
+                    roadside = true;
                 }
             }
 
-            double influence = Math.max(coreScale, edgeScale * 0.9D);
-            if (influence > bestInfluence) {
-                bestInfluence = influence;
-                bestCoreScale = coreScale;
-                bestEdgeScale = edgeScale;
+            double cellRoll = unitDouble(hash2D(x, z) ^ 0x6C8E9CF570932BD5L);
+            if (roadside || inside < HEDGE_HALF_WIDTH * 2.0D) {
+                if (plot.type() == FieldType.WHEAT) {
+                    return cellRoll < 0.06D ? Ground.FIELD_EDGE_PARCHED : Ground.FIELD_EDGE_COARSE;
+                }
+                return cellRoll < 0.06D ? Ground.FIELD_EDGE_COARSE : Ground.FIELD_EDGE_PARCHED;
+            }
+
+            return switch (plot.type()) {
+                case WHEAT -> Ground.FIELD_WHEAT;
+                case SPENT -> isStriped(x, z, plot) ? Ground.FIELD_PARCHED : Ground.FIELD_SPENT;
+                case PARCHED -> Ground.FIELD_PARCHED;
+                case HALF_SPENT -> isStanding(worldX, worldZ, plot) ? Ground.FIELD_WHEAT : Ground.FIELD_SPENT;
+                case HALF_PARCHED -> isStanding(worldX, worldZ, plot) ? Ground.FIELD_WHEAT : Ground.FIELD_PARCHED;
+            };
+        }
+        return Ground.NONE;
+    }
+
+    private static double plotInside(Plot plot, double worldX, double worldZ) {
+        double dx = worldX - plot.x();
+        double dz = worldZ - plot.z();
+        if ((dx * dx) + (dz * dz) > (plot.bound() + 3.0D) * (plot.bound() + 3.0D)) {
+            return -Double.MAX_VALUE;
+        }
+        double u = ((dx * plot.cos()) + (dz * plot.sin())) / plot.radiusA();
+        double v = ((dz * plot.cos()) - (dx * plot.sin())) / plot.radiusB();
+        double distance = Math.sqrt((u * u) + (v * v));
+        double ringX = distance > 1.0E-6D ? u / distance : 1.0D;
+        double ringZ = distance > 1.0E-6D ? v / distance : 0.0D;
+        double outline = 1.0D + (sampleSignedNoise2D((ringX * 1.6D) + 7.0D, (ringZ * 1.6D) + 7.0D, 1.0D, plot.seed() ^ 0x71374491B5C0FBCFL) * PLOT_WOBBLE)
+                + (sampleSignedNoise2D(worldX, worldZ, 9.0D, plot.seed() ^ 0x5BE0CD19137E2179L) * PLOT_RAGGED);
+        return (outline - distance) * plot.radiusB();
+    }
+
+    private static double distanceToParcelEdge(double px, double pz, Site home, Site[] sites) {
+        double nearest = Double.MAX_VALUE;
+        for (Site other : sites) {
+            if (other == home) {
+                continue;
+            }
+            double dx = other.x() - home.x();
+            double dz = other.z() - home.z();
+            double length = Math.sqrt((dx * dx) + (dz * dz));
+            double midX = (home.x() + other.x()) * 0.5D;
+            double midZ = (home.z() + other.z()) * 0.5D;
+            nearest = Math.min(nearest, -(((px - midX) * dx) + ((pz - midZ) * dz)) / length);
+        }
+        return nearest;
+    }
+
+    private static boolean isStriped(int x, int z, Plot plot) {
+        if (unitDouble(plot.seed() ^ 0x452821E638D01377L) >= STRIPE_CHANCE) {
+            return false;
+        }
+        double across = (x * plot.cos()) + (z * plot.sin());
+        return Math.floorMod((int) Math.floor(across), 4) == 0;
+    }
+
+    private static boolean isStanding(double px, double pz, Plot plot) {
+        double offset = centeredUnitDouble(plot.seed() ^ 0x62B97A3CF8E8C1A5L) * plot.radiusA() * 0.4D;
+        double along = ((px - plot.x()) * plot.cos()) + ((pz - plot.z()) * plot.sin());
+        return unitDouble(plot.seed() ^ 0x6C62272E07BB0142L) < 0.5D ? along > offset : along < offset;
+    }
+
+    private static Plot[] computePlots(Site home, Site[] sites, double yardX, double yardZ, double normalX, double normalZ) {
+        long seed = home.seed() ^ 0x3956C25BF348B538L;
+        int count = PLOT_MIN + rangedInt(seed, 0, PLOT_MAX - PLOT_MIN);
+        double driveAngle = Math.atan2(normalZ, normalX);
+        List<Plot> plots = new ArrayList<>();
+        int attempts = count * 16;
+        for (int attempt = 0; attempt < attempts && plots.size() < count; attempt++) {
+            long plotSeed = hash1D(attempt, seed);
+            double shrink = 1.0D - (0.5D * attempt / attempts);
+            double angle = driveAngle + PLOT_DRIVE_GAP + (unitDouble(plotSeed ^ 0x9216D5D98979FB1BL) * ((Math.PI * 2.0D) - (PLOT_DRIVE_GAP * 2.0D)));
+            double radiusA = (PLOT_MIN_RADIUS + (unitDouble(plotSeed ^ 0xD1310BA698DFB5ACL) * (PLOT_MAX_RADIUS - PLOT_MIN_RADIUS))) * shrink;
+            double radiusB = radiusA * (0.7D + (unitDouble(plotSeed ^ 0x2FFD72DBD01ADFB7L) * 0.25D));
+            double bound = radiusA * (1.0D + PLOT_WOBBLE + PLOT_RAGGED) + 1.0D;
+            double distance = PLOT_YARD_KEEP + radiusA + (unitDouble(plotSeed ^ 0xA4093822299F31D0L) * PLOT_SPREAD);
+            double centerX = yardX + (Math.cos(angle) * distance);
+            double centerZ = yardZ + (Math.sin(angle) * distance);
+            if (distanceToParcelEdge(centerX, centerZ, home, sites) < (radiusB * PLOT_ROAD_OVERLAP) + FIELD_START) {
+                continue;
+            }
+            double driveForward = clamp01((((centerX - yardX) * normalX) + ((centerZ - yardZ) * normalZ)) / FARM_SETBACK) * FARM_SETBACK;
+            double driveX = yardX + (normalX * driveForward);
+            double driveZ = yardZ + (normalZ * driveForward);
+            if (Math.sqrt(squaredDistance(centerX, centerZ, driveX, driveZ)) < radiusB + DRIVE_CLEARANCE + DRIVE_HALF_WIDTH + 2.0D) {
+                continue;
+            }
+            double worldX = centerX;
+            double worldZ = centerZ;
+            for (int iteration = 0; iteration < 4; iteration++) {
+                worldX += centerX - warpedX(worldX, worldZ);
+                worldZ += centerZ - warpedZ(worldX, worldZ);
+            }
+            boolean overlaps = false;
+            for (Plot other : plots) {
+                if (Math.sqrt(squaredDistance(worldX, worldZ, other.x(), other.z())) < ((radiusA + other.radiusA()) * PLOT_PACKING) + PLOT_GAP) {
+                    overlaps = true;
+                    break;
+                }
+            }
+            if (overlaps) {
+                continue;
+            }
+            double rotation = unitDouble(plotSeed ^ 0xBE5466CF34E90C6CL) * Math.PI;
+            FieldType type = plots.isEmpty() ? FieldType.WHEAT : FieldType.select(unitDouble(plotSeed ^ 0xCBBB9D5DC1059ED8L));
+            plots.add(new Plot(worldX, worldZ, radiusA, radiusB, bound, Math.cos(rotation), Math.sin(rotation), plotSeed, type));
+        }
+        return plots.toArray(new Plot[0]);
+    }
+
+    private static Farm farmFor(Site home) {
+        return cached(caches().farms, home.id(), key -> computeFarm(home));
+    }
+
+    private static Farm computeFarm(Site home) {
+        if (unitDouble(home.seed() ^ 0xE7037ED1A0B428DBL) >= FARM_CHANCE) {
+            return Farm.NONE;
+        }
+
+        Site[] sites = nearbySites(home.x(), home.z());
+        double bestDistance = Double.MAX_VALUE;
+        double normalX = 0.0D;
+        double normalZ = 0.0D;
+        double roadX = 0.0D;
+        double roadZ = 0.0D;
+
+        for (Site other : sites) {
+            if (other.id() == home.id()) {
+                continue;
+            }
+            double dx = other.x() - home.x();
+            double dz = other.z() - home.z();
+            double length = Math.sqrt((dx * dx) + (dz * dz));
+            double midX = (home.x() + other.x()) * 0.5D;
+            double midZ = (home.z() + other.z()) * 0.5D;
+            if (length * 0.5D < bestDistance && isOnVoronoiEdge(midX, midZ, home, other, sites)) {
+                bestDistance = length * 0.5D;
+                normalX = dx / length;
+                normalZ = dz / length;
+                roadX = midX;
+                roadZ = midZ;
             }
         }
 
-        if (bestEdgeScale <= 0.0D) {
-            return WidthProfile.NONE;
+        if (bestDistance < FARM_MIN_SITE_DISTANCE || bestDistance == Double.MAX_VALUE) {
+            return Farm.NONE;
         }
 
-        return new WidthProfile(bestCoreScale, bestEdgeScale, bestInfluence);
+        double yardX = roadX - (normalX * FARM_SETBACK);
+        double yardZ = roadZ - (normalZ * FARM_SETBACK);
+        double bend = (unitDouble(home.seed() ^ 0xA0761D6478BD642FL) * 2.0D - 1.0D) * 5.0D;
+        BranchType type = unitDouble(home.seed() ^ 0x94D049BB133111EBL) < 0.5D ? BranchType.WINDMILL : BranchType.HOUSE;
+
+        double markerX = yardX;
+        double markerZ = yardZ;
+        for (int iteration = 0; iteration < 4; iteration++) {
+            markerX += yardX - warpedX(markerX, markerZ);
+            markerZ += yardZ - warpedZ(markerX, markerZ);
+        }
+
+        return new Farm(true, yardX, yardZ, normalX, normalZ, bend, home.seed(), type, (int) Math.floor(markerX), (int) Math.floor(markerZ), computePlots(home, sites, yardX, yardZ, normalX, normalZ));
     }
 
-    private static double meander(int axisCoordinate, long seed) {
-        double macroWarp = sampleSignedNoise(axisCoordinate + 13.0D, seed ^ 0xF1357AEA2E62A9C5L, 176.0D) * 34.0D;
-        double warpedCoordinate = axisCoordinate + macroWarp;
-        double broadCurve = sampleSignedNoise(warpedCoordinate, seed ^ 0x94D049BB133111EBL, 246.0D) * 28.0D;
-        double mediumCurve = sampleSignedNoise(warpedCoordinate + 29.0D, seed ^ 0xBF58476D1CE4E5B9L, 88.0D) * 11.5D;
-        double localCurve = sampleSignedNoise(warpedCoordinate - 17.0D, seed ^ 0xD6E8FEB86659FD93L, 29.0D) * 4.2D;
-        double fineCurve = sampleSignedNoise(warpedCoordinate + 7.0D, seed ^ 0xA24BAED4963EE407L, 11.0D) * 1.35D;
-        return broadCurve + mediumCurve + localCurve + fineCurve;
+    public static List<FarmGate> farmGates(int minX, int minZ) {
+        List<FarmGate> gates = new ArrayList<>();
+        for (Site site : nearbySites(minX + 8.0D, minZ + 8.0D)) {
+            FarmGate gate = gateFor(site);
+            if (gate.present() && gate.x() >= minX && gate.x() < minX + 16 && gate.z() >= minZ && gate.z() < minZ + 16) {
+                gates.add(gate);
+            }
+        }
+        return gates;
     }
 
-    private static double samplePositiveNoise(double coordinate, long seed, double scale) {
-        return (sampleSignedNoise(coordinate, seed, scale) * 0.5D) + 0.5D;
+    private static FarmGate gateFor(Site home) {
+        return cached(caches().gates, home.id(), key -> computeGate(home));
+    }
+
+    private static FarmGate computeGate(Site home) {
+        Farm farm = farmFor(home);
+        if (!farm.present()) {
+            return FarmGate.NONE;
+        }
+
+        double mouth = -1.0D;
+        for (double forward = FARM_SETBACK - 16.0D; forward <= FARM_SETBACK + 4.0D; forward += 0.5D) {
+            double px = farm.yardX() + (farm.normalX() * forward);
+            double pz = farm.yardZ() + (farm.normalZ() * forward);
+            Edge[] edges = collectEdges(px, pz, home, nearbySites(px, pz));
+            if (edges.length > 0 && edges[0].distance() <= edges[0].coreHalfWidth() + BORDER_WIDTH) {
+                mouth = forward;
+                break;
+            }
+        }
+        if (mouth < 0.0D) {
+            return FarmGate.NONE;
+        }
+
+        double forward = mouth - 2.5D;
+        double envelope = Math.sin(Math.PI * clamp01(forward / FARM_SETBACK));
+        double curve = (farm.bend() * envelope) + (sampleSignedNoise(forward, farm.seed() ^ 0xD6E8FEB86659FD93L, 9.0D) * 0.9D * envelope);
+        double gateX = farm.yardX() + (farm.normalX() * forward) - (farm.normalZ() * curve);
+        double gateZ = farm.yardZ() + (farm.normalZ() * forward) + (farm.normalX() * curve);
+        double worldX = gateX;
+        double worldZ = gateZ;
+        for (int iteration = 0; iteration < 4; iteration++) {
+            worldX += gateX - warpedX(worldX, worldZ);
+            worldZ += gateZ - warpedZ(worldX, worldZ);
+        }
+
+        int roadX = 0;
+        int roadZ = 0;
+        if (Math.abs(farm.normalX()) >= Math.abs(farm.normalZ())) {
+            roadX = farm.normalX() >= 0.0D ? 1 : -1;
+        } else {
+            roadZ = farm.normalZ() >= 0.0D ? 1 : -1;
+        }
+        int side = unitDouble(farm.seed() ^ 0x3F84D5B5B5470917L) < 0.5D ? 1 : -1;
+        return new FarmGate(true, (int) Math.floor(worldX), (int) Math.floor(worldZ), roadX, roadZ, -roadZ * side, roadX * side, farm.seed());
+    }
+
+    private static FarmSample sampleFarm(int x, int z, double px, double pz, Farm farm) {
+        if (!farm.present()) {
+            return FarmSample.NONE;
+        }
+
+        double relativeX = px - farm.yardX();
+        double relativeZ = pz - farm.yardZ();
+        double yardDistance = Math.sqrt((relativeX * relativeX) + (relativeZ * relativeZ));
+        if (yardDistance > FARM_SETBACK + DRIVE_CLEARANCE + 8.0D) {
+            return FarmSample.NONE;
+        }
+
+        boolean house = farm.type() == BranchType.HOUSE;
+        boolean marker = x == farm.markerX() && z == farm.markerZ();
+        double clearance = house ? HOUSE_YARD_CLEARANCE : YARD_CLEARANCE;
+        double radius = (house ? HOUSE_YARD_RADIUS : YARD_RADIUS) + ((sampleValueNoise2D(x, z, 3.0D, farm.seed() ^ 0x5BE0CD19137E2179L) - 0.5D) * 2.0D);
+        if (yardDistance <= radius) {
+            double roll = unitDouble(hash2D(x, z) ^ 0x2127599BF4325C37L);
+            Ground ground = yardDistance <= radius - 1.5D ? (roll < 0.85D ? Ground.PATH_DIRT : Ground.PATH_COARSE) : (roll < 0.5D ? Ground.PATH_DIRT : Ground.PATH_COARSE);
+            return new FarmSample(ground, marker, FarmZone.CLEAR);
+        }
+        if (marker) {
+            return new FarmSample(Ground.PATH_DIRT, true, FarmZone.CLEAR);
+        }
+        if (yardDistance <= radius + 1.5D) {
+            Ground ground = sampleTrackGround(x, z, yardDistance, radius, 1.5D, 0.16D);
+            if (ground != Ground.NONE) {
+                return new FarmSample(ground, false, FarmZone.CLEAR);
+            }
+        }
+
+        double forward = (relativeX * farm.normalX()) + (relativeZ * farm.normalZ());
+        double lateral = (relativeX * -farm.normalZ()) + (relativeZ * farm.normalX());
+        double driveDistance = Double.MAX_VALUE;
+        if (forward >= 0.0D && forward <= FARM_SETBACK) {
+            double progress = forward / FARM_SETBACK;
+            double envelope = Math.sin(Math.PI * progress);
+            double curve = (farm.bend() * envelope) + (sampleSignedNoise(forward, farm.seed() ^ 0xD6E8FEB86659FD93L, 9.0D) * 0.9D * envelope);
+            driveDistance = Math.abs(lateral - curve);
+        }
+
+        if (driveDistance <= DRIVE_HALF_WIDTH + BORDER_WIDTH + DRIVE_FADE) {
+            Ground ground = sampleTrackGround(x, z, driveDistance, DRIVE_HALF_WIDTH, DRIVE_FADE, 0.16D);
+            if (ground != Ground.NONE) {
+                return new FarmSample(ground, false, FarmZone.CLEAR);
+            }
+        }
+
+        if (yardDistance <= radius + clearance || driveDistance <= DRIVE_CLEARANCE) {
+            return new FarmSample(Ground.NONE, false, FarmZone.CLEAR);
+        }
+        if (yardDistance <= radius + clearance + 1.0D || driveDistance <= DRIVE_CLEARANCE + 1.0D) {
+            return new FarmSample(Ground.NONE, false, FarmZone.BORDER);
+        }
+        return FarmSample.NONE;
+    }
+
+    private static Ground border(Ground ground) {
+        return ground == Ground.FIELD_EDGE_COARSE || ground == Ground.FIELD_WHEAT ? Ground.FIELD_EDGE_COARSE : Ground.FIELD_EDGE_PARCHED;
+    }
+
+    private static double squaredDistance(double ax, double az, double bx, double bz) {
+        double dx = ax - bx;
+        double dz = az - bz;
+        return (dx * dx) + (dz * dz);
+    }
+
+    private static double sampleSignedNoise2D(double x, double z, double scale, long seed) {
+        return (sampleValueNoise2D(x, z, scale, seed) * 2.0D) - 1.0D;
+    }
+
+    private static double sampleValueNoise2D(double x, double z, double scale, long seed) {
+        double scaledX = x / scale;
+        double scaledZ = z / scale;
+        int cellX = (int) Math.floor(scaledX);
+        int cellZ = (int) Math.floor(scaledZ);
+        double progressX = scaledX - cellX;
+        double progressZ = scaledZ - cellZ;
+        progressX = progressX * progressX * (3.0D - (2.0D * progressX));
+        progressZ = progressZ * progressZ * (3.0D - (2.0D * progressZ));
+
+        double northWest = unitDouble(hash2D(cellX, cellZ) ^ seed);
+        double northEast = unitDouble(hash2D(cellX + 1, cellZ) ^ seed);
+        double southWest = unitDouble(hash2D(cellX, cellZ + 1) ^ seed);
+        double southEast = unitDouble(hash2D(cellX + 1, cellZ + 1) ^ seed);
+
+        double north = northWest + ((northEast - northWest) * progressX);
+        double south = southWest + ((southEast - southWest) * progressX);
+        return north + ((south - north) * progressZ);
     }
 
     private static double sampleSignedNoise(double coordinate, long seed, double scale) {
@@ -438,7 +622,7 @@ public final class HarvestfallRoadLayer {
     }
 
     public static long hash2D(int x, int z) {
-        long mixed = 0x9E3779B97F4A7C15L;
+        long mixed = 0x9E3779B97F4A7C15L ^ seedMix;
         mixed ^= (long) x * 0x632BE59BD9B4E019L;
         mixed ^= (long) z * 0x85157AF5D66D3E39L;
         mixed ^= mixed >>> 33;
@@ -472,15 +656,6 @@ public final class HarvestfallRoadLayer {
         return (unitDouble(seed) * 2.0D) - 1.0D;
     }
 
-    private static double smoothStep(double edge0, double edge1, double value) {
-        if (edge0 >= edge1) {
-            return value >= edge1 ? 1.0D : 0.0D;
-        }
-
-        double scaled = clamp01((value - edge0) / (edge1 - edge0));
-        return scaled * scaled * (3.0D - (2.0D * scaled));
-    }
-
     private static double clamp01(double value) {
         if (value < 0.0D) {
             return 0.0D;
@@ -492,40 +667,90 @@ public final class HarvestfallRoadLayer {
     }
 
     private static int floorDiv(int value, int divisor) {
-        int quotient = value / divisor;
-        int remainder = value % divisor;
-        if (remainder != 0 && ((remainder < 0) != (divisor < 0))) {
-            quotient--;
-        }
-        return quotient;
-    }
-
-    public enum RoadAxis {
-        NONE,
-        HORIZONTAL,
-        VERTICAL
+        return Math.floorDiv(value, divisor);
     }
 
     public enum BranchType {
         NONE,
-        FARM,
         WINDMILL,
         HOUSE
     }
 
-    public record RoadSample(boolean core, boolean edge, float influence, RoadAxis axis) {
-        public static final RoadSample NONE = new RoadSample(false, false, 0.0F, RoadAxis.NONE);
+    public enum Ground {
+        NONE,
+        PATH,
+        PATH_DIRT,
+        PATH_COARSE,
+        FIELD_EDGE_COARSE,
+        FIELD_EDGE_PARCHED,
+        FIELD_PARCHED,
+        FIELD_SPENT,
+        FIELD_WHEAT;
+
+        public boolean isRoad() {
+            return this == PATH || this == PATH_DIRT || this == PATH_COARSE;
+        }
+
+        public boolean isField() {
+            return this == FIELD_EDGE_COARSE || this == FIELD_EDGE_PARCHED || this == FIELD_PARCHED || this == FIELD_SPENT || this == FIELD_WHEAT;
+        }
     }
 
-    public record BranchSample(BranchType type, boolean core, boolean dirt, boolean marker) {
-        public static final BranchSample NONE = new BranchSample(BranchType.NONE, false, false, false);
+    private enum FieldType {
+        WHEAT,
+        SPENT,
+        HALF_SPENT,
+        PARCHED,
+        HALF_PARCHED;
+
+        private static FieldType select(double roll) {
+            FieldType[] types = values();
+            return types[Math.min(types.length - 1, (int) (roll * types.length))];
+        }
     }
 
-    private record RouteSample(double distance, double coreHalfWidth, double edgeHalfWidth, double influence, RoadAxis axis) {
-        private static final RouteSample NONE = new RouteSample(Double.MAX_VALUE, 0.0D, 0.0D, 0.0D, RoadAxis.NONE);
+    private enum FarmZone {
+        NONE,
+        BORDER,
+        CLEAR
     }
 
-    private record WidthProfile(double coreScale, double edgeScale, double influence) {
-        private static final WidthProfile NONE = new WidthProfile(0.0D, 0.0D, 0.0D);
+    public record GroundSample(Ground ground, BranchType marker) {
+        public static final GroundSample NONE = new GroundSample(Ground.NONE, BranchType.NONE);
+    }
+
+    private static final class Caches {
+        private final int generation;
+        private final Map<Long, Farm> farms = new HashMap<>();
+        private final Map<Long, FarmGate> gates = new HashMap<>();
+
+        private Caches(int generation) {
+            this.generation = generation;
+        }
+    }
+
+    private record Site(long id, long seed, double x, double z) {
+    }
+
+    private record Edge(double distance, double coreHalfWidth, int along, double alongExact, long seed, long sideSeed,
+                        double midX, double midZ, double tangentX, double tangentZ, double inwardX, double inwardZ, long homeId) {
+        private double roadDistance() {
+            return distance - coreHalfWidth;
+        }
+    }
+
+    private record Farm(boolean present, double yardX, double yardZ, double normalX, double normalZ, double bend, long seed, BranchType type, int markerX, int markerZ, Plot[] plots) {
+        private static final Farm NONE = new Farm(false, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0L, BranchType.NONE, 0, 0, new Plot[0]);
+    }
+
+    private record Plot(double x, double z, double radiusA, double radiusB, double bound, double cos, double sin, long seed, FieldType type) {
+    }
+
+    public record FarmGate(boolean present, int x, int z, int roadX, int roadZ, int sideX, int sideZ, long seed) {
+        private static final FarmGate NONE = new FarmGate(false, 0, 0, 0, 0, 0, 0, 0L);
+    }
+
+    private record FarmSample(Ground ground, boolean marker, FarmZone zone) {
+        private static final FarmSample NONE = new FarmSample(Ground.NONE, false, FarmZone.NONE);
     }
 }

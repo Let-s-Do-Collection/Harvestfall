@@ -2,9 +2,21 @@ package net.satisfy.harvestfall;
 
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.hooks.item.tool.AxeItemHooks;
+import dev.architectury.registry.registries.RegistrySupplier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import net.satisfy.harvestfall.core.registry.*;
-import net.satisfy.harvestfall.core.registry.WorldgenRegistry;
+import net.satisfy.harvestfall.core.world.HarvestfallBiomeKeys;
+import net.satisfy.harvestfall.core.world.HarvestfallRegions;
+import net.satisfy.harvestfall.core.world.spawner.HarvesterSpawner;
+import net.satisfy.harvestfall.core.world.spawner.RaiderSpawner;
+import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
+import net.satisfy.foundation.rarity.FoundationRarities;
+import net.satisfy.foundation.rarity.FoundationRarity;
 
 public final class Harvestfall {
     public static final String MOD_ID = "harvestfall";
@@ -14,22 +26,52 @@ public final class Harvestfall {
     }
 
     public static void init() {
+        SoundEventRegistry.init();
+        MobEffectRegistry.init();
+        ParticleTypeRegistry.init();
         ObjectRegistry.init();
         TabRegistry.init();
         EntityTypeRegistry.init();
-        SoundEventRegistry.init();
         FeatureTypeRegistry.init();
-        WorldgenRegistry.init();
+        ArmorSetRegistry.init();
+        RaiderSpawner.init();
+        HarvesterSpawner.init();
         LifecycleEvent.SETUP.register(Harvestfall::setupSerial);
+        LifecycleEvent.SETUP.register(Harvestfall::registerRarities);
+        LifecycleEvent.SERVER_BEFORE_START.register(server -> {
+            long seed = server.getWorldData().worldGenOptions().seed();
+            HarvestfallRoadLayer.setWorldSeed(seed);
+            HarvestfallRegions.setSeed(seed);
+            HarvestfallRegions.setBiome(server.registryAccess().registryOrThrow(Registries.BIOME).getHolder(HarvestfallBiomeKeys.HARVESTFALL).orElse(null));
+        });
+        LifecycleEvent.SERVER_STOPPED.register(server -> HarvestfallRegions.setBiome(null));
     }
-
-
-
-
 
     private static void setupSerial() {
         FlammableBlockRegistry.init();
-        AxeItemHooks.addStrippable(ObjectRegistry.SUNSCORCHED_LOG.get(), ObjectRegistry.STRIPPED_SUNSCORCHED_LOG.get());
-        AxeItemHooks.addStrippable(ObjectRegistry.SUNSCORCHED_WOOD.get(), ObjectRegistry.STRIPPED_SUNSCORCHED_WOOD.get());
+        AxeItemHooks.addStrippable(ObjectRegistry.MESQUITE_LOG.get(), ObjectRegistry.STRIPPED_MESQUITE_LOG.get());
+        AxeItemHooks.addStrippable(ObjectRegistry.MESQUITE_WOOD.get(), ObjectRegistry.STRIPPED_MESQUITE_WOOD.get());
+    }
+
+    private static void registerRarities() {
+        registerRarity(FoundationRarity.UNCOMMON,
+                ObjectRegistry.SUNTHORN_BLOSSOM, ObjectRegistry.STRAWFLOWER, ObjectRegistry.DUSTBLOOM, ObjectRegistry.MESQUITE_SAPLING,
+                ObjectRegistry.HAY_PILE, ObjectRegistry.PARCHED_FARMLAND, ObjectRegistry.SPENT_FARMLAND, ObjectRegistry.CELLAR_KEY);
+        registerRarity(FoundationRarity.RARE, ObjectRegistry.MAILBOX, ObjectRegistry.BATTERED_HELMET, ObjectRegistry.BATTERED_BOOTS, ObjectRegistry.RAIDER_MASK, ObjectRegistry.TORN_CLUE_LEFT, ObjectRegistry.TORN_CLUE_RIGHT);
+        registerRarity(FoundationRarity.EPIC,
+                ObjectRegistry.BATTERED_CHESTPLATE, ObjectRegistry.BATTERED_LEGGINGS, ObjectRegistry.BATTERED_AXE);
+        registerRarity(FoundationRarity.LEGENDARY, ObjectRegistry.BATTERED_BANNER);
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (MOD_ID.equals(BuiltInRegistries.ITEM.getKey(item).getNamespace()) && FoundationRarities.get(new ItemStack(item)) == null) {
+                FoundationRarities.register(item, FoundationRarity.COMMON);
+            }
+        }
+    }
+
+    @SafeVarargs
+    private static void registerRarity(FoundationRarity rarity, RegistrySupplier<? extends ItemLike>... entries) {
+        for (RegistrySupplier<? extends ItemLike> entry : entries) {
+            FoundationRarities.register(entry.get(), rarity);
+        }
     }
 }

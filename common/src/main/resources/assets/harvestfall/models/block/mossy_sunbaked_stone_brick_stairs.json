@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "harvestfall:block/mossy_sunbaked_stone_bricks",
-    "side": "harvestfall:block/mossy_sunbaked_stone_bricks",
-    "top": "harvestfall:block/mossy_sunbaked_stone_bricks"
-  }
-}

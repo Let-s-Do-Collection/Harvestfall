@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "harvestfall:block/stripped_mesquite_log_top",
+    "side": "harvestfall:block/stripped_mesquite_log"
+  }
+}

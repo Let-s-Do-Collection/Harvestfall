@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "harvestfall:cellar_bricks"
+  },
+  "result": {
+    "id": "harvestfall:polished_cellar_bricks",
+    "count": 1
+  }
+}

@@ -4,6 +4,9 @@ issueTrackerURL = "https://github.com/Cursee-Development/Harvestfall/issues"
 license = "Custom"
 
 [[mixins]]
+config = "harvestfall.mixins.json"
+
+[[mixins]]
 config = "harvestfall-neoforge.mixins.json"
 
 [[mods]]
@@ -35,5 +38,12 @@ side = "BOTH"
 modId = "architectury"
 mandatory = true
 versionRange = "[13.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.harvestfall]]
+modId = "foundation"
+mandatory = true
+versionRange = "[1.0.14,)"
 ordering = "AFTER"
 side = "BOTH"

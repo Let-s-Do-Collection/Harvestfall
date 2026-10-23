@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "bottom=true,shape=none,top=true": {
+      "model": "harvestfall:block/water_tank/none_top_bottom"
+    },
+    "bottom=false,shape=none,top=true": {
+      "model": "harvestfall:block/water_tank/none_top_nobottom"
+    },
+    "bottom=true,shape=none,top=false": {
+      "model": "harvestfall:block/water_tank/none_notop_bottom"
+    },
+    "bottom=false,shape=none,top=false": {
+      "model": "harvestfall:block/water_tank/none_notop_nobottom"
+    },
+    "bottom=true,shape=center,top=true": {
+      "model": "harvestfall:block/water_tank/center_top_bottom"
+    },
+    "bottom=false,shape=center,top=true": {
+      "model": "harvestfall:block/water_tank/center_top_nobottom"
+    },
+    "bottom=true,shape=center,top=false": {
+      "model": "harvestfall:block/water_tank/center_notop_bottom"
+    },
+    "bottom=false,shape=center,top=false": {
+      "model": "harvestfall:block/water_tank/center_notop_nobottom"
+    },
+    "bottom=true,shape=north,top=true": {
+      "model": "harvestfall:block/water_tank/north_top_bottom"
+    },
+    "bottom=false,shape=north,top=true": {
+      "model": "harvestfall:block/water_tank/north_top_nobottom"
+    },
+    "bottom=true,shape=north,top=false": {
+      "model": "harvestfall:block/water_tank/north_notop_bottom"
+    },
+    "bottom=false,shape=north,top=false": {
+      "model": "harvestfall:block/water_tank/north_notop_nobottom"
+    },
+    "bottom=true,shape=north_east,top=true": {
+      "model": "harvestfall:block/water_tank/north_east_top_bottom"
+    },
+    "bottom=false,shape=north_east,top=true": {
+      "model": "harvestfall:block/water_tank/north_east_top_nobottom"
+    },
+    "bottom=true,shape=north_east,top=false": {
+      "model": "harvestfall:block/water_tank/north_east_notop_bottom"
+    },
+    "bottom=false,shape=north_east,top=false": {
+      "model": "harvestfall:block/water_tank/north_east_notop_nobottom"
+    },
+    "bottom=true,shape=east,top=true": {
+      "model": "harvestfall:block/water_tank/east_top_bottom"
+    },
+    "bottom=false,shape=east,top=true": {
+      "model": "harvestfall:block/water_tank/east_top_nobottom"
+    },
+    "bottom=true,shape=east,top=false": {
+      "model": "harvestfall:block/water_tank/east_notop_bottom"
+    },
+    "bottom=false,shape=east,top=false": {
+      "model": "harvestfall:block/water_tank/east_notop_nobottom"
+    },
+    "bottom=true,shape=south_east,top=true": {
+      "model": "harvestfall:block/water_tank/south_east_top_bottom"
+    },
+    "bottom=false,shape=south_east,top=true": {
+      "model": "harvestfall:block/water_tank/south_east_top_nobottom"
+    },
+    "bottom=true,shape=south_east,top=false": {
+      "model": "harvestfall:block/water_tank/south_east_notop_bottom"
+    },
+    "bottom=false,shape=south_east,top=false": {
+      "model": "harvestfall:block/water_tank/south_east_notop_nobottom"
+    },
+    "bottom=true,shape=south,top=true": {
+      "model": "harvestfall:block/water_tank/south_top_bottom"
+    },
+    "bottom=false,shape=south,top=true": {
+      "model": "harvestfall:block/water_tank/south_top_nobottom"
+    },
+    "bottom=true,shape=south,top=false": {
+      "model": "harvestfall:block/water_tank/south_notop_bottom"
+    },
+    "bottom=false,shape=south,top=false": {
+      "model": "harvestfall:block/water_tank/south_notop_nobottom"
+    },
+    "bottom=true,shape=south_west,top=true": {
+      "model": "harvestfall:block/water_tank/south_west_top_bottom"
+    },
+    "bottom=false,shape=south_west,top=true": {
+      "model": "harvestfall:block/water_tank/south_west_top_nobottom"
+    },
+    "bottom=true,shape=south_west,top=false": {
+      "model": "harvestfall:block/water_tank/south_west_notop_bottom"
+    },
+    "bottom=false,shape=south_west,top=false": {
+      "model": "harvestfall:block/water_tank/south_west_notop_nobottom"
+    },
+    "bottom=true,shape=west,top=true": {
+      "model": "harvestfall:block/water_tank/west_top_bottom"
+    },
+    "bottom=false,shape=west,top=true": {
+      "model": "harvestfall:block/water_tank/west_top_nobottom"
+    },
+    "bottom=true,shape=west,top=false": {
+      "model": "harvestfall:block/water_tank/west_notop_bottom"
+    },
+    "bottom=false,shape=west,top=false": {
+      "model": "harvestfall:block/water_tank/west_notop_nobottom"
+    },
+    "bottom=true,shape=north_west,top=true": {
+      "model": "harvestfall:block/water_tank/north_west_top_bottom"
+    },
+    "bottom=false,shape=north_west,top=true": {
+      "model": "harvestfall:block/water_tank/north_west_top_nobottom"
+    },
+    "bottom=true,shape=north_west,top=false": {
+      "model": "harvestfall:block/water_tank/north_west_notop_bottom"
+    },
+    "bottom=false,shape=north_west,top=false": {
+      "model": "harvestfall:block/water_tank/north_west_notop_nobottom"
+    }
+  }
+}

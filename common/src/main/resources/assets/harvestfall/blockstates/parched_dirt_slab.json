@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": { "model": "harvestfall:block/parched_dirt_slab" },
+    "type=top": { "model": "harvestfall:block/parched_dirt_slab_top" },
+    "type=double": { "model": "harvestfall:block/parched_dirt" }
+  }
+}

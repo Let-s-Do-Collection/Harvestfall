@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "harvestfall:block/parched_shingle_slab"
+    },
+    "type=double": {
+      "model": "harvestfall:block/parched_shingle_slab_double"
+    },
+    "type=top": {
+      "model": "harvestfall:block/parched_shingle_slab_top"
+    }
+  }
+}

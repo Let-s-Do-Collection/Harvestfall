@@ -1,6 +1,6 @@
 {
-  "temperature": 0.5,
-  "downfall": 1.0,
+  "temperature": 2.0,
+  "downfall": 0.0,
   "effects": {
     "sky_color": 15196108,
     "fog_color": 15789546,
@@ -13,23 +13,97 @@
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2
+    },
+    "music": {
+      "sound": "harvestfall:music.harvestfall",
+      "min_delay": 0,
+      "max_delay": 0,
+      "replace_current_music": true
     }
   },
   "spawners": {
     "ambient": [
       {
         "type": "minecraft:bat",
-        "weight": 100,
+        "weight": 10,
         "minCount": 8,
         "maxCount": 8
       }
     ],
+    "creature": [
+      {
+        "type": "minecraft:rabbit",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:horse",
+        "weight": 2,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:donkey",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minecraft:chicken",
+        "weight": 4,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ],
     "monster": [
       {
-        "type": "minecraft:witch",
-        "weight": 25,
+        "type": "minecraft:spider",
+        "weight": 100,
+        "minCount": 4,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:zombie",
+        "weight": 19,
+        "minCount": 4,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:zombie_villager",
+        "weight": 1,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "minecraft:husk",
+        "weight": 80,
+        "minCount": 4,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:skeleton",
+        "weight": 100,
+        "minCount": 4,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:creeper",
+        "weight": 100,
+        "minCount": 4,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:slime",
+        "weight": 100,
+        "minCount": 4,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:enderman",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 4
       }
     ],
     "underground_water_creature": [
@@ -41,37 +115,30 @@
       }
     ],
     "water_ambient": [],
-    "water_creature": []
+    "water_creature": [],
+    "axolotls": [],
+    "misc": []
   },
   "spawn_costs": {},
   "carvers": {
     "air": [
-      "minecraft:cave",
-      "minecraft:cave_extra_underground",
-      "minecraft:canyon"
+      "minecraft:cave_extra_underground"
     ]
   },
   "features": [
+    [],
+    [],
     [
-    ],
-    [
-      "harvestfall:sunscorched_tree_placed",
-      "harvestfall:sunscorched_tree_stumps_placed",
-      "harvestfall:sunscorched_bush_placed",
-      "harvestfall:fallen_sunscorched_tree_placed"
-    ],
-    [
-      "minecraft:lake_lava_underground"
-    ],
-    [
-      "minecraft:amethyst_geode"
+      "minecraft:amethyst_geode",
+      "harvestfall:caliche_boulder_placed",
+      "harvestfall:caliche_slabs_placed"
     ],
     [
       "minecraft:monster_room",
       "minecraft:monster_room_deep"
     ],
-    [
-    ],
+    [],
+    [],
     [
       "minecraft:ore_dirt",
       "minecraft:ore_gravel",
@@ -104,13 +171,24 @@
       "minecraft:ore_emerald"
     ],
     [
-      "minecraft:ore_infested",
-      "harvestfall:sunbaked_stone_boulder_placed",
-      "harvestfall:sunbaked_stone_slabs_placed"
+      "minecraft:ore_infested"
     ],
     [
+      "minecraft:spring_lava"
     ],
     [
+      "harvestfall:farm_mailbox_placed",
+      "harvestfall:road_wall_placed",
+      "harvestfall:mesquite_tree_placed",
+      "harvestfall:mesquite_tree_stumps_placed",
+      "harvestfall:mesquite_bush_placed",
+      "harvestfall:fallen_mesquite_tree_placed",
+      "harvestfall:grama_grass_cover_placed",
+      "harvestfall:buffalo_grass_patch_placed",
+      "harvestfall:grama_grass_patch_placed",
+      "harvestfall:strawflower_patch_placed",
+      "harvestfall:sunthorn_blossom_patch_placed",
+      "harvestfall:dustbloom_patch_placed"
     ],
     [
       "minecraft:freeze_top_layer"

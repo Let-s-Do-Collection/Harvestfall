@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  B",
+    "BBB",
+    "B B"
+  ],
+  "key": {
+    "B": {
+      "item": "harvestfall:mesquite_slab"
+    }
+  },
+  "result": {
+    "id": "harvestfall:mesquite_chair",
+    "count": 2
+  }
+}

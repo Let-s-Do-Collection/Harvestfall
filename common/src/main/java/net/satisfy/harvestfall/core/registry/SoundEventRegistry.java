@@ -11,6 +11,21 @@ import net.satisfy.harvestfall.Harvestfall;
 public class SoundEventRegistry {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Harvestfall.MOD_ID, Registries.SOUND_EVENT);
 
+    public static final RegistrySupplier<SoundEvent> MUSIC_HARVESTFALL = create("music.harvestfall");
+    public static final RegistrySupplier<SoundEvent> HUGE_BELL_RING_1 = create("block.huge_bell.ring_1");
+    public static final RegistrySupplier<SoundEvent> HUGE_BELL_RING_2 = create("block.huge_bell.ring_2");
+    public static final RegistrySupplier<SoundEvent> WINDMILL_RUN = create("block.windmill_bearing.run");
+    public static final RegistrySupplier<SoundEvent> PAPER_STACK_BREAK = create("block.paper_stack.break");
+    public static final RegistrySupplier<SoundEvent> WATER_PUMP_CRANK = create("block.water_pump.crank");
+    public static final RegistrySupplier<SoundEvent> WATER_PIPE_SPRAY = create("block.pipe.spray");
+    public static final RegistrySupplier<SoundEvent> CELLAR_DOOR_UNLOCK = create("block.cellar_door.unlock");
+    public static final RegistrySupplier<SoundEvent> HAY_PILE_RUSTLE = create("block.hay_pile.rustle");
+    public static final RegistrySupplier<SoundEvent> HARVESTER_AMBIENT = create("entity.harvester.ambient");
+    public static final RegistrySupplier<SoundEvent> HARVESTER_HURT = create("entity.harvester.hurt");
+    public static final RegistrySupplier<SoundEvent> HARVESTER_DEATH = create("entity.harvester.death");
+    public static final RegistrySupplier<SoundEvent> HARVESTER_ATTACK = create("entity.harvester.attack");
+    public static final RegistrySupplier<SoundEvent> HARVESTER_CRITICAL = create("entity.harvester.critical");
+
     private static RegistrySupplier<SoundEvent> create(String name) {
         ResourceLocation id = Harvestfall.identifier(name);
         return SOUND_EVENTS.register(id, () -> SoundEvent.createVariableRangeEvent(id));

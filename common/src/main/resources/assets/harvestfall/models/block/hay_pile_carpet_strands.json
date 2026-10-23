@@ -24,9 +24,9 @@
 		},
 		{
 			"name": "layer 2",
-			"from": [0, 6, -0.65685],
-			"to": [16, 6, 3.34315],
-			"rotation": {"angle": -45, "axis": "x", "origin": [8, -0.15685, 8]},
+			"from": [0, 6, 0],
+			"to": [16, 6, 4],
+			"rotation": {"angle": -45, "axis": "x", "origin": [8, -0.15685, 8.65685]},
 			"faces": {
 				"north": {"uv": [0, 8, 8, 10], "texture": "#1"},
 				"east": {"uv": [0, 8, 8, 10], "texture": "#1"},
@@ -38,9 +38,9 @@
 		},
 		{
 			"name": "layer 2",
-			"from": [12.65685, 6, 0],
-			"to": [16.65685, 6, 16],
-			"rotation": {"angle": -45, "axis": "z", "origin": [8, -0.15685, 8]},
+			"from": [12, 6, 0],
+			"to": [16, 6, 16],
+			"rotation": {"angle": -45, "axis": "z", "origin": [7.34315, -0.15685, 8]},
 			"faces": {
 				"north": {"uv": [0, 10, 8, 8], "texture": "#1"},
 				"east": {"uv": [0, 8, 8, 10], "texture": "#1"},
@@ -52,9 +52,9 @@
 		},
 		{
 			"name": "layer 2",
-			"from": [0, 6, 12.65685],
-			"to": [16, 6, 16.65685],
-			"rotation": {"angle": 45, "axis": "x", "origin": [8, -0.15685, 8]},
+			"from": [0, 6, 12],
+			"to": [16, 6, 16],
+			"rotation": {"angle": 45, "axis": "x", "origin": [8, -0.15685, 7.34315]},
 			"faces": {
 				"north": {"uv": [0, 10, 8, 8], "texture": "#1"},
 				"east": {"uv": [0, 10, 8, 8], "texture": "#1"},
@@ -66,9 +66,9 @@
 		},
 		{
 			"name": "layer 2",
-			"from": [-0.65685, 6, 0],
-			"to": [3.34315, 6, 16],
-			"rotation": {"angle": 45, "axis": "z", "origin": [8, -0.15685, 8]},
+			"from": [0, 6, 0],
+			"to": [4, 6, 16],
+			"rotation": {"angle": 45, "axis": "z", "origin": [8.65685, -0.15685, 8]},
 			"faces": {
 				"north": {"uv": [0, 8, 8, 10], "texture": "#1"},
 				"east": {"uv": [0, 10, 8, 8], "texture": "#1"},
@@ -83,30 +83,35 @@
 		{
 			"name": "hay_pile",
 			"origin": [8, 8, 8],
+			"scope": 0,
 			"color": 0,
 			"children": [
 				0,
 				{
 					"name": "north",
 					"origin": [8, 8, 8],
+					"scope": 0,
 					"color": 0,
 					"children": [1]
 				},
 				{
 					"name": "east",
 					"origin": [8, 8, 8],
+					"scope": 0,
 					"color": 0,
 					"children": [2]
 				},
 				{
 					"name": "south",
 					"origin": [8, 8, 8],
+					"scope": 0,
 					"color": 0,
 					"children": [3]
 				},
 				{
 					"name": "west",
 					"origin": [8, 8, 8],
+					"scope": 0,
 					"color": 0,
 					"children": [4]
 				}

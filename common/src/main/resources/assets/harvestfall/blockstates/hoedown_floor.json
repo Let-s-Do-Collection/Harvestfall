@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "harvestfall:block/hoedown_floor"
+    },
+    "lit=true": {
+      "model": "harvestfall:block/hoedown_floor_on"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "top": "harvestfall:block/cellar_door_top",
+    "bottom": "harvestfall:block/cellar_door_bottom"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS",
+    "PP"
+  ],
+  "key": {
+    "P": {
+      "item": "harvestfall:mesquite_planks"
+    },
+    "S": {
+      "item": "harvestfall:mesquite_slab"
+    }
+  },
+  "result": {
+    "id": "harvestfall:parched_shingles",
+    "count": 4
+  }
+}

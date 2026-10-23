@@ -36,7 +36,7 @@ public class SpentFarmlandBlock extends Block {
     protected @NotNull ItemInteractionResult useItemOn(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         if (itemStack.getItem() instanceof ShovelItem) {
             if (!level.isClientSide && level.getBlockState(blockPos.above()).isAir()) {
-                BlockState pathState = ObjectRegistry.DRIED_DIRT_PATH.get().defaultBlockState();
+                BlockState pathState = ObjectRegistry.PARCHED_DIRT_PATH.get().defaultBlockState();
                 BlockState placedState = pushEntitiesUp(blockState, pathState, level, blockPos);
                 level.setBlockAndUpdate(blockPos, placedState);
                 level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, placedState));

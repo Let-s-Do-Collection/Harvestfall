@@ -33,44 +33,36 @@ public class ScorchedFoliagePlacer extends FoliagePlacer {
 
   @Override
   protected void createFoliage(@NotNull LevelSimulatedReader level, @NotNull FoliageSetter foliageSetter, @NotNull RandomSource random, @NotNull TreeConfiguration config, int maxFreeTreeHeight, FoliageAttachment attachment, int foliageHeight, int foliageRadius, int offset) {
+    int radius = Math.max(1, foliageRadius + attachment.radiusOffset());
     BlockPos center = attachment.pos().above(offset);
-    this.placeLeavesRow(level, foliageSetter, random, config, center, foliageRadius, -1, true);
-    this.placeLeavesRow(level, foliageSetter, random, config, center, foliageRadius + 1, 0, true);
-    this.placeLeavesRow(level, foliageSetter, random, config, center, foliageRadius, 1, true);
-    BlockPos.MutableBlockPos mutable = center.mutable();
-    for (int i = 0; i < 60; ++i) {
-      int dx = random.nextInt(foliageRadius) - random.nextInt(foliageRadius);
-      int dz = random.nextInt(foliageRadius) - random.nextInt(foliageRadius);
-      mutable.set(center.getX() + dx, center.getY() - 2, center.getZ() + dz);
-      FoliagePlacer.tryPlaceLeaf(level, foliageSetter, random, config, mutable);
-      FoliagePlacer.tryPlaceLeaf(level, foliageSetter, random, config, mutable.immutable().below());
-      FoliagePlacer.tryPlaceLeaf(level, foliageSetter, random, config, mutable.immutable().below(2));
+    placeDisc(level, foliageSetter, random, config, center, -2, radius - 2, 0.6F);
+    placeDisc(level, foliageSetter, random, config, center, -1, radius - 1, 0.45F);
+    placeDisc(level, foliageSetter, random, config, center, 0, radius, 0.35F);
+    placeDisc(level, foliageSetter, random, config, center, 1, radius - 1, 0.25F);
+    placeDisc(level, foliageSetter, random, config, center, 2, radius - 2, 0.3F);
+  }
+
+  private void placeDisc(LevelSimulatedReader level, FoliageSetter foliageSetter, RandomSource random, TreeConfiguration config, BlockPos center, int dy, int radius, float dropChance) {
+    if (radius < 0) {
+      return;
     }
-    for (int i = 0; i < 10; ++i) {
-      int dx = random.nextInt(foliageRadius + 2) - random.nextInt(foliageRadius + 2);
-      int dz = random.nextInt(foliageRadius + 2) - random.nextInt(foliageRadius + 2);
-      mutable.set(center.getX() + dx, center.getY(), center.getZ() + dz);
-      FoliagePlacer.tryPlaceLeaf(level, foliageSetter, random, config, mutable);
-      FoliagePlacer.tryPlaceLeaf(level, foliageSetter, random, config, mutable.immutable().below());
-      FoliagePlacer.tryPlaceLeaf(level, foliageSetter, random, config, mutable.immutable().below(2));
-    }
-    for (int i = 0; i < 10; ++i) {
-      int dx = random.nextInt(foliageRadius + 2) - random.nextInt(foliageRadius + 2);
-      int dz = random.nextInt(foliageRadius + 2) - random.nextInt(foliageRadius + 2);
-      mutable.set(center.getX() + dx, center.getY(), center.getZ() + dz);
-      FoliagePlacer.tryPlaceLeaf(level, foliageSetter, random, config, mutable);
-      FoliagePlacer.tryPlaceLeaf(level, foliageSetter, random, config, mutable.immutable().below());
-    }
-    for (int i = 0; i < 80; ++i) {
-      int dx = random.nextInt(foliageRadius + 2) - random.nextInt(foliageRadius + 2);
-      int dz = random.nextInt(foliageRadius + 2) - random.nextInt(foliageRadius + 2);
-      mutable.set(center.getX() + dx, center.getY(), center.getZ() + dz);
-      FoliagePlacer.tryPlaceLeaf(level, foliageSetter, random, config, mutable);
+    BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+    float outer = (radius + 0.5F) * (radius + 0.5F);
+    float inner = (radius - 0.5F) * (radius - 0.5F);
+    for (int dx = -radius; dx <= radius; dx++) {
+      for (int dz = -radius; dz <= radius; dz++) {
+        float distance = dx * dx + dz * dz;
+        if (distance > outer || distance > inner && random.nextFloat() < dropChance) {
+          continue;
+        }
+        mutable.setWithOffset(center, dx, dy, dz);
+        FoliagePlacer.tryPlaceLeaf(level, foliageSetter, random, config, mutable);
+      }
     }
   }
 
   @Override
   protected boolean shouldSkipLocation(@NotNull RandomSource random, int localX, int localY, int localZ, int range, boolean large) {
-    return localY == 0 && (localX == -range || localX >= range) && (localZ == -range || localZ >= range);
+    return false;
   }
 }

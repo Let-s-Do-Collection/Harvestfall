@@ -1,9 +1,9 @@
 {
   "replace": false,
   "values": [
-    "harvestfall:sunscorched_log",
-    "harvestfall:stripped_sunscorched_log",
-    "harvestfall:sunscorched_wood",
-    "harvestfall:stripped_sunscorched_wood"
+    "harvestfall:mesquite_log",
+    "harvestfall:stripped_mesquite_log",
+    "harvestfall:mesquite_wood",
+    "harvestfall:stripped_mesquite_wood"
   ]
 }

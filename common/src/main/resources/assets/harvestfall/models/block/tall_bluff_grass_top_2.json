@@ -1,7 +1,0 @@
-{
-  "ambientocclusion": false,
-  "parent": "minecraft:block/tinted_cross",
-  "textures": {
-    "cross": "harvestfall:block/tall_bluff_grass_top_2"
-  }
-}

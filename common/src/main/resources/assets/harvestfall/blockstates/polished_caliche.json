@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/polished_caliche",
+        "weight": 1
+      }
+    ]
+  }
+}

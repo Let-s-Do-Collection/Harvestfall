@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "harvestfall:grama_grass",
+    "harvestfall:tall_grama_grass",
+    "harvestfall:buffalo_grass",
+    "harvestfall:tall_buffalo_grass"
+  ]
+}

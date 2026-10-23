@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,stack=0": {
+      "model": "harvestfall:block/paper_stack_0"
+    },
+    "facing=north,stack=1": {
+      "model": "harvestfall:block/paper_stack_1"
+    },
+    "facing=north,stack=2": {
+      "model": "harvestfall:block/paper_stack_2"
+    },
+    "facing=east,stack=0": {
+      "model": "harvestfall:block/paper_stack_0",
+      "y": 90
+    },
+    "facing=east,stack=1": {
+      "model": "harvestfall:block/paper_stack_1",
+      "y": 90
+    },
+    "facing=east,stack=2": {
+      "model": "harvestfall:block/paper_stack_2",
+      "y": 90
+    },
+    "facing=south,stack=0": {
+      "model": "harvestfall:block/paper_stack_0",
+      "y": 180
+    },
+    "facing=south,stack=1": {
+      "model": "harvestfall:block/paper_stack_1",
+      "y": 180
+    },
+    "facing=south,stack=2": {
+      "model": "harvestfall:block/paper_stack_2",
+      "y": 180
+    },
+    "facing=west,stack=0": {
+      "model": "harvestfall:block/paper_stack_0",
+      "y": 270
+    },
+    "facing=west,stack=1": {
+      "model": "harvestfall:block/paper_stack_1",
+      "y": 270
+    },
+    "facing=west,stack=2": {
+      "model": "harvestfall:block/paper_stack_2",
+      "y": 270
+    }
+  }
+}

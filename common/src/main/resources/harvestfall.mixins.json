@@ -3,9 +3,11 @@
   "package": "net.satisfy.harvestfall.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "client": [
-  ],
+  "client": [],
   "mixins": [
+    "MultiNoiseBiomeSourceMixin",
+    "RandomStateMixin",
+    "NoiseBasedChunkGeneratorMixin"
   ],
   "server": [],
   "injectors": {

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "harvestfall:block/mossy_cobbled_caliche",
+    "side": "harvestfall:block/mossy_cobbled_caliche",
+    "top": "harvestfall:block/mossy_cobbled_caliche"
+  }
+}

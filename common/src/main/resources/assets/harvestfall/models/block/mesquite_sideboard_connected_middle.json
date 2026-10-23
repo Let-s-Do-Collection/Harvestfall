@@ -1,0 +1,11 @@
+{
+  "parent": "harvestfall:block/template_dresser_connected_middle",
+  "textures": {
+    "1": "harvestfall:block/mesquite_dresser_side",
+    "2": "harvestfall:block/mesquite_dresser_side_inner",
+    "3": "harvestfall:block/mesquite_table_connected_middle",
+    "4": "harvestfall:block/mesquite_dresser_back_middle",
+    "6": "harvestfall:block/mesquite_dresser_middle",
+    "particle": "harvestfall:block/mesquite_dresser_side_inner"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "harvestfall:block/mossy_caliche_bricks",
+    "side": "harvestfall:block/mossy_caliche_bricks",
+    "top": "harvestfall:block/mossy_caliche_bricks"
+  }
+}

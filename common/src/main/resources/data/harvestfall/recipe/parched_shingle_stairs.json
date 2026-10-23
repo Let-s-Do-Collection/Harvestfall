@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "stone_stairs",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:parched_shingles"
+    }
+  },
+  "result": {
+    "id": "harvestfall:parched_shingle_stairs",
+    "count": 4
+  }
+}

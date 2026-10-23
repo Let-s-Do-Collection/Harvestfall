@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "harvestfall:mesquite_cabinet"
+    },
+    {
+      "item": "harvestfall:mesquite_cabinet"
+    }
+  ],
+  "result": {
+    "id": "harvestfall:mesquite_wardrobe",
+    "count": 1
+  }
+}

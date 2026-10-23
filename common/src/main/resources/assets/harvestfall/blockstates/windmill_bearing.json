@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestfall:block/windmill_bearing"
+    },
+    "facing=east": {
+      "model": "harvestfall:block/windmill_bearing",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestfall:block/windmill_bearing",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestfall:block/windmill_bearing",
+      "y": 270
+    }
+  }
+}

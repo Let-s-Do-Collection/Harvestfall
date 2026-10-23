@@ -1,0 +1,307 @@
+package net.satisfy.harvestfall.core.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.satisfy.harvestfall.core.entity.ai.FieldNodeEvaluator;
+import net.satisfy.harvestfall.core.entity.ai.HarvesterAttackGoal;
+import net.satisfy.harvestfall.core.entity.ai.HarvesterHarvestGoal;
+import net.satisfy.harvestfall.core.entity.ai.HarvesterStrollGoal;
+import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
+import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
+import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
+import net.satisfy.harvestfall.platform.PlatformHelper;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+public class Harvester extends Monster {
+    public static final byte ACTION_NONE = 0;
+    public static final byte ACTION_HARVEST = 1;
+    public static final byte ACTION_ATTACK = 2;
+    public static final byte ACTION_CRITICAL = 3;
+    public static final byte ACTION_KICK = 4;
+    public static final int DEATH_LENGTH = 60;
+    private static final int DEATH_IMPACT = 42;
+    private static final EntityDimensions REMAINS_DIMENSIONS = EntityDimensions.scalable(1.4F, 1.7F);
+
+    private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(Harvester.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> REMAINS = SynchedEntityData.defineId(Harvester.class, EntityDataSerializers.BOOLEAN);
+
+    public final AnimationState idleAnimationState = new AnimationState();
+    public final AnimationState harvestAnimationState = new AnimationState();
+    public final AnimationState attackAnimationState = new AnimationState();
+    public final AnimationState criticalAnimationState = new AnimationState();
+    public final AnimationState kickAnimationState = new AnimationState();
+    public final AnimationState deathAnimationState = new AnimationState();
+
+    private boolean aggressive = true;
+    private boolean fieldBound;
+
+    public Harvester(EntityType<? extends Monster> type, Level level) {
+        super(type, level);
+        this.xpReward = 15;
+    }
+
+    public static AttributeSupplier.@NotNull Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 70.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.2D)
+                .add(Attributes.ATTACK_DAMAGE, 14.0D)
+                .add(Attributes.ATTACK_KNOCKBACK, 0.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.9D)
+                .add(Attributes.FOLLOW_RANGE, 24.0D)
+                .add(Attributes.ARMOR, 8.0D)
+                .add(Attributes.STEP_HEIGHT, 1.0D);
+    }
+
+    public static boolean isField(int x, int z) {
+        return HarvestfallRoadLayer.sample(x, z).ground().isField();
+    }
+
+    public static boolean isField(BlockPos pos) {
+        return isField(pos.getX(), pos.getZ());
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new HarvesterAttackGoal(this));
+        this.goalSelector.addGoal(3, new HarvesterHarvestGoal(this));
+        this.goalSelector.addGoal(4, new HarvesterStrollGoal(this));
+        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 10.0F));
+        this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, target -> Harvester.this.aggressive));
+    }
+
+    @Override
+    protected @NotNull PathNavigation createNavigation(@NotNull Level level) {
+        return new GroundPathNavigation(this, level) {
+            @Override
+            protected @NotNull PathFinder createPathFinder(int maxVisitedNodes) {
+                this.nodeEvaluator = new FieldNodeEvaluator(Harvester.this);
+                this.nodeEvaluator.setCanPassDoors(false);
+                return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
+            }
+        };
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ACTION, ACTION_NONE);
+        builder.define(REMAINS, false);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (REMAINS.equals(key)) {
+            this.refreshDimensions();
+        }
+    }
+
+    @Override
+    public @NotNull EntityDimensions getDefaultDimensions(@NotNull Pose pose) {
+        return isRemains() ? REMAINS_DIMENSIONS : super.getDefaultDimensions(pose);
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        this.fieldBound = isField(this.blockPosition());
+        this.aggressive = this.random.nextFloat() < PlatformHelper.getHarvesterAggressiveChance();
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+    }
+
+    public boolean isFieldBound() {
+        return fieldBound;
+    }
+
+    public boolean canStandAt(int x, int z) {
+        return !fieldBound || isField(x, z);
+    }
+
+    public byte getAction() {
+        return this.entityData.get(ACTION);
+    }
+
+    public void setAction(byte action) {
+        this.entityData.set(ACTION, action);
+    }
+
+    public boolean isBusy() {
+        return getAction() != ACTION_NONE;
+    }
+
+    public boolean isRemains() {
+        return this.entityData.get(REMAINS);
+    }
+
+    public void setRemains(boolean remains) {
+        this.entityData.set(REMAINS, remains);
+        this.setNoAi(remains);
+        this.setInvulnerable(remains);
+        this.setSilent(remains);
+        if (remains) {
+            this.setPersistenceRequired();
+        }
+        this.refreshDimensions();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.level().isClientSide()) {
+            return;
+        }
+        if (isRemains()) {
+            if (this.random.nextInt(50) == 0) {
+                sparks(3 + this.random.nextInt(6), 0.35D);
+            }
+            return;
+        }
+        if (this.isDeadOrDying()) {
+            this.deathAnimationState.startIfStopped(this.tickCount);
+            this.idleAnimationState.stop();
+            return;
+        }
+        byte action = getAction();
+        this.idleAnimationState.animateWhen(action == ACTION_NONE && !this.walkAnimation.isMoving(), this.tickCount);
+        this.harvestAnimationState.animateWhen(action == ACTION_HARVEST, this.tickCount);
+        this.attackAnimationState.animateWhen(action == ACTION_ATTACK, this.tickCount);
+        this.criticalAnimationState.animateWhen(action == ACTION_CRITICAL, this.tickCount);
+        this.kickAnimationState.animateWhen(action == ACTION_KICK, this.tickCount);
+    }
+
+    private void sparks(int count, double height) {
+        for (int i = 0; i < count; i++) {
+            double x = this.getX() + (this.random.nextDouble() - 0.5D) * this.getBbWidth();
+            double y = this.getY() + height + this.random.nextDouble() * 0.3D;
+            double z = this.getZ() + (this.random.nextDouble() - 0.5D) * this.getBbWidth();
+            this.level().addParticle(ParticleTypeRegistry.GOLDEN_SPARK.get(), x, y, z, (this.random.nextDouble() - 0.5D) * 0.15D, 0.12D + this.random.nextDouble() * 0.15D, (this.random.nextDouble() - 0.5D) * 0.15D);
+        }
+    }
+
+    @Override
+    protected void updateWalkAnimation(float partialTick) {
+        float speed = this.getPose() == Pose.STANDING && !isBusy() ? Math.min(partialTick * 6.0F, 1.0F) : 0.0F;
+        this.walkAnimation.update(speed, 0.2F);
+    }
+
+    @Override
+    protected void tickDeath() {
+        this.deathTime++;
+        if (this.level().isClientSide()) {
+            if (this.deathTime == DEATH_IMPACT) {
+                sparks(16, 0.5D);
+            }
+            return;
+        }
+        if (this.deathTime == DEATH_IMPACT) {
+            this.playSound(SoundEvents.IRON_GOLEM_DAMAGE, 1.2F, 1.2F);
+        }
+        if (this.deathTime >= DEATH_LENGTH && !this.isRemoved()) {
+            if (this.level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.5D, this.getZ(), 20, 0.6D, 0.4D, 0.6D, 0.02D);
+            }
+            this.level().broadcastEntityEvent(this, (byte) 60);
+            this.remove(RemovalReason.KILLED);
+        }
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !isRemains() && super.isPushable();
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return !isRemains();
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return !isRemains() && super.removeWhenFarAway(distance);
+    }
+
+    @Override
+    public boolean hurt(@NotNull DamageSource source, float amount) {
+        if (isRemains() && !source.isCreativePlayer()) {
+            return false;
+        }
+        return super.hurt(source, amount);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Remains", isRemains());
+        tag.putBoolean("Aggressive", aggressive);
+        tag.putBoolean("FieldBound", fieldBound);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.getBoolean("Remains")) {
+            setRemains(true);
+        }
+        aggressive = !tag.contains("Aggressive") || tag.getBoolean("Aggressive");
+        fieldBound = tag.getBoolean("FieldBound");
+    }
+
+    @Override
+    protected void playStepSound(@NotNull BlockPos pos, @NotNull BlockState state) {
+        this.playSound(SoundEvents.IRON_GOLEM_STEP, 0.8F, 1.3F + Mth.clamp(this.random.nextFloat() * 0.2F, 0.0F, 0.2F));
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(@NotNull DamageSource source) {
+        return SoundEventRegistry.HARVESTER_HURT.get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEventRegistry.HARVESTER_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return isBusy() ? null : SoundEventRegistry.HARVESTER_AMBIENT.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 200;
+    }
+}

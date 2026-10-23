@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "harvestfall:block/sunscorched_planks"
-  }
-} 

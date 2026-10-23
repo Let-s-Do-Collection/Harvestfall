@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "harvestfall:sunscorched_door"
+    "harvestfall:mesquite_door",
+    "harvestfall:cellar_door"
   ]
 }

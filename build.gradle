@@ -51,6 +51,15 @@ allprojects {
 
     repositories {
         exclusiveContent {
+            forRepositories(mavenLocal(), maven {
+                name = "Let's Do Maven"
+                url = "https://raw.githubusercontent.com/Let-s-Do-Collection/Foundation/1.21.1/maven"
+            })
+            filter {
+                includeGroup "net.satisfy.foundation"
+            }
+        }
+        exclusiveContent {
             forRepository {
                 maven {
                     name = "Modrinth"

@@ -56,7 +56,7 @@ dependencies {
     modCompileOnlyApi("maven.modrinth:embeddium:0.3.31+mc1.20.1")
     modCompileOnlyApi("maven.modrinth:oculus:1.20.1-1.7.0")
 
-    modApi "com.terraformersmc:biolith-neoforge:${rootProject.biolith_version}"
+    include(modImplementation("net.satisfy.foundation:foundation-neoforge:${rootProject.foundation_version}") { transitive = false })
 }
 
 processResources {
@@ -119,7 +119,6 @@ modrinth {
 
     dependencies {
         required.project "architectury-api"
-        required.project "biolith"
     }
 }
 
@@ -138,7 +137,6 @@ curseforge {
 
         relations {
             requiredDependency "architectury-api"
-            requiredDependency "biolith"
         }
     }
 }

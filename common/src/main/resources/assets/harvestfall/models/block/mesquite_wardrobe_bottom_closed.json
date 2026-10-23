@@ -1,0 +1,10 @@
+{
+  "parent": "harvestfall:block/template_wardrobe_bottom_closed",
+  "textures": {
+    "1": "harvestfall:block/mesquite_cabinet_top",
+    "2": "harvestfall:block/mesquite_wardrobe_front_bottom_closed",
+    "4": "harvestfall:block/mesquite_wardrobe_side_bottom",
+    "6": "harvestfall:block/mesquite_wardrobe_inside_bottom",
+    "particle": "harvestfall:block/mesquite_wardrobe_front_bottom_closed"
+  }
+}

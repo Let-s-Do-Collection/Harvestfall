@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestfall:block/huge_bell"
+    },
+    "facing=east": {
+      "model": "harvestfall:block/huge_bell"
+    },
+    "facing=south": {
+      "model": "harvestfall:block/huge_bell"
+    },
+    "facing=west": {
+      "model": "harvestfall:block/huge_bell"
+    }
+  }
+}

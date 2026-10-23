@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:stripped_mesquite_log"
+    }
+  },
+  "result": {
+    "id": "harvestfall:mesquite_beam",
+    "count": 2
+  }
+}

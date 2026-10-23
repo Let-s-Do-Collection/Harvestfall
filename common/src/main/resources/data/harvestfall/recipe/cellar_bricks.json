@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:cellar_brick"
+    }
+  },
+  "result": {
+    "id": "harvestfall:cellar_bricks",
+    "count": 1
+  }
+}

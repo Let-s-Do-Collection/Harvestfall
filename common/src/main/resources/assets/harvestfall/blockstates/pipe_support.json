@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestfall:block/pipe_support"
+    },
+    "facing=east": {
+      "model": "harvestfall:block/pipe_support",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestfall:block/pipe_support",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestfall:block/pipe_support",
+      "y": 270
+    }
+  }
+}

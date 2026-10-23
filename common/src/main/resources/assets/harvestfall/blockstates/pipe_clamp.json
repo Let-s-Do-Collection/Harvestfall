@@ -1,0 +1,158 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp_x"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp_x",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "axis": "y"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp_x",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "axis": "y"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp_x",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "axis": "y"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp_x",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "axis": "y"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_clamp_x",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "pipe": "true",
+        "axis": "y"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_straight"
+      }
+    },
+    {
+      "when": {
+        "pipe": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_straight",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "pipe": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_straight",
+        "x": 90,
+        "y": 90
+      }
+    }
+  ]
+}

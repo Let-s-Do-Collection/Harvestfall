@@ -2,7 +2,6 @@ package net.satisfy.harvestfall.core.registry;
 
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -10,79 +9,139 @@ import net.minecraft.world.item.ItemStack;
 import net.satisfy.harvestfall.Harvestfall;
 
 public class TabRegistry {
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Harvestfall.MOD_ID, Registries.CREATIVE_MODE_TAB);
 
-    public static final DeferredRegister<CreativeModeTab> HARVESTFALL_TABS = DeferredRegister.create(Harvestfall.MOD_ID, Registries.CREATIVE_MODE_TAB);
-
-    @SuppressWarnings("unused")
-    public static final RegistrySupplier<CreativeModeTab> HARVESTFALL_TAB = HARVESTFALL_TABS.register(Harvestfall.MOD_ID, () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-            .icon(() -> new ItemStack(ObjectRegistry.SUNBAKED_STONE.get()))
-            .title(Component.translatable("itemGroup.harvestfall").withStyle(ChatFormatting.ITALIC))
-            .displayItems(((itemDisplayParameters, out) -> {
-                out.accept(ObjectRegistry.HAY_PILE.get());
-                out.accept(ObjectRegistry.DRIED_DIRT.get());
-                out.accept(ObjectRegistry.DRIED_DIRT_PATH.get());
-                out.accept(ObjectRegistry.DRIED_FARMLAND.get());
-                out.accept(ObjectRegistry.SPENT_FARMLAND.get());
-                out.accept(ObjectRegistry.SUNBAKED_STONE.get());
-                out.accept(ObjectRegistry.SUNBAKED_STONE_SLAB.get());
-                out.accept(ObjectRegistry.SUNBAKED_STONE_STAIRS.get());
-                out.accept(ObjectRegistry.SUNBAKED_STONE_WALL.get());
-                out.accept(ObjectRegistry.MOSSY_SUNBAKED_STONE.get());
-                out.accept(ObjectRegistry.MOSSY_SUNBAKED_STONE_SLAB.get());
-                out.accept(ObjectRegistry.MOSSY_SUNBAKED_STONE_STAIRS.get());
-                out.accept(ObjectRegistry.MOSSY_SUNBAKED_STONE_WALL.get());
-                out.accept(ObjectRegistry.COBBLED_SUNBAKED_STONE.get());
-                out.accept(ObjectRegistry.COBBLED_SUNBAKED_STONE_SLAB.get());
-                out.accept(ObjectRegistry.COBBLED_SUNBAKED_STONE_STAIRS.get());
-                out.accept(ObjectRegistry.COBBLED_SUNBAKED_STONE_WALL.get());
-                out.accept(ObjectRegistry.MOSSY_COBBLED_SUNBAKED_STONE.get());
-                out.accept(ObjectRegistry.MOSSY_COBBLED_SUNBAKED_STONE_SLAB.get());
-                out.accept(ObjectRegistry.MOSSY_COBBLED_SUNBAKED_STONE_STAIRS.get());
-                out.accept(ObjectRegistry.MOSSY_COBBLED_SUNBAKED_STONE_WALL.get());
-                out.accept(ObjectRegistry.SUNBAKED_STONE_BRICKS.get());
-                out.accept(ObjectRegistry.SUNBAKED_STONE_BRICK_SLAB.get());
-                out.accept(ObjectRegistry.SUNBAKED_STONE_BRICK_STAIRS.get());
-                out.accept(ObjectRegistry.SUNBAKED_STONE_BRICK_WALL.get());
-                out.accept(ObjectRegistry.MOSSY_SUNBAKED_STONE_BRICKS.get());
-                out.accept(ObjectRegistry.MOSSY_SUNBAKED_STONE_BRICK_SLAB.get());
-                out.accept(ObjectRegistry.MOSSY_SUNBAKED_STONE_BRICK_STAIRS.get());
-                out.accept(ObjectRegistry.MOSSY_SUNBAKED_STONE_BRICK_WALL.get());
-                out.accept(ObjectRegistry.CRACKED_SUNBAKED_STONE_BRICKS.get());
-                out.accept(ObjectRegistry.CHISELED_SUNBAKED_STONE.get());
-                out.accept(ObjectRegistry.POLISHED_SUNBAKED_STONE.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_LOG.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_WOOD.get());
-                out.accept(ObjectRegistry.STRIPPED_SUNSCORCHED_WOOD.get());
-                out.accept(ObjectRegistry.STRIPPED_SUNSCORCHED_LOG.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_PLANKS.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_STAIRS.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_SLAB.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_PRESSURE_PLATE.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_BUTTON.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_TRAPDOOR.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_DOOR.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_WINDOW_PANE.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_FENCE.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_FENCE_GATE.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_LEAVES.get());
-                out.accept(ObjectRegistry.SUNSCORCHED_SAPLING.get());
-                out.accept(ObjectRegistry.SUNTHORN_BLOSSOM.get());
-                out.accept(ObjectRegistry.BLUFF_GRASS.get());
-                out.accept(ObjectRegistry.PRAERIE_GRASS.get());
-                out.accept(ObjectRegistry.TALL_PRAERIE_GRASS.get());
-
-                out.accept(ObjectRegistry.MAILBOX.get());
-
-                out.accept(ObjectRegistry.DUSTWATCH_HELMET.get());
-                out.accept(ObjectRegistry.DUSTWATCH_CHESTPLATE.get());
-                out.accept(ObjectRegistry.DUSTWATCH_LEGGINGS.get());
-                out.accept(ObjectRegistry.DUSTWATCH_BOOTS.get());
-
-
-            }))
+    public static final RegistrySupplier<CreativeModeTab> HARVESTFALL_TAB = CREATIVE_MODE_TABS.register(Harvestfall.MOD_ID, () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .icon(() -> new ItemStack(ObjectRegistry.CALICHE.get()))
+            .title(Component.translatable("creativetab.harvestfall.tab"))
+            .displayItems((parameters, output) -> {
+                acceptWorld(output);
+                acceptHomestead(output);
+            })
             .build());
 
+    public static void acceptWorld(CreativeModeTab.Output output) {
+        output.accept(ObjectRegistry.HAY_PILE.get());
+        output.accept(ObjectRegistry.PARCHED_DIRT.get());
+        output.accept(ObjectRegistry.COARSE_PARCHED_DIRT.get());
+        output.accept(ObjectRegistry.ROOTED_PARCHED_DIRT.get());
+        output.accept(ObjectRegistry.PARCHED_DIRT_PATH.get());
+        output.accept(ObjectRegistry.PARCHED_DIRT_SLAB.get());
+        output.accept(ObjectRegistry.PARCHED_DIRT_PATH_SLAB.get());
+        output.accept(ObjectRegistry.PARCHED_FARMLAND.get());
+        output.accept(ObjectRegistry.SPENT_FARMLAND.get());
+        output.accept(ObjectRegistry.MESQUITE_LEAVES.get());
+        output.accept(ObjectRegistry.MESQUITE_SAPLING.get());
+        output.accept(ObjectRegistry.SUNTHORN_BLOSSOM.get());
+        output.accept(ObjectRegistry.STRAWFLOWER.get());
+        output.accept(ObjectRegistry.DUSTBLOOM.get());
+        output.accept(ObjectRegistry.GRAMA_GRASS.get());
+        output.accept(ObjectRegistry.TALL_GRAMA_GRASS.get());
+        output.accept(ObjectRegistry.BUFFALO_GRASS.get());
+        output.accept(ObjectRegistry.TALL_BUFFALO_GRASS.get());
+        output.accept(ObjectRegistry.CALICHE.get());
+        output.accept(ObjectRegistry.CALICHE_SLAB.get());
+        output.accept(ObjectRegistry.CALICHE_STAIRS.get());
+        output.accept(ObjectRegistry.CALICHE_WALL.get());
+        output.accept(ObjectRegistry.COBBLED_CALICHE.get());
+        output.accept(ObjectRegistry.COBBLED_CALICHE_SLAB.get());
+        output.accept(ObjectRegistry.COBBLED_CALICHE_STAIRS.get());
+        output.accept(ObjectRegistry.COBBLED_CALICHE_WALL.get());
+        output.accept(ObjectRegistry.MOSSY_COBBLED_CALICHE.get());
+        output.accept(ObjectRegistry.MOSSY_COBBLED_CALICHE_SLAB.get());
+        output.accept(ObjectRegistry.MOSSY_COBBLED_CALICHE_STAIRS.get());
+        output.accept(ObjectRegistry.MOSSY_COBBLED_CALICHE_WALL.get());
+        output.accept(ObjectRegistry.CALICHE_BRICKS.get());
+        output.accept(ObjectRegistry.CALICHE_BRICK_SLAB.get());
+        output.accept(ObjectRegistry.CALICHE_BRICK_STAIRS.get());
+        output.accept(ObjectRegistry.CALICHE_BRICK_WALL.get());
+        output.accept(ObjectRegistry.MOSSY_CALICHE_BRICKS.get());
+        output.accept(ObjectRegistry.MOSSY_CALICHE_BRICK_SLAB.get());
+        output.accept(ObjectRegistry.MOSSY_CALICHE_BRICK_STAIRS.get());
+        output.accept(ObjectRegistry.MOSSY_CALICHE_BRICK_WALL.get());
+        output.accept(ObjectRegistry.CRACKED_CALICHE_BRICKS.get());
+        output.accept(ObjectRegistry.CHISELED_CALICHE.get());
+        output.accept(ObjectRegistry.POLISHED_CALICHE.get());
+        output.accept(ObjectRegistry.PARCHED_PLASTER.get());
+        output.accept(ObjectRegistry.CALICHE_RUBBLE.get());
+        output.accept(ObjectRegistry.CALICHE_RUBBLE_FOUNDATION.get());
+        output.accept(ObjectRegistry.PARCHED_SHINGLES.get());
+        output.accept(ObjectRegistry.PARCHED_SHINGLE_STAIRS.get());
+        output.accept(ObjectRegistry.PARCHED_SHINGLE_SLAB.get());
+        output.accept(ObjectRegistry.CELLAR_BRICKS.get());
+        output.accept(ObjectRegistry.CELLAR_BRICK_SLAB.get());
+        output.accept(ObjectRegistry.CELLAR_BRICK_WALL.get());
+        output.accept(ObjectRegistry.POLISHED_CELLAR_BRICKS.get());
+        output.accept(ObjectRegistry.POLISHED_CELLAR_BRICK_SLAB.get());
+        output.accept(ObjectRegistry.POLISHED_CELLAR_BRICK_WALL.get());
+        output.accept(ObjectRegistry.METAL_BLOCK.get());
+        output.accept(ObjectRegistry.RUSTY_METAL_GRATE.get());
+        output.accept(ObjectRegistry.MESQUITE_LOG.get());
+        output.accept(ObjectRegistry.MESQUITE_WOOD.get());
+        output.accept(ObjectRegistry.STRIPPED_MESQUITE_WOOD.get());
+        output.accept(ObjectRegistry.STRIPPED_MESQUITE_LOG.get());
+        output.accept(ObjectRegistry.MESQUITE_PLANKS.get());
+        output.accept(ObjectRegistry.MESQUITE_STAIRS.get());
+        output.accept(ObjectRegistry.MESQUITE_SLAB.get());
+        output.accept(ObjectRegistry.MESQUITE_PRESSURE_PLATE.get());
+        output.accept(ObjectRegistry.MESQUITE_BUTTON.get());
+        output.accept(ObjectRegistry.MESQUITE_TRAPDOOR.get());
+        output.accept(ObjectRegistry.MESQUITE_DOOR.get());
+        output.accept(ObjectRegistry.MESQUITE_WINDOW_PANE.get());
+        output.accept(ObjectRegistry.MESQUITE_BEAM.get());
+        output.accept(ObjectRegistry.MESQUITE_BOARD.get());
+        output.accept(ObjectRegistry.MESQUITE_PILLAR.get());
+        output.accept(ObjectRegistry.MESQUITE_RAILING.get());
+        output.accept(ObjectRegistry.MESQUITE_SUPPORT.get());
+        output.accept(ObjectRegistry.MESQUITE_FENCE.get());
+        output.accept(ObjectRegistry.MESQUITE_FENCE_GATE.get());
+    }
+
+    public static void acceptHomestead(CreativeModeTab.Output output) {
+        output.accept(ObjectRegistry.MESQUITE_TABLE.get());
+        output.accept(ObjectRegistry.MESQUITE_CHAIR.get());
+        output.accept(ObjectRegistry.MESQUITE_CABINET.get());
+        output.accept(ObjectRegistry.MESQUITE_SIDEBOARD.get());
+        output.accept(ObjectRegistry.MESQUITE_WARDROBE.get());
+        output.accept(ObjectRegistry.CELLAR_DOOR.get());
+        output.accept(ObjectRegistry.HUGE_BELL.get());
+        output.accept(ObjectRegistry.HOEDOWN_FLOOR.get());
+        output.accept(ObjectRegistry.WINDMILL_BEARING.get());
+        output.accept(ObjectRegistry.WINDMILL_SAIL.get());
+        output.accept(ObjectRegistry.MAILBOX.get());
+        output.accept(ObjectRegistry.SETTLERS_BOWL.get());
+        output.accept(ObjectRegistry.PAPER_STACK.get());
+        output.accept(ObjectRegistry.PIPE.get());
+        output.accept(ObjectRegistry.PIPE_CLAMP.get());
+        output.accept(ObjectRegistry.PIPE_SUPPORT.get());
+        output.accept(ObjectRegistry.WATER_PUMP.get());
+        output.accept(ObjectRegistry.WATER_TANK.get());
+        output.accept(ObjectRegistry.HARVESTFALL_STEW.get());
+        output.accept(ObjectRegistry.BATTERED_BANNER.get());
+        output.accept(ObjectRegistry.BATTERED_HELMET.get());
+        output.accept(ObjectRegistry.BATTERED_CHESTPLATE.get());
+        output.accept(ObjectRegistry.BATTERED_LEGGINGS.get());
+        output.accept(ObjectRegistry.BATTERED_BOOTS.get());
+        output.accept(ObjectRegistry.WEATHERED_CLUE.get());
+        output.accept(ObjectRegistry.TORN_CLUE_LEFT.get());
+        output.accept(ObjectRegistry.TORN_CLUE_RIGHT.get());
+        output.accept(ObjectRegistry.RIDDLE_CLUE.get());
+        output.accept(ObjectRegistry.RUSTY_PLATES.get());
+        output.accept(ObjectRegistry.CELLAR_BRICK.get());
+        output.accept(ObjectRegistry.CELLAR_KEY.get());
+        output.accept(ObjectRegistry.HARVESTFALL_WATCHER.get());
+        output.accept(ObjectRegistry.RAIDER_MASK.get());
+        output.accept(ObjectRegistry.BATTERED_AXE.get());
+        acceptSpawnEggs(output);
+    }
+
+    public static void acceptSpawnEggs(CreativeModeTab.Output output) {
+        output.accept(ObjectRegistry.RAIDER_SPAWN_EGG.get());
+        output.accept(ObjectRegistry.STRAWLURKER_SPAWN_EGG.get());
+        output.accept(ObjectRegistry.HARVESTER_SPAWN_EGG.get());
+    }
+
     public static void init() {
-        HARVESTFALL_TABS.register();
+        CREATIVE_MODE_TABS.register();
     }
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/parched_dirt",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,10 +1,13 @@
 {
   "values": [
-    "harvestfall:sunbaked_stone_wall",
-    "harvestfall:cobbled_sunbaked_stone_wall",
-    "harvestfall:sunbaked_stone_brick_wall",
-    "harvestfall:mossy_sunbaked_stone_brick_wall",
-    "harvestfall:mossy_cobbled_sunbaked_stone_wall",
-    "harvestfall:mossy_sunbaked_stone_wall"
+    "harvestfall:caliche_wall",
+    "harvestfall:cobbled_caliche_wall",
+    "harvestfall:caliche_brick_wall",
+    "harvestfall:mossy_caliche_brick_wall",
+    "harvestfall:mossy_cobbled_caliche_wall",
+    "harvestfall:cellar_brick_wall",
+    "harvestfall:polished_cellar_brick_wall",
+    "harvestfall:locked_cellar_brick_wall",
+    "harvestfall:locked_polished_cellar_brick_wall"
   ]
 }

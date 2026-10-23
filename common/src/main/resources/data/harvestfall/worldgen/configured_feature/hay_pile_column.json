@@ -25,13 +25,29 @@
           "max_inclusive": 3
         },
         "provider": {
-          "type": "minecraft:simple_state_provider",
-          "state": {
-            "Name": "harvestfall:hay_pile",
-            "Properties": {
-              "type": "double"
+          "type": "minecraft:weighted_state_provider",
+          "entries": [
+            {
+              "weight": 7,
+              "data": {
+                "Name": "harvestfall:hay_pile",
+                "Properties": {
+                  "lurking": "false",
+                  "type": "double"
+                }
+              }
+            },
+            {
+              "weight": 1,
+              "data": {
+                "Name": "harvestfall:hay_pile",
+                "Properties": {
+                  "lurking": "true",
+                  "type": "double"
+                }
+              }
             }
-          }
+          ]
         }
       },
       {

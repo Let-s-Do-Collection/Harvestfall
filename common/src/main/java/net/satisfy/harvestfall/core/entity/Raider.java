@@ -1,0 +1,326 @@
+package net.satisfy.harvestfall.core.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.satisfy.foundation.entity.ai.AnimationAttackGoal;
+import net.satisfy.foundation.entity.ai.AttackAnimationMob;
+import net.satisfy.harvestfall.Harvestfall;
+import net.satisfy.harvestfall.core.effect.BleedingEffect;
+import net.satisfy.harvestfall.core.entity.ai.RaiderAmbushGoal;
+import net.satisfy.harvestfall.core.entity.ai.RaiderPatrolGoal;
+import net.satisfy.harvestfall.core.entity.ai.RaiderRangedStrikeGoal;
+import net.satisfy.harvestfall.core.registry.MobEffectRegistry;
+import net.satisfy.harvestfall.core.registry.ObjectRegistry;
+import net.satisfy.harvestfall.platform.PlatformHelper;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+public class Raider extends Monster implements AttackAnimationMob {
+    public static final byte ACTION_NONE = 0;
+    public static final byte ACTION_ATTACK = 1;
+    public static final byte ACTION_CRITICAL = 2;
+    public static final byte ACTION_RANGED = 3;
+    public static final int ATTACK_LENGTH = 15;
+    public static final int ATTACK_HIT_TICK = 8;
+    public static final int BLEEDING_DURATION = 20 * 9;
+    private static final AttributeModifier CRITICAL_BONUS = new AttributeModifier(Harvestfall.identifier("raider_critical"), 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+    private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
+
+    public final AnimationState idleAnimationState = new AnimationState();
+    public final AnimationState attackAnimationState = new AnimationState();
+    public final AnimationState criticalAnimationState = new AnimationState();
+    public final AnimationState rangedAnimationState = new AnimationState();
+    public final AnimationState sneakAnimationState = new AnimationState();
+
+    private boolean patrolLeader;
+    @Nullable
+    private UUID patrolLeaderId;
+    @Nullable
+    private BlockPos patrolTarget;
+    private boolean rangedStrikeUsed;
+
+    public Raider(EntityType<? extends Monster> type, Level level) {
+        super(type, level);
+        this.xpReward = 8;
+    }
+
+    public static AttributeSupplier.@NotNull Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 26.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.3D)
+                .add(Attributes.ATTACK_DAMAGE, 5.0D)
+                .add(Attributes.FOLLOW_RANGE, 32.0D)
+                .add(Attributes.ARMOR, 2.0D);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new RaiderAmbushGoal(this));
+        this.goalSelector.addGoal(2, new RaiderRangedStrikeGoal(this));
+        this.goalSelector.addGoal(3, new AnimationAttackGoal(this, 1.1D, true, ATTACK_LENGTH, ATTACK_HIT_TICK));
+        this.goalSelector.addGoal(4, new RaiderPatrolGoal(this));
+        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class).setAlertOthers(Raider.class));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
+            @Override
+            public boolean canUse() {
+                return !Raider.this.isHidden() && super.canUse();
+            }
+        });
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ACTION, ACTION_NONE);
+        builder.define(HIDDEN, false);
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        this.populateDefaultEquipmentSlots(level.getRandom(), difficulty);
+        return data;
+    }
+
+    @Override
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ObjectRegistry.BATTERED_AXE.get()));
+        this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide()) {
+            setupAnimationStates();
+        } else if (this.getTarget() == null) {
+            rangedStrikeUsed = false;
+        }
+    }
+
+    private void setupAnimationStates() {
+        byte action = getAction();
+        boolean hidden = isHidden();
+        this.idleAnimationState.animateWhen(!hidden && action == ACTION_NONE && !this.walkAnimation.isMoving(), this.tickCount);
+        this.attackAnimationState.animateWhen(action == ACTION_ATTACK, this.tickCount);
+        this.criticalAnimationState.animateWhen(action == ACTION_CRITICAL, this.tickCount);
+        this.rangedAnimationState.animateWhen(action == ACTION_RANGED, this.tickCount);
+        this.sneakAnimationState.animateWhen(hidden, this.tickCount);
+    }
+
+    @Override
+    protected void updateWalkAnimation(float partialTick) {
+        float speed = this.getPose() == Pose.STANDING ? Math.min(partialTick * 6.0F, 1.0F) : 0.0F;
+        this.walkAnimation.update(speed, 0.2F);
+    }
+
+    public byte getAction() {
+        return this.entityData.get(ACTION);
+    }
+
+    public void setAction(byte action) {
+        this.entityData.set(ACTION, action);
+    }
+
+    public boolean isHidden() {
+        return this.entityData.get(HIDDEN);
+    }
+
+    public void setHidden(boolean hidden) {
+        this.entityData.set(HIDDEN, hidden);
+        this.setInvisible(hidden);
+    }
+
+    public void reveal(@Nullable LivingEntity target) {
+        if (!isHidden()) {
+            return;
+        }
+        setHidden(false);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 1.0D, this.getZ(), 16, 0.3D, 0.6D, 0.3D, 0.02D);
+            serverLevel.playSound(null, this.blockPosition(), SoundEvents.VINDICATOR_CELEBRATE, SoundSource.HOSTILE, 1.0F, 1.0F);
+        }
+        if (target != null && !(target instanceof Player player && (player.isCreative() || player.isSpectator()))) {
+            this.setTarget(target);
+        }
+    }
+
+    @Override
+    public boolean isInvisibleTo(Player player) {
+        return !isHidden() && super.isInvisibleTo(player);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && !this.level().isClientSide() && isHidden()) {
+            reveal(source.getEntity() instanceof LivingEntity attacker ? attacker : null);
+        }
+        return hurt;
+    }
+
+    @Override
+    public @Nullable LivingEntity getAttackTarget() {
+        return getTarget();
+    }
+
+    @Override
+    public void setAttacking(boolean attacking) {
+        byte action = getAction();
+        if (attacking && action != ACTION_ATTACK && action != ACTION_CRITICAL) {
+            boolean critical = this.random.nextFloat() < PlatformHelper.getRaiderCriticalChance();
+            setAction(critical ? ACTION_CRITICAL : ACTION_ATTACK);
+        } else if (!attacking && (action == ACTION_ATTACK || action == ACTION_CRITICAL)) {
+            setAction(ACTION_NONE);
+        }
+    }
+
+    @Override
+    public void performAttack(LivingEntity target) {
+        boolean critical = getAction() == ACTION_CRITICAL;
+        if (!critical) {
+            this.doHurtTarget(target);
+            return;
+        }
+        AttributeInstance damage = this.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (damage != null) {
+            damage.addOrReplacePermanentModifier(CRITICAL_BONUS);
+        }
+        this.doHurtTarget(target);
+        if (damage != null) {
+            damage.removeModifier(CRITICAL_BONUS.id());
+        }
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.5D), target.getZ(), 12, 0.3D, 0.4D, 0.3D, 0.2D);
+            serverLevel.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.9F);
+        }
+        if (target.isAlive() && !BleedingEffect.isProtected(target)) {
+            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), BLEEDING_DURATION), this);
+        }
+    }
+
+    public boolean isRangedStrikeUsed() {
+        return rangedStrikeUsed;
+    }
+
+    public void setRangedStrikeUsed(boolean used) {
+        this.rangedStrikeUsed = used;
+    }
+
+    public boolean isPatrolLeader() {
+        return patrolLeader;
+    }
+
+    public void setPatrolLeader(boolean leader) {
+        this.patrolLeader = leader;
+    }
+
+    public @Nullable UUID getPatrolLeaderId() {
+        return patrolLeaderId;
+    }
+
+    public void setPatrolLeaderId(@Nullable UUID id) {
+        this.patrolLeaderId = id;
+    }
+
+    public @Nullable BlockPos getPatrolTarget() {
+        return patrolTarget;
+    }
+
+    public void setPatrolTarget(@Nullable BlockPos target) {
+        this.patrolTarget = target;
+    }
+
+    public boolean isPatrolling() {
+        return patrolLeader || patrolLeaderId != null;
+    }
+
+    public @Nullable Raider findPatrolLeader() {
+        if (patrolLeaderId == null || !(this.level() instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        Entity entity = serverLevel.getEntity(patrolLeaderId);
+        return entity instanceof Raider leader && leader.isAlive() ? leader : null;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Hidden", isHidden());
+        tag.putBoolean("PatrolLeader", patrolLeader);
+        if (patrolLeaderId != null) {
+            tag.putUUID("PatrolLeaderId", patrolLeaderId);
+        }
+        if (patrolTarget != null) {
+            tag.put("PatrolTarget", NbtUtils.writeBlockPos(patrolTarget));
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setHidden(tag.getBoolean("Hidden"));
+        patrolLeader = tag.getBoolean("PatrolLeader");
+        patrolLeaderId = tag.hasUUID("PatrolLeaderId") ? tag.getUUID("PatrolLeaderId") : null;
+        patrolTarget = NbtUtils.readBlockPos(tag, "PatrolTarget").orElse(null);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return isHidden() ? null : SoundEvents.VINDICATOR_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.VINDICATOR_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.VINDICATOR_DEATH;
+    }
+}

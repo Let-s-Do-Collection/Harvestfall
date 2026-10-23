@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button_inventory",
+  "textures": {
+    "texture": "harvestfall:block/mesquite_planks"
+  }
+}
