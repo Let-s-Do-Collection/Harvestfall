@@ -14,6 +14,7 @@ import net.satisfy.harvestfall.core.world.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.core.world.HarvestfallRegions;
 import net.satisfy.harvestfall.core.world.spawner.HarvesterSpawner;
 import net.satisfy.harvestfall.core.world.spawner.RaiderSpawner;
+import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
 import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
 import net.satisfy.foundation.rarity.FoundationRarities;
 import net.satisfy.foundation.rarity.FoundationRarity;
@@ -36,6 +37,7 @@ public final class Harvestfall {
         ArmorSetRegistry.init();
         RaiderSpawner.init();
         HarvesterSpawner.init();
+        NightSkirmish.init();
         LifecycleEvent.SETUP.register(Harvestfall::setupSerial);
         LifecycleEvent.SETUP.register(Harvestfall::registerRarities);
         LifecycleEvent.SERVER_BEFORE_START.register(server -> {
@@ -56,8 +58,8 @@ public final class Harvestfall {
     private static void registerRarities() {
         registerRarity(FoundationRarity.UNCOMMON,
                 ObjectRegistry.SUNTHORN_BLOSSOM, ObjectRegistry.STRAWFLOWER, ObjectRegistry.DUSTBLOOM, ObjectRegistry.MESQUITE_SAPLING,
-                ObjectRegistry.HAY_PILE, ObjectRegistry.PARCHED_FARMLAND, ObjectRegistry.SPENT_FARMLAND, ObjectRegistry.CELLAR_KEY);
-        registerRarity(FoundationRarity.RARE, ObjectRegistry.MAILBOX, ObjectRegistry.BATTERED_HELMET, ObjectRegistry.BATTERED_BOOTS, ObjectRegistry.RAIDER_MASK, ObjectRegistry.TORN_CLUE_LEFT, ObjectRegistry.TORN_CLUE_RIGHT);
+                ObjectRegistry.HAY_PILE, ObjectRegistry.PARCHED_FARMLAND, ObjectRegistry.SPENT_FARMLAND, ObjectRegistry.CELLAR_KEY, ObjectRegistry.TORN_CLUE_LEFT, ObjectRegistry.TORN_CLUE_RIGHT);
+        registerRarity(FoundationRarity.RARE, ObjectRegistry.MAILBOX, ObjectRegistry.BATTERED_HELMET, ObjectRegistry.BATTERED_BOOTS, ObjectRegistry.RAIDER_MASK, ObjectRegistry.WEATHERED_CLUE, ObjectRegistry.RIDDLE_CLUE);
         registerRarity(FoundationRarity.EPIC,
                 ObjectRegistry.BATTERED_CHESTPLATE, ObjectRegistry.BATTERED_LEGGINGS, ObjectRegistry.BATTERED_AXE);
         registerRarity(FoundationRarity.LEGENDARY, ObjectRegistry.BATTERED_BANNER);

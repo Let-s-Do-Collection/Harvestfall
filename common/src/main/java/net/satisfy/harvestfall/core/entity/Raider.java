@@ -17,6 +17,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -36,9 +37,10 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.satisfy.foundation.entity.ai.AnimationAttackGoal;
+import net.satisfy.harvestfall.core.entity.ai.AnimationAttackGoal;
 import net.satisfy.foundation.entity.ai.AttackAnimationMob;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.effect.BleedingEffect;
@@ -47,6 +49,7 @@ import net.satisfy.harvestfall.core.entity.ai.RaiderPatrolGoal;
 import net.satisfy.harvestfall.core.entity.ai.RaiderRangedStrikeGoal;
 import net.satisfy.harvestfall.core.registry.MobEffectRegistry;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
+import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -72,6 +75,8 @@ public class Raider extends Monster implements AttackAnimationMob {
     public final AnimationState rangedAnimationState = new AnimationState();
     public final AnimationState sneakAnimationState = new AnimationState();
 
+    private static final double PATROL_REGROUP_RANGE = 24.0D;
+    private static final double PATROL_DESPAWN_DISTANCE = 16384.0D;
     private boolean patrolLeader;
     @Nullable
     private UUID patrolLeaderId;
@@ -86,11 +91,11 @@ public class Raider extends Monster implements AttackAnimationMob {
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 26.0D)
+                .add(Attributes.MAX_HEALTH, 36.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
                 .add(Attributes.ATTACK_DAMAGE, 5.0D)
                 .add(Attributes.FOLLOW_RANGE, 32.0D)
-                .add(Attributes.ARMOR, 2.0D);
+                .add(Attributes.ARMOR, 6.0D);
     }
 
     @Override
@@ -132,13 +137,26 @@ public class Raider extends Monster implements AttackAnimationMob {
         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
 
+    private void updateNightLight() {
+        ItemStack light = NightSkirmish.isNight(this.level()) ? new ItemStack((this.getUUID().getLeastSignificantBits() & 1L) == 0L ? Items.TORCH : Items.LANTERN) : ItemStack.EMPTY;
+        if (!ItemStack.isSameItem(this.getOffhandItem(), light)) {
+            this.setItemSlot(EquipmentSlot.OFFHAND, light);
+            this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
             setupAnimationStates();
-        } else if (this.getTarget() == null) {
-            rangedStrikeUsed = false;
+        } else {
+            if (this.getTarget() == null) {
+                rangedStrikeUsed = false;
+            }
+            if (this.tickCount % 20 == 0) {
+                updateNightLight();
+            }
         }
     }
 
@@ -196,6 +214,9 @@ public class Raider extends Monster implements AttackAnimationMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (NightSkirmish.isPillager(source.getEntity())) {
+            return false;
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide() && isHidden()) {
             reveal(source.getEntity() instanceof LivingEntity attacker ? attacker : null);
@@ -287,6 +308,25 @@ public class Raider extends Monster implements AttackAnimationMob {
         return entity instanceof Raider leader && leader.isAlive() ? leader : null;
     }
 
+    public static @Nullable Raider findSuccessor(Mob mob, @Nullable UUID formerLeaderId) {
+        Raider successor = null;
+        for (Raider raider : mob.level().getEntitiesOfClass(Raider.class, mob.getBoundingBox().inflate(PATROL_REGROUP_RANGE), Raider::isAlive)) {
+            boolean sameGroup = formerLeaderId != null && formerLeaderId.equals(raider.patrolLeaderId);
+            if (!sameGroup && !raider.isPatrolLeader()) {
+                continue;
+            }
+            if (successor == null || raider.getUUID().compareTo(successor.getUUID()) < 0) {
+                successor = raider;
+            }
+        }
+        return successor;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return !isPatrolling() || distance > PATROL_DESPAWN_DISTANCE;
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -322,5 +362,10 @@ public class Raider extends Monster implements AttackAnimationMob {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.VINDICATOR_DEATH;
+    }
+
+    @Override
+    public boolean isAlliedTo(@NotNull Entity entity) {
+        return NightSkirmish.isPillager(entity) || super.isAlliedTo(entity);
     }
 }

@@ -126,6 +126,7 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Block> PARCHED_FARMLAND = registerBlockWithBlockItem("parched_farmland", () -> new ParchedFarmlandBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FARMLAND)));
     public static final RegistrySupplier<Block> SPENT_FARMLAND = registerBlockWithBlockItem("spent_farmland", () -> new SpentFarmlandBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FARMLAND)));
 
+    public static final RegistrySupplier<Block> SMOKING_STATION = registerBlockWithBlockItem("smoking_station", () -> new SmokingStationBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SMOKER)));
     public static final RegistrySupplier<Block> MAILBOX = registerBlockWithBlockItem("mailbox", () -> new MailBoxBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
     public static final RegistrySupplier<Block> MESQUITE_TABLE = registerBlockWithBlockItem("mesquite_table", () -> new TableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).pushReaction(PushReaction.IGNORE)));
     public static final RegistrySupplier<Block> MESQUITE_CHAIR = registerBlockWithBlockItem("mesquite_chair", () -> new ChairBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).pushReaction(PushReaction.IGNORE)));
@@ -152,18 +153,21 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Item> BATTERED_CHESTPLATE = registerItem("battered_chestplate", () -> new TexturedArmorItem(BuiltInRegistries.ARMOR_MATERIAL.wrapAsHolder(ArmorMaterialRegistry.BATTERED), ArmorItem.Type.CHESTPLATE, getSettings(), Harvestfall.identifier("textures/models/armor/battered_layer_1.png")));
     public static final RegistrySupplier<Item> BATTERED_LEGGINGS = registerItem("battered_leggings", () -> new TexturedArmorItem(BuiltInRegistries.ARMOR_MATERIAL.wrapAsHolder(ArmorMaterialRegistry.BATTERED), ArmorItem.Type.LEGGINGS, getSettings(), Harvestfall.identifier("textures/models/armor/battered_layer_2.png")));
     public static final RegistrySupplier<Item> BATTERED_BOOTS = registerItem("battered_boots", () -> new TexturedArmorItem(BuiltInRegistries.ARMOR_MATERIAL.wrapAsHolder(ArmorMaterialRegistry.BATTERED), ArmorItem.Type.BOOTS, getSettings(), Harvestfall.identifier("textures/models/armor/battered_layer_1.png")));
-    public static final RegistrySupplier<Item> WEATHERED_CLUE = registerItem("weathered_clue", () -> new Item(getSettings().stacksTo(1).rarity(Rarity.EPIC)));
-    public static final RegistrySupplier<Item> TORN_CLUE_LEFT = registerItem("torn_clue_left", () -> new Item(getSettings().stacksTo(1).rarity(Rarity.RARE)));
-    public static final RegistrySupplier<Item> TORN_CLUE_RIGHT = registerItem("torn_clue_right", () -> new Item(getSettings().stacksTo(1).rarity(Rarity.RARE)));
-    public static final RegistrySupplier<Item> RIDDLE_CLUE = registerItem("riddle_clue", () -> new Item(getSettings().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final RegistrySupplier<Item> WEATHERED_CLUE = registerItem("weathered_clue", () -> new Item(getSettings().stacksTo(1).rarity(Rarity.RARE)));
+    public static final RegistrySupplier<Item> TORN_CLUE_LEFT = registerItem("torn_clue_left", () -> new Item(getSettings().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final RegistrySupplier<Item> TORN_CLUE_RIGHT = registerItem("torn_clue_right", () -> new Item(getSettings().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final RegistrySupplier<Item> RIDDLE_CLUE = registerItem("riddle_clue", () -> new Item(getSettings().stacksTo(1).rarity(Rarity.RARE)));
+    public static final RegistrySupplier<Item> CRUMPLED_LETTER = registerItem("crumpled_letter", () -> new Item(getSettings().stacksTo(16)));
     public static final RegistrySupplier<Item> RUSTY_PLATES = registerItem("rusty_plates", () -> new Item(getSettings()));
     public static final RegistrySupplier<Item> CELLAR_BRICK = registerItem("cellar_brick", () -> new Item(getSettings()));
     public static final RegistrySupplier<Item> CELLAR_KEY = registerItem("cellar_key", () -> new Item(getSettings().stacksTo(16).rarity(Rarity.UNCOMMON)));
-    public static final RegistrySupplier<Item> HARVESTFALL_WATCHER = registerItem("harvestfall_watcher", () -> new Item(getSettings().stacksTo(1)));
+    public static final RegistrySupplier<Item> REAVERS_MARK = registerItem("reavers_mark", () -> new Item(getSettings().rarity(Rarity.EPIC)));
     public static final RegistrySupplier<Item> RAIDER_MASK = registerItem("raider_mask", () -> new TexturedArmorItem(BuiltInRegistries.ARMOR_MATERIAL.wrapAsHolder(ArmorMaterialRegistry.RAIDER), ArmorItem.Type.HELMET, getSettings().durability(ArmorItem.Type.HELMET.getDurability(15)), Harvestfall.identifier("textures/models/armor/raider_layer_1.png")));
     public static final RegistrySupplier<Item> BATTERED_AXE = registerItem("battered_axe", () -> new BatteredAxeItem(getSettings()));
     public static final RegistrySupplier<Item> HARVESTER_SPAWN_EGG = registerItem("harvester_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.HARVESTER, -1, -1, getSettings()));
-    public static final RegistrySupplier<Item> STRAWLURKER_SPAWN_EGG = registerItem("strawlurker_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.STRAWLURKER, 0xDCBB65, 0x6B4F2A, getSettings()));
+    public static final RegistrySupplier<Item> STRAWLURKER_SPAWN_EGG = registerItem("strawlurker_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.STRAWLURKER, -1, -1, getSettings()));
+    public static final RegistrySupplier<Item> CINDERRAIDER_SPAWN_EGG = registerItem("cinderraider_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.CINDERRAIDER, -1, -1, getSettings()));
+    public static final RegistrySupplier<Item> HARROWER_SPAWN_EGG = registerItem("harrower_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.HARROWER, -1, -1, getSettings()));
     public static final RegistrySupplier<Item> RAIDER_SPAWN_EGG = registerItem("raider_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.RAIDER, -1, -1, getSettings()));
     public static final RegistrySupplier<Item> HARVESTFALL_STEW = registerItem("harvestfall_stew", () -> new HarvestfallStewItem(getSettings().stacksTo(1).food(new FoodProperties.Builder().nutrition(14).saturationModifier(1.0F).build())));
 

@@ -1,10 +1,14 @@
 package net.satisfy.harvestfall.core.entity;
 
+import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,8 +29,9 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.satisfy.foundation.entity.ai.AnimationAttackGoal;
+import net.satisfy.harvestfall.core.entity.ai.AnimationAttackGoal;
 import net.satisfy.foundation.entity.ai.AttackAnimationMob;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
@@ -46,6 +51,12 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     private static final float CRITICAL_CHANCE = 0.25F;
     private static final float CRITICAL_DAMAGE = 9.0F;
     private static final double CRITICAL_PUSH = 0.38D;
+    private static final double LEAP_VELOCITY = 0.6D;
+    private static final double AIR_DRAG = 0.91D;
+    private static final double LEAP_LEAD = 0.6D;
+    private static final double SLAM_RADIUS = 1.6D;
+    private static final float SLAM_DAMAGE = 6.0F;
+    private static final double SLAM_PUSH = 0.5D;
 
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(Strawlurker.class, EntityDataSerializers.BYTE);
 
@@ -55,6 +66,7 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     public final AnimationState jumpAnimationState = new AnimationState();
 
     private int jumpTicks;
+    private boolean slammed;
     private int criticalDelay;
 
     public Strawlurker(EntityType<? extends Monster> type, Level level) {
@@ -64,10 +76,11 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 22.0D)
+                .add(Attributes.MAX_HEALTH, 30.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
                 .add(Attributes.ATTACK_DAMAGE, 4.0D)
-                .add(Attributes.FOLLOW_RANGE, 24.0D);
+                .add(Attributes.FOLLOW_RANGE, 24.0D)
+                .add(Attributes.ARMOR, 4.0D);
     }
 
     public static void emerge(ServerLevel level, BlockPos pos, @Nullable Player player) {
@@ -76,12 +89,13 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
             return;
         }
         float yaw = player != null ? (float) (Math.toDegrees(Math.atan2(player.getZ() - (pos.getZ() + 0.5D), player.getX() - (pos.getX() + 0.5D))) - 90.0D) : level.getRandom().nextFloat() * 360.0F;
-        lurker.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, yaw, 0.0F);
+        BlockState pile = level.getBlockState(pos);
+        double top = pile.getCollisionShape(level, pos).isEmpty() ? 0.0D : pile.getCollisionShape(level, pos).max(Direction.Axis.Y);
+        lurker.moveTo(pos.getX() + 0.5D, pos.getY() + top, pos.getZ() + 0.5D, yaw, 0.0F);
         lurker.setYBodyRot(yaw);
         lurker.setYHeadRot(yaw);
         lurker.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.TRIGGERED, null);
-        Vec3 leap = player != null ? new Vec3(player.getX() - lurker.getX(), 0.0D, player.getZ() - lurker.getZ()).normalize().scale(0.25D) : Vec3.ZERO;
-        lurker.setDeltaMovement(leap.x, 0.55D, leap.z);
+        lurker.setDeltaMovement(player != null ? leapTowards(lurker.position(), player) : new Vec3(0.0D, LEAP_VELOCITY, 0.0D));
         lurker.startJump();
         if (player != null && !player.isCreative() && !player.isSpectator()) {
             lurker.setTarget(player);
@@ -90,6 +104,54 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
         level.sendParticles(ParticleTypeRegistry.STRAW.get(), pos.getX() + 0.5D, pos.getY() + 0.8D, pos.getZ() + 0.5D, 40, 0.5D, 0.5D, 0.5D, 0.12D);
         level.playSound(null, pos, SoundEventRegistry.HAY_PILE_RUSTLE.get(), SoundSource.BLOCKS, 1.4F, 0.7F);
         level.playSound(null, pos, SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 1.0F, 0.7F);
+    }
+
+    private static Vec3 leapTowards(Vec3 from, Player player) {
+        Vec3 target = player.position();
+        int ticks = flightTicks(target.y - from.y);
+        Vec3 movement = player instanceof ServerPlayer serverPlayer ? serverPlayer.getKnownMovement() : player.getDeltaMovement();
+        target = target.add(movement.x * ticks * LEAP_LEAD, 0.0D, movement.z * ticks * LEAP_LEAD);
+        double dx = target.x - from.x;
+        double dz = target.z - from.z;
+        double distance = Math.sqrt(dx * dx + dz * dz);
+        if (distance < 1.0E-4D) {
+            return new Vec3(0.0D, LEAP_VELOCITY, 0.0D);
+        }
+        double speed = distance * (1.0D - AIR_DRAG) / (1.0D - Math.pow(AIR_DRAG, ticks));
+        return new Vec3(dx / distance * speed, LEAP_VELOCITY, dz / distance * speed);
+    }
+
+    private static int flightTicks(double height) {
+        double y = 0.0D;
+        double vy = LEAP_VELOCITY;
+        int ticks = 0;
+        while (ticks < 60) {
+            y += vy;
+            vy = (vy - 0.08D) * 0.98D;
+            ticks++;
+            if (vy < 0.0D && y <= height) {
+                break;
+            }
+        }
+        return ticks;
+    }
+
+    private void slam() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(SLAM_RADIUS, 0.5D, SLAM_RADIUS), entity -> entity != this && entity.isAlive() && !(entity instanceof Strawlurker) && !(entity instanceof Player player && (player.isCreative() || player.isSpectator())))) {
+            if (victim.hurt(this.damageSources().mobAttack(this), SLAM_DAMAGE)) {
+                Vec3 direction = new Vec3(victim.getX() - this.getX(), 0.0D, victim.getZ() - this.getZ());
+                direction = direction.lengthSqr() < 1.0E-4D ? this.getLookAngle().multiply(1.0D, 0.0D, 1.0D).normalize() : direction.normalize();
+                double resistance = 1.0D - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+                victim.setDeltaMovement(direction.x * SLAM_PUSH * resistance, 0.35D, direction.z * SLAM_PUSH * resistance);
+                victim.hasImpulse = true;
+                victim.hurtMarked = true;
+            }
+        }
+        serverLevel.sendParticles(ParticleTypeRegistry.STRAW.get(), this.getX(), this.getY() + 0.2D, this.getZ(), 30, SLAM_RADIUS * 0.5D, 0.1D, SLAM_RADIUS * 0.5D, 0.08D);
+        this.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.7F);
     }
 
     @Override
@@ -128,6 +190,7 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
 
     public void startJump() {
         this.jumpTicks = JUMP_LENGTH;
+        this.slammed = false;
         setAction(ACTION_JUMP);
     }
 
@@ -147,9 +210,13 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
         }
         if (criticalDelay > 0 && --criticalDelay == 0) {
             LivingEntity target = getTarget();
-            if (target != null && target.isAlive() && this.distanceToSqr(target) <= 9.0D) {
+            if (target != null && target.isAlive() && this.distanceToSqr(target) <= 16.0D) {
                 criticalHit(target);
             }
+        }
+        if (isJumping() && jumpTicks < JUMP_LENGTH - 3 && this.onGround() && !slammed) {
+            slammed = true;
+            slam();
         }
         if (jumpTicks > 0 && --jumpTicks == 0 && isJumping()) {
             setAction(ACTION_NONE);
@@ -219,5 +286,18 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.PILLAGER_DEATH;
+    }
+
+    @Override
+    public boolean hurt(@NotNull DamageSource source, float amount) {
+        if (NightSkirmish.isPillager(source.getEntity())) {
+            return false;
+        }
+        return super.hurt(source, amount);
+    }
+
+    @Override
+    public boolean isAlliedTo(@NotNull Entity entity) {
+        return NightSkirmish.isPillager(entity) || super.isAlliedTo(entity);
     }
 }

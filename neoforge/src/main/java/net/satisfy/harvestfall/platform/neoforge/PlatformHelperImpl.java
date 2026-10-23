@@ -27,6 +27,10 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.showCellarInfo;
     }
 
+    public static boolean showMailboxInfo() {
+        return HarvestfallNeoForgeConfig.showMailboxInfo;
+    }
+
     public static boolean showWaterTankInfo() {
         return HarvestfallNeoForgeConfig.showWaterTankInfo;
     }

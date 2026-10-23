@@ -3,6 +3,7 @@ package net.satisfy.harvestfall.client;
 import dev.architectury.registry.client.level.entity.EntityModelLayerRegistry;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,18 +17,19 @@ import net.satisfy.harvestfall.client.model.armor.RaiderMaskModel;
 import net.satisfy.harvestfall.client.model.block.MailBoxModel;
 import net.satisfy.harvestfall.client.model.entity.RaiderModel;
 import net.satisfy.harvestfall.client.model.entity.HarvesterModel;
-import net.satisfy.harvestfall.client.particle.GoldenSparkParticle;
-import net.satisfy.harvestfall.client.particle.StrawParticle;
-import net.satisfy.harvestfall.client.particle.WaterSprayParticle;
+import net.satisfy.harvestfall.client.model.entity.CinderraiderModel;
+import net.satisfy.harvestfall.client.model.entity.HarrowerModel;
 import net.satisfy.harvestfall.client.model.entity.StrawlurkerModel;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.satisfy.harvestfall.client.renderer.CinderraiderRenderer;
+import net.satisfy.harvestfall.client.renderer.HarrowerRenderer;
 import net.satisfy.harvestfall.client.renderer.StrawlurkerRenderer;
 import net.satisfy.harvestfall.client.renderer.HarvesterRenderer;
-import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
-import dev.architectury.registry.client.particle.ParticleProviderRegistry;
 import net.satisfy.harvestfall.client.renderer.RaiderRenderer;
 import net.satisfy.foundation.client.armor.ArmorModels;
 import net.satisfy.foundation.overlay.BlockInfoOverlay;
 import net.satisfy.harvestfall.client.gui.overlay.CellarInfoProvider;
+import net.satisfy.harvestfall.client.gui.overlay.MailboxInfoProvider;
 import net.satisfy.harvestfall.client.renderer.LockedCellarRenderer;
 import net.satisfy.harvestfall.client.gui.overlay.SettlersBowlInfoProvider;
 import net.satisfy.harvestfall.client.renderer.SettlersBowlRenderer;
@@ -56,6 +58,8 @@ public class HarvestfallClient {
     public static void initClient() {
         RenderTypeRegistry.register(RenderType.cutout(), BUFFALO_GRASS.get(), TALL_BUFFALO_GRASS.get(), MESQUITE_WINDOW_PANE.get(), SUNTHORN_BLOSSOM.get(), STRAWFLOWER.get(), DUSTBLOOM.get(), GRAMA_GRASS.get(), TALL_GRAMA_GRASS.get(), MESQUITE_DOOR.get(), CELLAR_DOOR.get(), LOCKED_CELLAR_DOOR.get(), MESQUITE_TRAPDOOR.get(), MESQUITE_SAPLING.get(), HAY_PILE.get(), RUSTY_METAL_GRATE.get(), SETTLERS_BOWL.get(), PAPER_STACK.get(), PIPE.get(), PIPE_CLAMP.get(), PIPE_SUPPORT.get(), WATER_PUMP.get(), MESQUITE_TABLE.get(), MESQUITE_CHAIR.get(), MESQUITE_WARDROBE.get(), WINDMILL_SAIL.get());
 
+        ColorHandlerRegistry.registerBlockColors((state, level, pos, tintIndex) -> HarvestfallGrassColor.plantTint(level, pos), GRAMA_GRASS.get(), TALL_GRAMA_GRASS.get(), BUFFALO_GRASS.get(), TALL_BUFFALO_GRASS.get(), SUNTHORN_BLOSSOM.get());
+
         BlockEntityRendererRegistry.register(EntityTypeRegistry.MAILBOX.get(), MailBoxRenderer::new);
         BlockEntityRendererRegistry.register(EntityTypeRegistry.BATTERED_BANNER.get(), BatteredBannerRenderer::new);
         BlockEntityRendererRegistry.register(EntityTypeRegistry.SETTLERS_BOWL.get(), SettlersBowlRenderer::new);
@@ -71,6 +75,7 @@ public class HarvestfallClient {
         BlockInfoOverlay.registerProvider(new WaterPumpInfoProvider());
         BlockInfoOverlay.registerProvider(new WaterTankInfoProvider());
         BlockInfoOverlay.registerProvider(new CellarInfoProvider());
+        BlockInfoOverlay.registerProvider(new MailboxInfoProvider());
 
         CreativeSideTabs.register(TabRegistry.HARVESTFALL_TAB.getKey(),
                 CreativeSideTabs.SideTab.of(Component.translatable("creativetab.harvestfall.side.world"), CALICHE_BRICKS.get(), TabRegistry::acceptWorld),
@@ -95,11 +100,13 @@ public class HarvestfallClient {
         EntityRendererRegistry.register(EntityTypeRegistry.RAIDER, RaiderRenderer::new);
         EntityModelLayerRegistry.register(HarvesterModel.LAYER_LOCATION, HarvesterModel::createBodyLayer);
         EntityRendererRegistry.register(EntityTypeRegistry.HARVESTER, HarvesterRenderer::new);
-        ParticleProviderRegistry.register(ParticleTypeRegistry.GOLDEN_SPARK, GoldenSparkParticle.Provider::new);
-        ParticleProviderRegistry.register(ParticleTypeRegistry.STRAW, StrawParticle.Provider::new);
-        ParticleProviderRegistry.register(ParticleTypeRegistry.WATER_SPRAY, new WaterSprayParticle.Provider());
         EntityModelLayerRegistry.register(StrawlurkerModel.LAYER_LOCATION, StrawlurkerModel::createBodyLayer);
         EntityRendererRegistry.register(EntityTypeRegistry.STRAWLURKER, StrawlurkerRenderer::new);
+        EntityModelLayerRegistry.register(CinderraiderModel.LAYER_LOCATION, CinderraiderModel::createBodyLayer);
+        EntityRendererRegistry.register(EntityTypeRegistry.CINDERRAIDER, CinderraiderRenderer::new);
+        EntityModelLayerRegistry.register(HarrowerModel.LAYER_LOCATION, HarrowerModel::createBodyLayer);
+        EntityRendererRegistry.register(EntityTypeRegistry.HARROWER, HarrowerRenderer::new);
+        EntityRendererRegistry.register(EntityTypeRegistry.CINDER_BOLT, context -> new ThrownItemRenderer<>(context, 1.0F, true));
         EntityModelLayerRegistry.register(MailBoxModel.LAYER_LOCATION, MailBoxModel::createBodyLayer);
         EntityModelLayerRegistry.register(BatteredBannerRenderer.LAYER_LOCATION, BatteredBannerRenderer::createBodyLayer);
         EntityModelLayerRegistry.register(BatteredHelmetModel.LAYER_LOCATION, BatteredHelmetModel::createBodyLayer);

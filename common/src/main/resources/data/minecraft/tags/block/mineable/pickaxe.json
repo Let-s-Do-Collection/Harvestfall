@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "harvestfall:smoking_station",
     "harvestfall:mesquite_window_pane",
     "harvestfall:caliche",
     "harvestfall:caliche_bricks",
@@ -40,6 +41,7 @@
     "harvestfall:cellar_brick_slab",
     "harvestfall:cellar_brick_wall",
     "harvestfall:polished_cellar_brick_slab",
-    "harvestfall:polished_cellar_brick_wall"
+    "harvestfall:polished_cellar_brick_wall",
+    "harvestfall:polished_caliche"
   ]
 }

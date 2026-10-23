@@ -13,6 +13,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.satisfy.harvestfall.core.block.MailBoxBlock;
+import net.satisfy.harvestfall.core.block.entity.MailBoxBlockEntity;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
 
@@ -68,6 +69,9 @@ public class FarmMailboxFeature extends Feature<NoneFeatureConfiguration> {
                     BlockState mailbox = ObjectRegistry.MAILBOX.get().defaultBlockState().setValue(MailBoxBlock.FACING, facing);
                     level.setBlock(pos, mailbox.setValue(MailBoxBlock.HALF, Half.BOTTOM), Block.UPDATE_CLIENTS);
                     level.setBlock(pos.above(), mailbox.setValue(MailBoxBlock.HALF, Half.TOP), Block.UPDATE_CLIENTS);
+                    if (level.getBlockEntity(pos) instanceof MailBoxBlockEntity mailboxEntity) {
+                        mailboxEntity.setLootTable(MailBoxBlockEntity.FARM_LOOT, random.nextLong());
+                    }
                 } else {
                     level.setBlock(pos, ObjectRegistry.MESQUITE_FENCE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
                     posts.add(pos);

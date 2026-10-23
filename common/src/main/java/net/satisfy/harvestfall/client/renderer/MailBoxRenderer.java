@@ -3,65 +3,71 @@ package net.satisfy.harvestfall.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.client.model.block.MailBoxModel;
 import net.satisfy.harvestfall.core.block.MailBoxBlock;
-import org.joml.Quaternionf;
-import net.minecraft.util.Mth;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.satisfy.harvestfall.core.block.entity.MailBoxBlockEntity;
 
-public class MailBoxRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
-    private final MailBoxModel<?> model;
+public class MailBoxRenderer implements BlockEntityRenderer<MailBoxBlockEntity> {
     private static final ResourceLocation TEXTURE = Harvestfall.identifier("textures/entity/mailbox.png");
+    private static final float OPEN_ANGLE = 85.0F;
+    private final MailBoxModel<?> model;
+    private final ItemRenderer itemRenderer;
 
     public MailBoxRenderer(BlockEntityRendererProvider.Context context) {
         this.model = new MailBoxModel<>(context.bakeLayer(MailBoxModel.LAYER_LOCATION));
+        this.itemRenderer = context.getItemRenderer();
     }
 
     @Override
-    public void render(T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        BlockState state = blockEntity.getBlockState();
-        if (state.getValue(MailBoxBlock.HALF) != Half.BOTTOM) return;
-        if (!state.hasProperty(MailBoxBlock.FACING)) return;
-
+    public void render(MailBoxBlockEntity mailbox, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        BlockState state = mailbox.getBlockState();
+        if (!state.hasProperty(MailBoxBlock.FACING) || state.getValue(MailBoxBlock.HALF) != Half.BOTTOM) {
+            return;
+        }
         Direction facing = state.getValue(MailBoxBlock.FACING);
-        poseStack.pushPose();
-
         float angle = switch (facing) {
-            case SOUTH -> 180;
-            case WEST -> 270;
-            case EAST -> 90;
-            default -> 0;
+            case SOUTH -> 180.0F;
+            case WEST -> 270.0F;
+            case EAST -> 90.0F;
+            default -> 0.0F;
         };
+
+        poseStack.pushPose();
         poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
-        Quaternionf rotation = new Quaternionf().rotateY((float) Math.toRadians(angle));
         poseStack.translate(0.5D, -1.5D, -0.5D);
-        poseStack.mulPose(rotation);
+        poseStack.mulPose(Axis.YP.rotationDegrees(angle));
 
-        long gameTime = (blockEntity.getLevel() != null) ? blockEntity.getLevel().getGameTime() : 0;
-        float time = gameTime + partialTick;
-
-        float amplitude1 = 0.1F;
-        float frequency1 = 0.1F;
-        float amplitude2 = 0.1F;
-        float frequency2 = 0.1F;
-
-        float rotationAngle1 = amplitude1 * Mth.sin(time * frequency1);
-        float rotationAngle2 = amplitude2 * Mth.cos(time * frequency2);
-
-        model.banner1.xRot = rotationAngle1;
-        model.banner2.xRot = rotationAngle2;
+        float time = (mailbox.getLevel() != null ? mailbox.getLevel().getGameTime() : 0L) + partialTick;
+        float ease = Mth.sin(mailbox.getOpenness(partialTick) * Mth.HALF_PI);
+        model.bannerAnim.xRot = 0.1F * Mth.sin(time * 0.1F);
+        model.opening.xRot = ease * OPEN_ANGLE * Mth.DEG_TO_RAD;
 
         VertexConsumer vertex = bufferSource.getBuffer(model.renderType(TEXTURE));
         model.renderToBuffer(poseStack, vertex, packedLight, packedOverlay);
+        poseStack.popPose();
+
+        ItemStack item = mailbox.getItem();
+        if (item.isEmpty()) {
+            return;
+        }
+        poseStack.pushPose();
+        poseStack.translate(0.5D, 0.64D, 0.5D);
+        poseStack.mulPose(Axis.YP.rotationDegrees(-angle));
+        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+        poseStack.scale(0.45F, 0.45F, 0.45F);
+        itemRenderer.renderStatic(item, ItemDisplayContext.FIXED, packedLight, packedOverlay, poseStack, bufferSource, mailbox.getLevel(), (int) mailbox.getBlockPos().asLong());
         poseStack.popPose();
     }
 }

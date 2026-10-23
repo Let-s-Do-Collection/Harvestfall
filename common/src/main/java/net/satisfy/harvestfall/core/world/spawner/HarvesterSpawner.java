@@ -19,14 +19,15 @@ import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.Nullable;
 
 public final class HarvesterSpawner {
-    private static final int INTERVAL = 1200;
-    private static final double SPAWN_CHANCE = 0.4D;
+    private static final int INTERVAL = 400;
+    private static final double SPAWN_CHANCE = 0.6D;
     private static final double REMAINS_CHANCE = 0.3D;
     private static final int MIN_DISTANCE = 24;
     private static final int MAX_DISTANCE = 56;
     private static final double LIVING_RANGE = 48.0D;
     private static final double REMAINS_RANGE = 64.0D;
     private static final int ATTEMPTS = 16;
+    private static final int MAX_NEARBY = 8;
 
     private HarvesterSpawner() {
     }
@@ -45,7 +46,7 @@ public final class HarvesterSpawner {
             }
             RandomSource random = level.getRandom();
             if (PlatformHelper.isHarvestersEnabled() && level.getDifficulty() != Difficulty.PEACEFUL && random.nextDouble() < SPAWN_CHANCE
-                    && level.getEntitiesOfClass(Harvester.class, new AABB(player.blockPosition()).inflate(LIVING_RANGE), harvester -> !harvester.isRemains()).isEmpty()) {
+                    && level.getEntitiesOfClass(Harvester.class, new AABB(player.blockPosition()).inflate(LIVING_RANGE), harvester -> !harvester.isRemains()).size() < MAX_NEARBY) {
                 BlockPos pos = findField(level, player, random);
                 if (pos != null) {
                     spawn(level, pos, false);

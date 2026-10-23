@@ -1,0 +1,378 @@
+package net.satisfy.harvestfall.core.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.InteractGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.LookAtTradingPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.TradeWithPlayerGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.satisfy.harvestfall.core.entity.ai.HarrowerAlarmGoal;
+import net.satisfy.harvestfall.core.entity.ai.HarrowerRoadWalkGoal;
+import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.LivingEntity;
+import net.satisfy.harvestfall.core.registry.ObjectRegistry;
+import net.satisfy.harvestfall.core.world.spawner.RaiderSpawner;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+public class Harrower extends AbstractVillager {
+    public static final int HORN_LENGTH = 40;
+    public static final int HORN_SOUND_TICK = 8;
+    private static final int SQUAD_DELAY = 60;
+    private static final int ALARM_COOLDOWN = 20 * 90;
+    private static final int HOME_RADIUS = 12;
+
+    private static final EntityDataAccessor<Integer> PROFESSION = SynchedEntityData.defineId(Harrower.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> BLOWING = SynchedEntityData.defineId(Harrower.class, EntityDataSerializers.BOOLEAN);
+
+    public final AnimationState idleAnimationState = new AnimationState();
+    public final AnimationState hornAnimationState = new AnimationState();
+
+    private int hornTicks;
+    private int alarmCooldown;
+    private int squadDelay = -1;
+    @Nullable
+    private UUID alarmTarget;
+    @Nullable
+    private BlockPos home;
+
+    public Harrower(EntityType<? extends AbstractVillager> type, Level level) {
+        super(type, level);
+        this.xpReward = 5;
+    }
+
+    public static AttributeSupplier.@NotNull Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 32.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.5D)
+                .add(Attributes.FOLLOW_RANGE, 24.0D)
+                .add(Attributes.ARMOR, 4.0D);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
+        this.goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
+        this.goalSelector.addGoal(2, new HarrowerAlarmGoal(this));
+        this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 8.0F, 0.6D, 0.75D, NightSkirmish::isUndead));
+        this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 10.0F, 0.6D, 0.75D, entity -> entity instanceof Player player && !player.isCreative() && !player.isSpectator() && !isDisguised(player)));
+        this.goalSelector.addGoal(4, new HarrowerRoadWalkGoal(this));
+        this.goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 0.45D));
+        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.4D));
+        this.goalSelector.addGoal(7, new InteractGoal(this, Player.class, 3.0F, 1.0F));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Mob.class, 8.0F));
+        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(PROFESSION, 0);
+        builder.define(BLOWING, false);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (BLOWING.equals(accessor)) {
+            this.hornTicks = 0;
+        }
+    }
+
+    public HarrowerProfession getProfession() {
+        return HarrowerProfession.byId(this.entityData.get(PROFESSION));
+    }
+
+    public void setProfession(HarrowerProfession profession) {
+        this.entityData.set(PROFESSION, profession.ordinal());
+    }
+
+    public boolean isBlowingHorn() {
+        return this.entityData.get(BLOWING);
+    }
+
+    public int getHornTicks() {
+        return this.hornTicks;
+    }
+
+    public static boolean isDisguised(Player player) {
+        return player.getItemBySlot(EquipmentSlot.HEAD).is(ObjectRegistry.RAIDER_MASK.get());
+    }
+
+    public boolean canSoundAlarm() {
+        return this.alarmCooldown <= 0 && !isBlowingHorn() && this.squadDelay < 0;
+    }
+
+    public void soundAlarm(LivingEntity target) {
+        if (!canSoundAlarm()) {
+            return;
+        }
+        if (isTrading()) {
+            this.setTradingPlayer(null);
+        }
+        this.alarmTarget = target.getUUID();
+        this.alarmCooldown = ALARM_COOLDOWN;
+        this.getNavigation().stop();
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOAT_HORN));
+        this.entityData.set(BLOWING, true);
+    }
+
+    public void setHome(BlockPos pos) {
+        this.home = pos.immutable();
+        this.restrictTo(this.home, HOME_RADIUS);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (isBlowingHorn()) {
+            this.hornTicks++;
+        }
+        if (this.level().isClientSide()) {
+            this.idleAnimationState.animateWhen(!isBlowingHorn() && !this.walkAnimation.isMoving(), this.tickCount);
+            this.hornAnimationState.animateWhen(isBlowingHorn(), this.tickCount);
+            return;
+        }
+        if (this.alarmCooldown > 0) {
+            this.alarmCooldown--;
+        }
+        if (isBlowingHorn()) {
+            this.getNavigation().stop();
+            if (this.hornTicks == HORN_SOUND_TICK) {
+                this.playSound(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(2).value(), 16.0F, 0.85F);
+                if (this.level() instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(ParticleTypes.NOTE, this.getX(), this.getY() + 2.4D, this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                }
+            }
+            if (this.hornTicks >= HORN_LENGTH) {
+                this.entityData.set(BLOWING, false);
+                this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                this.squadDelay = SQUAD_DELAY;
+            }
+        }
+        if (this.squadDelay >= 0 && --this.squadDelay < 0) {
+            summonSquad();
+        }
+    }
+
+    private void summonSquad() {
+        if (!(this.level() instanceof ServerLevel serverLevel) || this.alarmTarget == null) {
+            return;
+        }
+        Entity target = serverLevel.getEntity(this.alarmTarget);
+        this.alarmTarget = null;
+        if (target instanceof ServerPlayer player && (!player.isAlive() || player.isCreative() || player.isSpectator())) {
+            return;
+        }
+        if (target instanceof LivingEntity living && living.isAlive()) {
+            RaiderSpawner.summonSquad(serverLevel, this.blockPosition(), living);
+        }
+    }
+
+    @Override
+    public @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand hand) {
+        if (!this.isAlive() || isBlowingHorn() || isTrading()) {
+            return super.mobInteract(player, hand);
+        }
+        if (!isDisguised(player)) {
+            if (!this.level().isClientSide()) {
+                this.playSound(SoundEvents.VINDICATOR_AMBIENT, 1.0F, 1.0F);
+                if (!player.isCreative()) {
+                    soundAlarm(player);
+                }
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide());
+        }
+        if (!this.level().isClientSide() && !this.getOffers().isEmpty()) {
+            this.setTradingPlayer(player);
+            this.openTradingScreen(player, this.getDisplayName(), 1);
+        }
+        return InteractionResult.sidedSuccess(this.level().isClientSide());
+    }
+
+    @Override
+    public boolean hurt(@NotNull DamageSource source, float amount) {
+        if (NightSkirmish.isPillager(source.getEntity())) {
+            return false;
+        }
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && !this.level().isClientSide() && source.getEntity() instanceof Player player && !player.isCreative()) {
+            soundAlarm(player);
+        }
+        return hurt;
+    }
+
+    @Override
+    protected void updateTrades() {
+        MerchantOffers offers = this.getOffers();
+        switch (getProfession()) {
+            case FARMER -> {
+                offers.add(sell(Items.WHEAT, 1, 12, 16));
+                offers.add(sell(ObjectRegistry.HAY_PILE.get(), 1, 6, 12));
+                offers.add(sell(ObjectRegistry.WATER_PUMP.get(), 6, 1, 3));
+                offers.add(sell(ObjectRegistry.WATER_TANK.get(), 5, 1, 4));
+                offers.add(sell(ObjectRegistry.PIPE.get(), 1, 4, 16));
+                offers.add(sell(ObjectRegistry.PIPE_CLAMP.get(), 1, 4, 12));
+                offers.add(sell(ObjectRegistry.PIPE_SUPPORT.get(), 1, 4, 12));
+            }
+            case SHEPHERD -> {
+                offers.add(sell(ObjectRegistry.RAIDER_MASK.get(), 8, 1, 2));
+                offers.add(sell(Items.BROWN_WOOL, 1, 4, 16));
+                offers.add(sell(Items.SHEARS, 2, 1, 6));
+            }
+            case BUTCHER -> {
+                offers.add(sell(ObjectRegistry.HARVESTFALL_STEW.get(), 2, 1, 8));
+                offers.add(sell(Items.COOKED_MUTTON, 1, 4, 16));
+                offers.add(sell(ObjectRegistry.SMOKING_STATION.get(), 4, 1, 4));
+            }
+            case MASON -> {
+                int bricks = 12 + this.random.nextInt(13);
+                offers.add(sell(ObjectRegistry.CELLAR_BRICKS.get(), 3 + (bricks - 12) / 4, bricks, 12));
+                offers.add(sell(ObjectRegistry.CALICHE_BRICKS.get(), 1, 8, 16));
+                offers.add(sell(ObjectRegistry.PARCHED_SHINGLES.get(), 1, 8, 16));
+            }
+        }
+    }
+
+    private static MerchantOffer sell(ItemLike item, int marks, int count, int uses) {
+        return new MerchantOffer(new ItemCost(ObjectRegistry.REAVERS_MARK.get(), marks), new ItemStack(item, count), uses, 5, 0.05F);
+    }
+
+    @Override
+    protected void rewardTradeXp(@NotNull MerchantOffer offer) {
+        if (offer.shouldRewardExp()) {
+            this.level().addFreshEntity(new ExperienceOrb(this.level(), this.getX(), this.getY() + 0.5D, this.getZ(), 3 + this.random.nextInt(4)));
+        }
+    }
+
+    @Override
+    public boolean showProgressBar() {
+        return false;
+    }
+
+    @Override
+    public @Nullable AgeableMob getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob partner) {
+        return null;
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        setProfession(HarrowerProfession.values()[level.getRandom().nextInt(HarrowerProfession.values().length)]);
+        if (this.home == null) {
+            setHome(this.blockPosition());
+        }
+        this.setPersistenceRequired();
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return false;
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return isTrading() ? SoundEvents.VINDICATOR_AMBIENT : SoundEvents.PILLAGER_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(@NotNull DamageSource source) {
+        return SoundEvents.PILLAGER_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.PILLAGER_DEATH;
+    }
+
+    @Override
+    public @NotNull SoundEvent getNotifyTradeSound() {
+        return SoundEvents.VINDICATOR_CELEBRATE;
+    }
+
+    @Override
+    protected @NotNull SoundEvent getTradeUpdatedSound(boolean positive) {
+        return positive ? SoundEvents.VINDICATOR_CELEBRATE : SoundEvents.VINDICATOR_AMBIENT;
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Profession", getProfession().ordinal());
+        tag.putInt("AlarmCooldown", this.alarmCooldown);
+        if (this.home != null) {
+            tag.put("Home", NbtUtils.writeBlockPos(this.home));
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setProfession(HarrowerProfession.byId(tag.getInt("Profession")));
+        this.alarmCooldown = tag.getInt("AlarmCooldown");
+        NbtUtils.readBlockPos(tag, "Home").ifPresent(this::setHome);
+    }
+
+    @Override
+    public boolean canBeLeashed() {
+        return false;
+    }
+
+    @Override
+    protected void pickUpItem(@NotNull ItemEntity item) {
+    }
+
+    @Override
+    public boolean wantsToPickUp(@NotNull ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public boolean isAlliedTo(@NotNull Entity entity) {
+        return NightSkirmish.isPillager(entity) || super.isAlliedTo(entity);
+    }
+}

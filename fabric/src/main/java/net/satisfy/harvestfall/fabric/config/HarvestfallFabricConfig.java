@@ -89,6 +89,9 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         public boolean showCellarInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showMailboxInfo = true;
     }
 
     public static class MiscSettings {

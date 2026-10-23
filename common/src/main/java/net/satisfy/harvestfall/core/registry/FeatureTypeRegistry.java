@@ -10,6 +10,7 @@ import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorTy
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.world.feature.FarmMailboxFeature;
+import net.satisfy.harvestfall.core.world.feature.FieldHayPileFeature;
 import net.satisfy.harvestfall.core.world.feature.RoadWallFeature;
 import net.satisfy.harvestfall.core.world.placers.ScorchedFoliagePlacer;
 import net.satisfy.harvestfall.core.world.placers.MesquiteTrunkPlacer;
@@ -24,6 +25,7 @@ public class FeatureTypeRegistry {
     public static final RegistrySupplier<TrunkPlacerType<MesquiteTrunkPlacer>> MESQUITE_TRUNK_PLACER = TRUNK_PLACER_TYPES.register("mesquite_trunk_placer", () -> new TrunkPlacerType<>(MesquiteTrunkPlacer.CODEC));
     public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ROAD_WALL = FEATURES.register("road_wall", () -> new RoadWallFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> FARM_MAILBOX = FEATURES.register("farm_mailbox", () -> new FarmMailboxFeature(NoneFeatureConfiguration.CODEC));
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> FIELD_HAY_PILE = FEATURES.register("field_hay_pile", () -> new FieldHayPileFeature(NoneFeatureConfiguration.CODEC));
 
     public static void init() {
         FEATURES.register();

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PIP",
+    " F "
+  ],
+  "key": {
+    "P": {
+      "item": "harvestfall:mesquite_planks"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "harvestfall:mesquite_fence"
+    }
+  },
+  "result": {
+    "id": "harvestfall:mailbox",
+    "count": 1
+  }
+}

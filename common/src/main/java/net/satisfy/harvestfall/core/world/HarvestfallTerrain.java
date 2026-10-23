@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
+import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
 
 public final class HarvestfallTerrain implements DensityFunction {
     public static final double BASE_HEIGHT = 70.0D;
@@ -11,14 +12,25 @@ public final class HarvestfallTerrain implements DensityFunction {
     public static final double CAVE_FADE = 16.0D;
     public static final double GRADIENT = 16.0D;
     public static final double CAVELESS_THRESHOLD = 0.390625D;
-    public static final double OCEAN_EDGE = -0.3D;
-    public static final double OCEAN_FADE = 0.1D;
+    public static final double OCEAN_EDGE = -0.19D;
+    public static final double OCEAN_FADE = 0.25D;
+    public static final int SCAN_TOP = 320;
+    public static final int SCAN_BOTTOM = 0;
+    public static final int SCAN_STEP = 4;
+    public static final int CACHE_SIZE = 1024;
+    public static final int GRID = 4;
+    public static final double HILL_HEIGHT = 9.0D;
+    public static final double HILL_SCALE = 90.0D;
+    public static final double HILL_DETAIL_SCALE = 34.0D;
+    public static final double HILL_DETAIL_HEIGHT = 1.5D;
+    public static final double HILL_MARGIN = 3.0D;
+    public static final double HILL_FADE = 22.0D;
 
     private final DensityFunction original;
     private final DensityFunction continents;
     private final double surfaceThreshold;
     private final DensityFunction caveless;
-    private final ThreadLocal<Column> column = ThreadLocal.withInitial(Column::new);
+    private final ThreadLocal<Column[]> columns = ThreadLocal.withInitial(() -> new Column[CACHE_SIZE]);
 
     public HarvestfallTerrain(DensityFunction original, DensityFunction continents, double surfaceThreshold, DensityFunction caveless) {
         this.original = original;
@@ -40,30 +52,113 @@ public final class HarvestfallTerrain implements DensityFunction {
         }
         double flat = Mth.clamp((sample.height - y) / GRADIENT + surfaceThreshold, -1.0D, 1.0D + surfaceThreshold);
         double depth = Mth.clamp((y - (sample.height - SOLID_DEPTH - CAVE_FADE)) / CAVE_FADE, 0.0D, 1.0D);
-        double target = Mth.lerp(depth, base, flat);
-        return Mth.lerp(sample.weight, base, target);
+        return Mth.lerp(Math.min(1.0D, sample.weight * 4.0D), base, Mth.lerp(depth, base, flat));
     }
 
     private Column column(int blockX, int blockZ) {
-        Column sample = column.get();
-        if (!sample.valid || sample.x != blockX || sample.z != blockZ) {
+        Column sample = slot(blockX, blockZ, false);
+        if (!sample.valid || sample.corner || sample.x != blockX || sample.z != blockZ) {
+            int x0 = Math.floorDiv(blockX, GRID) * GRID;
+            int z0 = Math.floorDiv(blockZ, GRID) * GRID;
+            double fx = (blockX - x0) / (double) GRID;
+            double fz = (blockZ - z0) / (double) GRID;
+            Column a = corner(x0, z0);
+            double weightA = a.weight;
+            double heightA = a.height;
+            Column b = corner(x0 + GRID, z0);
+            double weightB = b.weight;
+            double heightB = b.height;
+            Column c = corner(x0, z0 + GRID);
+            double weightC = c.weight;
+            double heightC = c.height;
+            Column d = corner(x0 + GRID, z0 + GRID);
+            double weightD = d.weight;
+            double heightD = d.height;
+            boolean active = weightA > 0.0D || weightB > 0.0D || weightC > 0.0D || weightD > 0.0D;
+            if (active) {
+                heightA = Double.isNaN(heightA) ? originalHeight(x0, z0, BASE_HEIGHT) : heightA;
+                heightB = Double.isNaN(heightB) ? originalHeight(x0 + GRID, z0, BASE_HEIGHT) : heightB;
+                heightC = Double.isNaN(heightC) ? originalHeight(x0, z0 + GRID, BASE_HEIGHT) : heightC;
+                heightD = Double.isNaN(heightD) ? originalHeight(x0 + GRID, z0 + GRID, BASE_HEIGHT) : heightD;
+            }
+            sample = slot(blockX, blockZ, false);
             sample.x = blockX;
             sample.z = blockZ;
+            sample.corner = false;
             sample.valid = true;
-            double influence = HarvestfallRegions.influence(blockX, blockZ);
-            if (influence > 0.0D) {
-                double land = Mth.clamp((continents.compute(new SinglePointContext(blockX, 0, blockZ)) - OCEAN_EDGE) / OCEAN_FADE, 0.0D, 1.0D);
-                sample.weight = Mth.smoothstep(influence) * land;
-            } else {
-                sample.weight = 0.0D;
-            }
-            sample.height = sample.weight > 0.0D ? BASE_HEIGHT + undulation(blockX, blockZ) : BASE_HEIGHT;
+            sample.weight = Mth.lerp(fz, Mth.lerp(fx, weightA, weightB), Mth.lerp(fx, weightC, weightD));
+            sample.height = active ? Mth.lerp(fz, Mth.lerp(fx, heightA, heightB), Mth.lerp(fx, heightC, heightD)) : BASE_HEIGHT;
         }
         return sample;
     }
 
+    private Column slot(int blockX, int blockZ, boolean corner) {
+        Column[] cache = columns.get();
+        int index = (int) (HarvestfallRegions.hash(blockX, blockZ, corner ? 0x3C6EL : 0x7F4AL) & (CACHE_SIZE - 1));
+        Column sample = cache[index];
+        if (sample == null) {
+            sample = new Column();
+            cache[index] = sample;
+        }
+        return sample;
+    }
+
+    private Column corner(int blockX, int blockZ) {
+        Column sample = slot(blockX, blockZ, true);
+        if (!sample.valid || !sample.corner || sample.x != blockX || sample.z != blockZ) {
+            sample.x = blockX;
+            sample.z = blockZ;
+            sample.corner = true;
+            sample.valid = true;
+            double influence = HarvestfallRegions.terrainInfluence(blockX, blockZ);
+            double land = 0.0D;
+            if (influence > 0.0D) {
+                land = influence >= 1.0D ? 1.0D : Mth.smoothstep(Mth.clamp((continents.compute(new SinglePointContext(blockX, 0, blockZ)) - OCEAN_EDGE) / OCEAN_FADE, 0.0D, 1.0D));
+                sample.weight = Mth.smoothstep(influence) * land;
+            } else {
+                sample.weight = 0.0D;
+            }
+            double flat = BASE_HEIGHT + undulation(blockX, blockZ) + hills(blockX, blockZ) * land * land;
+            if (sample.weight <= 0.0D) {
+                sample.height = Double.NaN;
+            } else {
+                sample.height = sample.weight >= 1.0D ? flat : Mth.lerp(sample.weight, originalHeight(blockX, blockZ, flat), flat);
+            }
+        }
+        return sample;
+    }
+
+    private double originalHeight(int blockX, int blockZ, double fallback) {
+        DensityFunction source = caveless != null ? caveless : original;
+        double threshold = caveless != null ? CAVELESS_THRESHOLD : surfaceThreshold;
+        for (int y = SCAN_TOP; y >= SCAN_BOTTOM; y -= SCAN_STEP) {
+            if (source.compute(new SinglePointContext(blockX, y, blockZ)) > threshold) {
+                double below = source.compute(new SinglePointContext(blockX, y, blockZ)) - threshold;
+                for (int fine = y + 1; fine < y + SCAN_STEP; fine++) {
+                    double above = source.compute(new SinglePointContext(blockX, fine, blockZ)) - threshold;
+                    if (above <= 0.0D) {
+                        return fine - 1 + below / (below - above);
+                    }
+                    below = above;
+                }
+                return y + SCAN_STEP - 1;
+            }
+        }
+        return fallback;
+    }
+
     private static double undulation(int blockX, int blockZ) {
         return valueNoise(blockX / 160.0D, blockZ / 160.0D, 0x51A7L) * 2.5D + valueNoise(blockX / 48.0D, blockZ / 48.0D, 0x9E37L) * 0.6D;
+    }
+
+    private static double hills(int blockX, int blockZ) {
+        double mask = Mth.clamp((HarvestfallRoadLayer.clearance(blockX, blockZ) - HILL_MARGIN) / HILL_FADE, 0.0D, 1.0D);
+        if (mask <= 0.0D) {
+            return 0.0D;
+        }
+        double rise = (valueNoise(blockX / HILL_SCALE, blockZ / HILL_SCALE, 0x2C1BL) + 1.0D) * 0.5D;
+        double detail = valueNoise(blockX / HILL_DETAIL_SCALE, blockZ / HILL_DETAIL_SCALE, 0x6D2FL) * HILL_DETAIL_HEIGHT;
+        return Math.max(0.0D, rise * rise * HILL_HEIGHT + detail) * Mth.smoothstep(mask);
     }
 
     private static double valueNoise(double x, double z, long salt) {
@@ -112,6 +207,7 @@ public final class HarvestfallTerrain implements DensityFunction {
 
     private static final class Column {
         private boolean valid;
+        private boolean corner;
         private int x;
         private int z;
         private double weight;

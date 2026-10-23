@@ -39,6 +39,11 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static boolean showMailboxInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static boolean isFirefliesEnabled() {
         throw new AssertionError();
     }

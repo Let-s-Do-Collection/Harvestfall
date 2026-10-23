@@ -173,12 +173,16 @@ public class WaterPumpBlockEntity extends BlockEntity {
             double cx = outlet.target().getX() + 0.5 - direction.getStepX();
             double cy = outlet.target().getY() + 0.5 - direction.getStepY();
             double cz = outlet.target().getZ() + 0.5 - direction.getStepZ();
-            for (int i = 0; i < 2; i++) {
-                double reach = 0.5 + serverLevel.random.nextFloat() / 4.0;
-                double ox = direction.getStepX() == 0 ? (serverLevel.random.nextFloat() - 0.5) * 0.375 : direction.getStepX() * reach;
-                double oy = direction.getStepY() == 0 ? (serverLevel.random.nextFloat() - 0.5) * 0.375 : direction.getStepY() * reach;
-                double oz = direction.getStepZ() == 0 ? (serverLevel.random.nextFloat() - 0.5) * 0.375 : direction.getStepZ() * reach;
-                serverLevel.sendParticles(ParticleTypeRegistry.WATER_SPRAY.get(), cx + ox, cy + oy, cz + oz, 0, ox, oy, oz, 0.25 * strength);
+            for (int i = 0; i < 4; i++) {
+                double reach = 0.5 + serverLevel.random.nextFloat() * 0.1;
+                double ox = direction.getStepX() == 0 ? (serverLevel.random.nextFloat() - 0.5) * 0.15 : direction.getStepX() * reach;
+                double oy = direction.getStepY() == 0 ? (serverLevel.random.nextFloat() - 0.5) * 0.15 : direction.getStepY() * reach;
+                double oz = direction.getStepZ() == 0 ? (serverLevel.random.nextFloat() - 0.5) * 0.15 : direction.getStepZ() * reach;
+                double speed = (0.35 + serverLevel.random.nextFloat() * 0.1) * strength;
+                double vx = direction.getStepX() * speed + (serverLevel.random.nextFloat() - 0.5) * 0.02;
+                double vy = direction.getStepY() * speed + (serverLevel.random.nextFloat() - 0.5) * 0.02;
+                double vz = direction.getStepZ() * speed + (serverLevel.random.nextFloat() - 0.5) * 0.02;
+                serverLevel.sendParticles(ParticleTypeRegistry.WATER_SPRAY.get(), cx + ox, cy + oy, cz + oz, 0, vx, vy, vz, 1.0);
             }
         }
         if (flowTicks == 0) {

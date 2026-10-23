@@ -19,6 +19,10 @@ public class SoundEventRegistry {
     public static final RegistrySupplier<SoundEvent> WATER_PUMP_CRANK = create("block.water_pump.crank");
     public static final RegistrySupplier<SoundEvent> WATER_PIPE_SPRAY = create("block.pipe.spray");
     public static final RegistrySupplier<SoundEvent> CELLAR_DOOR_UNLOCK = create("block.cellar_door.unlock");
+    public static final RegistrySupplier<SoundEvent> MAILBOX_OPEN = create("block.mailbox.open");
+    public static final RegistrySupplier<SoundEvent> MAILBOX_CLOSE = create("block.mailbox.close");
+    public static final RegistrySupplier<SoundEvent> MAILBOX_INSERT = create("block.mailbox.insert");
+    public static final RegistrySupplier<SoundEvent> MAILBOX_TAKE = create("block.mailbox.take");
     public static final RegistrySupplier<SoundEvent> HAY_PILE_RUSTLE = create("block.hay_pile.rustle");
     public static final RegistrySupplier<SoundEvent> HARVESTER_AMBIENT = create("entity.harvester.ambient");
     public static final RegistrySupplier<SoundEvent> HARVESTER_HURT = create("entity.harvester.hurt");

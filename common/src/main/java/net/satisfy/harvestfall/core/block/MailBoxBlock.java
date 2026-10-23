@@ -4,24 +4,38 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.satisfy.foundation.overlay.BlockNotice;
 import net.satisfy.harvestfall.core.block.entity.MailBoxBlockEntity;
+import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
+import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
 import net.satisfy.harvestfall.core.util.HarvestfallUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -84,12 +98,18 @@ public class MailBoxBlock extends HorizontalDirectionalBlock implements EntityBl
         } else {
             level.destroyBlock(pos, true);
         }
+        if (placer != null && level.getBlockEntity(pos) instanceof MailBoxBlockEntity mailbox) {
+            mailbox.markPlaced();
+        }
         super.setPlacedBy(level, pos, state, placer, stack);
     }
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (state.getBlock() != newState.getBlock()) {
+            if (state.getValue(HALF) == Half.BOTTOM && level.getBlockEntity(pos) instanceof MailBoxBlockEntity mailbox && !mailbox.getItem().isEmpty()) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY() + 0.7D, pos.getZ(), mailbox.getItem());
+            }
             if (state.getValue(HALF) == Half.BOTTOM) {
                 BlockPos abovePos = pos.above();
                 BlockState aboveState = level.getBlockState(abovePos);
@@ -129,6 +149,62 @@ public class MailBoxBlock extends HorizontalDirectionalBlock implements EntityBl
         shape = Shapes.join(shape, Shapes.box(0.0625, 0.8125, 0.4375, 0.9375, 0.9375, 0.5625), BooleanOp.OR);
         shape = Shapes.join(shape, Shapes.box(0, 0, 0, 1, 0.1875, 1), BooleanOp.OR);
         return shape;
+    }
+
+    public static BlockPos bottom(BlockState state, BlockPos pos) {
+        return state.getValue(HALF) == Half.TOP ? pos.below() : pos;
+    }
+
+    @Override
+    protected @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        BlockPos bottom = bottom(state, pos);
+        if (!(level.getBlockEntity(bottom) instanceof MailBoxBlockEntity mailbox)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (stack.isEmpty() || !mailbox.isOpen() || player.isShiftKeyDown() || !mailbox.getItem().isEmpty()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide()) {
+            mailbox.setItem(stack.split(1));
+            level.playSound(null, bottom, SoundEventRegistry.MAILBOX_INSERT.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    @Override
+    protected @NotNull InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        BlockPos bottom = bottom(state, pos);
+        if (!(level.getBlockEntity(bottom) instanceof MailBoxBlockEntity mailbox)) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!mailbox.isOpen()) {
+            mailbox.setOpen(true, player);
+            level.playSound(null, bottom, SoundEventRegistry.MAILBOX_OPEN.get(), SoundSource.BLOCKS, 1.0F, 0.95F + level.getRandom().nextFloat() * 0.1F);
+        } else if (!player.isShiftKeyDown() && !mailbox.getItem().isEmpty() && player.getMainHandItem().isEmpty()) {
+            ItemStack taken = mailbox.takeItem();
+            level.playSound(null, bottom, SoundEventRegistry.MAILBOX_TAKE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            if (player instanceof ServerPlayer serverPlayer) {
+                BlockNotice.send(serverPlayer, bottom, Component.translatable("notice.harvestfall.mailbox.taken", taken.getHoverName()));
+            }
+            if (!player.addItem(taken)) {
+                player.drop(taken, false);
+            }
+        } else {
+            mailbox.setOpen(false, player);
+            level.playSound(null, bottom, SoundEventRegistry.MAILBOX_CLOSE.get(), SoundSource.BLOCKS, 1.0F, 0.95F + level.getRandom().nextFloat() * 0.1F);
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (!level.isClientSide() || state.getValue(HALF) != Half.BOTTOM || type != EntityTypeRegistry.MAILBOX.get()) {
+            return null;
+        }
+        return (tickLevel, tickPos, tickState, blockEntity) -> MailBoxBlockEntity.clientTick(tickLevel, tickPos, tickState, (MailBoxBlockEntity) blockEntity);
     }
 
     @Nullable

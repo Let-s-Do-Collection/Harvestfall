@@ -35,9 +35,14 @@ public class RaiderPatrolGoal extends Goal {
         }
         Raider leader = raider.findPatrolLeader();
         if (leader == null) {
-            raider.setPatrolLeaderId(null);
-            raider.setPatrolLeader(true);
-            return true;
+            Raider successor = Raider.findSuccessor(raider, raider.getPatrolLeaderId());
+            if (successor == null || successor == raider) {
+                raider.setPatrolLeaderId(null);
+                raider.setPatrolLeader(true);
+                return true;
+            }
+            raider.setPatrolLeaderId(successor.getUUID());
+            leader = successor;
         }
         return raider.distanceToSqr(leader) > FOLLOW_DISTANCE;
     }
@@ -95,6 +100,9 @@ public class RaiderPatrolGoal extends Goal {
                 return new BlockPos(x, raider.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             }
         }
-        return null;
+        double angle = heading + (random.nextDouble() * 2.0D - 1.0D) * Math.PI / 2.5D;
+        int x = Mth.floor(raider.getX() + Math.cos(angle) * 16.0D);
+        int z = Mth.floor(raider.getZ() + Math.sin(angle) * 16.0D);
+        return new BlockPos(x, raider.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
     }
 }

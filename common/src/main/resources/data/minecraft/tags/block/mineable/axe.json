@@ -32,6 +32,9 @@
     "harvestfall:windmill_bearing",
     "harvestfall:windmill_sail",
     "harvestfall:hoedown_floor",
-    "harvestfall:cellar_door"
+    "harvestfall:cellar_door",
+    "harvestfall:mailbox",
+    "harvestfall:battered_banner",
+    "harvestfall:battered_wall_banner"
   ]
 }

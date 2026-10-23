@@ -18,6 +18,7 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.BooleanValue SHOW_WINDMILL_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_WATER_PUMP_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_CELLAR_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_MAILBOX_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_WATER_TANK_INFO;
     public static final ModConfigSpec.BooleanValue ENABLE_FIREFLIES;
 
@@ -35,6 +36,7 @@ public class HarvestfallNeoForgeConfig {
     public static boolean showWindmillInfo = true;
     public static boolean showWaterPumpInfo = true;
     public static boolean showCellarInfo = true;
+    public static boolean showMailboxInfo = true;
     public static boolean showWaterTankInfo = true;
     public static boolean enableFireflies = true;
 
@@ -68,6 +70,7 @@ public class HarvestfallNeoForgeConfig {
         SHOW_WATER_PUMP_INFO = builder.comment("Shows whether a Water Pump has pipes in water and an open pipe end to pump into.").define("showWaterPumpInfo", true);
         SHOW_WATER_TANK_INFO = builder.comment("Shows how much water is stored in a Water Tank.").define("showWaterTankInfo", true);
         SHOW_CELLAR_INFO = builder.comment("Shows whether a Cellar is locked and how to open it.").define("showCellarInfo", true);
+        SHOW_MAILBOX_INFO = builder.comment("Shows what lies in an open Mailbox and how to open, empty or close it.").define("showMailboxInfo", true);
         builder.pop();
 
         builder.comment("Everything that does not fit anywhere else.").push("Misc");
@@ -92,6 +95,7 @@ public class HarvestfallNeoForgeConfig {
         showWaterPumpInfo = SHOW_WATER_PUMP_INFO.get();
         showWaterTankInfo = SHOW_WATER_TANK_INFO.get();
         showCellarInfo = SHOW_CELLAR_INFO.get();
+        showMailboxInfo = SHOW_MAILBOX_INFO.get();
         enableFireflies = ENABLE_FIREFLIES.get();
     }
 }

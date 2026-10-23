@@ -25,7 +25,9 @@ public class WaterSprayParticle extends TextureSheetParticle {
     protected WaterSprayParticle(ClientLevel level, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
         super(level, x, y, z, velocityX, velocityY, velocityZ);
         this.setSprite(Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(WATER_STILL));
-        this.gravity = 1.0F;
+        this.gravity = 0.5F;
+        this.friction = 0.99F;
+        this.lifetime = 30 + this.random.nextInt(10);
         int color = BiomeColors.getAverageWaterColor(level, BlockPos.containing(x, y, z));
         this.rCol = 0.8F * ((color >> 16) & 0xFF) / 255.0F;
         this.gCol = 0.8F * ((color >> 8) & 0xFF) / 255.0F;

@@ -28,6 +28,9 @@ public class HarvesterAttackGoal extends Goal {
     private static final int LOST_TIMEOUT = 100;
     private static final double REACH = 3.2D;
     private static final double SPEED = 1.0D;
+    private static final double WINDUP_SPEED = 0.6D;
+    private static final double REACH_GRACE = 1.5D;
+    private static final double LUNGE = 0.4D;
     private final Harvester harvester;
     private byte action;
     private int ticks;
@@ -110,7 +113,11 @@ public class HarvesterAttackGoal extends Goal {
     }
 
     private boolean inReach(LivingEntity target) {
-        double reach = REACH + target.getBbWidth() * 0.5D;
+        return inReach(target, 0.0D);
+    }
+
+    private boolean inReach(LivingEntity target, double grace) {
+        double reach = REACH + grace + target.getBbWidth() * 0.5D;
         return harvester.distanceToSqr(target) <= reach * reach;
     }
 
@@ -129,12 +136,19 @@ public class HarvesterAttackGoal extends Goal {
 
     private void tickAction(LivingEntity target) {
         ticks++;
-        harvester.getNavigation().stop();
         if (target != null) {
             harvester.getLookControl().setLookAt(target, 30.0F, 30.0F);
-            if (ticks == hitTick(action) && target.isAlive() && inReach(target)) {
+            if (ticks < hitTick(action) && !inReach(target, 0.0D)) {
+                harvester.getNavigation().moveTo(target, WINDUP_SPEED);
+            } else {
+                harvester.getNavigation().stop();
+            }
+            if (ticks == hitTick(action) && target.isAlive() && inReach(target, REACH_GRACE)) {
+                lunge(target);
                 hit(target);
             }
+        } else {
+            harvester.getNavigation().stop();
         }
         if (ticks >= length(action)) {
             action = Harvester.ACTION_NONE;
@@ -159,6 +173,18 @@ public class HarvesterAttackGoal extends Goal {
             }
             default -> harvester.doHurtTarget(target);
         }
+    }
+
+    private void lunge(LivingEntity target) {
+        if (!harvester.onGround()) {
+            return;
+        }
+        Vec3 direction = new Vec3(target.getX() - harvester.getX(), 0.0D, target.getZ() - harvester.getZ());
+        if (direction.lengthSqr() < 1.0E-4D) {
+            return;
+        }
+        direction = direction.normalize();
+        harvester.setDeltaMovement(harvester.getDeltaMovement().add(direction.x * LUNGE, 0.05D, direction.z * LUNGE));
     }
 
     private void push(LivingEntity target, double strength, double lift) {

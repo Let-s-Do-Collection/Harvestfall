@@ -108,6 +108,7 @@ public class TabRegistry {
         output.accept(ObjectRegistry.HOEDOWN_FLOOR.get());
         output.accept(ObjectRegistry.WINDMILL_BEARING.get());
         output.accept(ObjectRegistry.WINDMILL_SAIL.get());
+        output.accept(ObjectRegistry.SMOKING_STATION.get());
         output.accept(ObjectRegistry.MAILBOX.get());
         output.accept(ObjectRegistry.SETTLERS_BOWL.get());
         output.accept(ObjectRegistry.PAPER_STACK.get());
@@ -126,10 +127,11 @@ public class TabRegistry {
         output.accept(ObjectRegistry.TORN_CLUE_LEFT.get());
         output.accept(ObjectRegistry.TORN_CLUE_RIGHT.get());
         output.accept(ObjectRegistry.RIDDLE_CLUE.get());
+        output.accept(ObjectRegistry.CRUMPLED_LETTER.get());
         output.accept(ObjectRegistry.RUSTY_PLATES.get());
         output.accept(ObjectRegistry.CELLAR_BRICK.get());
         output.accept(ObjectRegistry.CELLAR_KEY.get());
-        output.accept(ObjectRegistry.HARVESTFALL_WATCHER.get());
+        output.accept(ObjectRegistry.REAVERS_MARK.get());
         output.accept(ObjectRegistry.RAIDER_MASK.get());
         output.accept(ObjectRegistry.BATTERED_AXE.get());
         acceptSpawnEggs(output);
@@ -137,6 +139,8 @@ public class TabRegistry {
 
     public static void acceptSpawnEggs(CreativeModeTab.Output output) {
         output.accept(ObjectRegistry.RAIDER_SPAWN_EGG.get());
+        output.accept(ObjectRegistry.CINDERRAIDER_SPAWN_EGG.get());
+        output.accept(ObjectRegistry.HARROWER_SPAWN_EGG.get());
         output.accept(ObjectRegistry.STRAWLURKER_SPAWN_EGG.get());
         output.accept(ObjectRegistry.HARVESTER_SPAWN_EGG.get());
     }

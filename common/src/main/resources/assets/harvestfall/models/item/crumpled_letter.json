@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "harvestfall:item/harvestfall_watcher"
+    "layer0": "harvestfall:item/crumpled_letter"
   }
 }

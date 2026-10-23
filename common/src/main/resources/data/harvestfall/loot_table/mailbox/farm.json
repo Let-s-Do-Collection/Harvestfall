@@ -1,0 +1,74 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:crumpled_letter",
+          "weight": 25
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:torn_clue_left",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:torn_clue_right",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:cellar_key",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:weathered_clue",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:riddle_clue",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:raider_mask",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:reavers_mark",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:battered_helmet",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:battered_chestplate",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:battered_leggings",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:battered_boots",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

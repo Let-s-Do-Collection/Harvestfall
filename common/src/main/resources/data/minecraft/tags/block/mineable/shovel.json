@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "harvestfall:parched_dirt",
+    "harvestfall:coarse_parched_dirt",
+    "harvestfall:rooted_parched_dirt",
+    "harvestfall:parched_dirt_path",
+    "harvestfall:parched_dirt_slab",
+    "harvestfall:parched_dirt_path_slab",
+    "harvestfall:parched_farmland",
+    "harvestfall:spent_farmland"
+  ]
+}

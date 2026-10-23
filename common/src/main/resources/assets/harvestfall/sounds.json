@@ -151,5 +151,93 @@
       "harvestfall:block/cellar_unlock_2",
       "harvestfall:block/cellar_unlock_3"
     ]
+  },
+  "block.mailbox.open": {
+    "subtitle": "subtitles.harvestfall.block.mailbox.open",
+    "sounds": [
+      {
+        "name": "minecraft:block/iron_trapdoor/open1",
+        "pitch": 1.25,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/iron_trapdoor/open2",
+        "pitch": 1.25,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/iron_trapdoor/open3",
+        "pitch": 1.25,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/iron_trapdoor/open4",
+        "pitch": 1.25,
+        "volume": 0.6
+      }
+    ]
+  },
+  "block.mailbox.close": {
+    "subtitle": "subtitles.harvestfall.block.mailbox.close",
+    "sounds": [
+      {
+        "name": "minecraft:block/iron_trapdoor/close1",
+        "pitch": 1.3,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/iron_trapdoor/close2",
+        "pitch": 1.3,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/iron_trapdoor/close3",
+        "pitch": 1.3,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/iron_trapdoor/close4",
+        "pitch": 1.3,
+        "volume": 0.7
+      }
+    ]
+  },
+  "block.mailbox.insert": {
+    "subtitle": "subtitles.harvestfall.block.mailbox.insert",
+    "sounds": [
+      {
+        "name": "minecraft:block/chiseled_bookshelf/insert1",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:block/chiseled_bookshelf/insert2",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:block/chiseled_bookshelf/insert3",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:block/chiseled_bookshelf/insert4",
+        "pitch": 1.2
+      }
+    ]
+  },
+  "block.mailbox.take": {
+    "subtitle": "subtitles.harvestfall.block.mailbox.take",
+    "sounds": [
+      {
+        "name": "minecraft:block/chiseled_bookshelf/pickup1",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:block/chiseled_bookshelf/pickup2",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:block/chiseled_bookshelf/pickup3",
+        "pitch": 1.2
+      }
+    ]
   }
 }

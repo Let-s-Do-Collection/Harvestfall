@@ -32,6 +32,10 @@ public class PlatformHelperImpl {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showCellarInfo;
     }
 
+    public static boolean showMailboxInfo() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showMailboxInfo;
+    }
+
     public static boolean isFirefliesEnabled() {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().misc.enableFireflies;
     }

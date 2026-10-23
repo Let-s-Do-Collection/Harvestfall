@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.core.world.surface;
 
+import net.satisfy.harvestfall.core.world.HarvestfallRegions;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,9 +25,11 @@ public final class HarvestfallRoadLayer {
     private static final double BORDER_WIDTH = 1.0D;
     private static final double MIN_HALF_WIDTH = 1.75D;
     private static final double ROAD_MAX_HALF_WIDTH = 2.5D;
+    private static final double PLOT_REGION_MARGIN = 20.0D;
     private static final double FIELD_START = ROAD_MAX_HALF_WIDTH + BORDER_WIDTH + 1.75D;
     private static final double HEDGE_HALF_WIDTH = 0.75D;
     private static final double STRIPE_CHANCE = 0.5D;
+    private static final double STANDING_FADE = 3.0D;
     private static final double ROUTE_REACH = 70.0D;
     private static final int PLOT_MIN = 3;
     private static final int PLOT_MAX = 5;
@@ -123,6 +127,30 @@ public final class HarvestfallRoadLayer {
         }
 
         return road == Ground.NONE ? GroundSample.NONE : new GroundSample(road, BranchType.NONE);
+    }
+
+    public static double clearance(int x, int z) {
+        double px = warpedX(x + 0.5D, z + 0.5D);
+        double pz = warpedZ(x + 0.5D, z + 0.5D);
+        Site[] sites = nearbySites(px, pz);
+        Site home = nearestSite(sites, px, pz);
+        double nearest = ROUTE_REACH;
+        for (Edge edge : collectEdges(px, pz, home, sites)) {
+            nearest = Math.min(nearest, edge.distance() - edge.coreHalfWidth() - BORDER_WIDTH);
+        }
+        Farm farm = farmFor(home);
+        if (farm.present()) {
+            double relativeX = px - farm.yardX();
+            double relativeZ = pz - farm.yardZ();
+            double forward = Math.max(0.0D, Math.min(FARM_SETBACK, (relativeX * farm.normalX()) + (relativeZ * farm.normalZ())));
+            double driveX = relativeX - farm.normalX() * forward;
+            double driveZ = relativeZ - farm.normalZ() * forward;
+            nearest = Math.min(nearest, Math.sqrt((driveX * driveX) + (driveZ * driveZ)) - HOUSE_YARD_RADIUS - DRIVE_HALF_WIDTH);
+            for (Plot plot : farm.plots()) {
+                nearest = Math.min(nearest, -plotInside(plot, x + 0.5D, z + 0.5D));
+            }
+        }
+        return nearest;
     }
 
     private static double warpedX(double x, double z) {
@@ -306,10 +334,10 @@ public final class HarvestfallRoadLayer {
 
             return switch (plot.type()) {
                 case WHEAT -> Ground.FIELD_WHEAT;
-                case SPENT -> isStriped(x, z, plot) ? Ground.FIELD_PARCHED : Ground.FIELD_SPENT;
-                case PARCHED -> Ground.FIELD_PARCHED;
-                case HALF_SPENT -> isStanding(worldX, worldZ, plot) ? Ground.FIELD_WHEAT : Ground.FIELD_SPENT;
-                case HALF_PARCHED -> isStanding(worldX, worldZ, plot) ? Ground.FIELD_WHEAT : Ground.FIELD_PARCHED;
+                case SPENT -> isStriped(x, z, plot) || isPatch(x, z, plot, 0.62D) ? Ground.FIELD_PARCHED : Ground.FIELD_SPENT;
+                case PARCHED -> isPatch(x, z, plot, 0.58D) ? Ground.FIELD_SPENT : Ground.FIELD_PARCHED;
+                case HALF_SPENT -> isStanding(x, z, plot) ? Ground.FIELD_WHEAT : isPatch(x, z, plot, 0.66D) ? Ground.FIELD_PARCHED : Ground.FIELD_SPENT;
+                case HALF_PARCHED -> isStanding(x, z, plot) ? Ground.FIELD_WHEAT : isPatch(x, z, plot, 0.62D) ? Ground.FIELD_SPENT : Ground.FIELD_PARCHED;
             };
         }
         return Ground.NONE;
@@ -355,10 +383,26 @@ public final class HarvestfallRoadLayer {
         return Math.floorMod((int) Math.floor(across), 4) == 0;
     }
 
-    private static boolean isStanding(double px, double pz, Plot plot) {
+    private static boolean isStanding(int x, int z, Plot plot) {
+        double px = x + 0.5D;
+        double pz = z + 0.5D;
         double offset = centeredUnitDouble(plot.seed() ^ 0x62B97A3CF8E8C1A5L) * plot.radiusA() * 0.4D;
         double along = ((px - plot.x()) * plot.cos()) + ((pz - plot.z()) * plot.sin());
-        return unitDouble(plot.seed() ^ 0x6C62272E07BB0142L) < 0.5D ? along > offset : along < offset;
+        double signed = unitDouble(plot.seed() ^ 0x6C62272E07BB0142L) < 0.5D ? along - offset : offset - along;
+        signed += sampleSignedNoise2D(px, pz, 7.0D, plot.seed() ^ 0x2B7E151628AED2A6L) * 4.5D;
+        signed += sampleSignedNoise2D(px, pz, 2.5D, plot.seed() ^ 0x3C6EF372FE94F82BL) * 1.8D;
+        double chance = clamp01((signed + STANDING_FADE) / (STANDING_FADE * 2.0D));
+        chance = chance * chance * (3.0D - (2.0D * chance));
+        return unitDouble(hash2D(x, z) ^ plot.seed() ^ 0x1F83D9ABFB41BD6BL) < chance;
+    }
+
+    private static boolean isPatch(int x, int z, Plot plot, double threshold) {
+        double px = x + 0.5D;
+        double pz = z + 0.5D;
+        double noise = sampleValueNoise2D(px, pz, 9.0D, plot.seed() ^ 0x9B05688C2B3E6C1FL) * 0.75D
+                + sampleValueNoise2D(px, pz, 3.0D, plot.seed() ^ 0x510E527FADE682D1L) * 0.25D;
+        double dither = (unitDouble(hash2D(x, z) ^ plot.seed() ^ 0x5BE0CD19137E2179L) - 0.5D) * 0.12D;
+        return noise + dither > threshold;
     }
 
     private static Plot[] computePlots(Site home, Site[] sites, double yardX, double yardZ, double normalX, double normalZ) {
@@ -399,11 +443,11 @@ public final class HarvestfallRoadLayer {
                     break;
                 }
             }
-            if (overlaps) {
+            if (overlaps || HarvestfallRegions.edgeDistance((int) Math.floor(worldX), (int) Math.floor(worldZ)) < bound + PLOT_REGION_MARGIN) {
                 continue;
             }
             double rotation = unitDouble(plotSeed ^ 0xBE5466CF34E90C6CL) * Math.PI;
-            FieldType type = plots.isEmpty() ? FieldType.WHEAT : FieldType.select(unitDouble(plotSeed ^ 0xCBBB9D5DC1059ED8L));
+            FieldType type = FieldType.select(unitDouble(plotSeed ^ 0xCBBB9D5DC1059ED8L));
             plots.add(new Plot(worldX, worldZ, radiusA, radiusB, bound, Math.cos(rotation), Math.sin(rotation), plotSeed, type));
         }
         return plots.toArray(new Plot[0]);
@@ -703,9 +747,17 @@ public final class HarvestfallRoadLayer {
         PARCHED,
         HALF_PARCHED;
 
+        private static final double[] WEIGHTS = {0.08D, 0.32D, 0.17D, 0.28D, 0.15D};
+
         private static FieldType select(double roll) {
             FieldType[] types = values();
-            return types[Math.min(types.length - 1, (int) (roll * types.length))];
+            for (int index = 0; index < types.length; index++) {
+                roll -= WEIGHTS[index];
+                if (roll < 0.0D) {
+                    return types[index];
+                }
+            }
+            return types[types.length - 1];
         }
     }
 

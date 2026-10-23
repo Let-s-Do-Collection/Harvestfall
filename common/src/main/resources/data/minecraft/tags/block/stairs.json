@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "harvestfall:caliche_stairs",
+    "harvestfall:cobbled_caliche_stairs",
+    "harvestfall:caliche_brick_stairs",
+    "harvestfall:mossy_caliche_brick_stairs",
+    "harvestfall:mossy_cobbled_caliche_stairs",
+    "harvestfall:parched_shingle_stairs"
+  ]
+}

@@ -80,7 +80,7 @@ public class Harvester extends Monster {
                 .add(Attributes.ATTACK_KNOCKBACK, 0.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.9D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D)
-                .add(Attributes.ARMOR, 8.0D)
+                .add(Attributes.ARMOR, 12.0D)
                 .add(Attributes.STEP_HEIGHT, 1.0D);
     }
 
@@ -188,6 +188,7 @@ public class Harvester extends Monster {
             if (this.random.nextInt(50) == 0) {
                 sparks(3 + this.random.nextInt(6), 0.35D);
             }
+            smoke();
             return;
         }
         if (this.isDeadOrDying()) {
@@ -210,6 +211,25 @@ public class Harvester extends Monster {
             double z = this.getZ() + (this.random.nextDouble() - 0.5D) * this.getBbWidth();
             this.level().addParticle(ParticleTypeRegistry.GOLDEN_SPARK.get(), x, y, z, (this.random.nextDouble() - 0.5D) * 0.15D, 0.12D + this.random.nextDouble() * 0.15D, (this.random.nextDouble() - 0.5D) * 0.15D);
         }
+    }
+
+    private void smoke() {
+        if (this.random.nextInt(3) == 0) {
+            double x = this.getX() + (this.random.nextDouble() - 0.5D) * this.getBbWidth() * 0.6D;
+            double y = this.getY() + 0.6D + this.random.nextDouble() * 0.4D;
+            double z = this.getZ() + (this.random.nextDouble() - 0.5D) * this.getBbWidth() * 0.6D;
+            this.level().addParticle(ParticleTypes.SMOKE, x, y, z, 0.0D, 0.04D + this.random.nextDouble() * 0.03D, 0.0D);
+        }
+        if (this.random.nextInt(18) == 0) {
+            this.level().addParticle(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.9D, this.getZ(), 0.0D, 0.05D, 0.0D);
+        }
+    }
+
+    private void hitBurst(ServerLevel level) {
+        double y = this.getY() + this.getBbHeight() * 0.5D;
+        level.sendParticles(ParticleTypeRegistry.GOLDEN_SPARK.get(), this.getX(), y, this.getZ(), 10 + this.random.nextInt(6), this.getBbWidth() * 0.3D, 0.3D, this.getBbWidth() * 0.3D, 0.15D);
+        level.sendParticles(ParticleTypes.SMOKE, this.getX(), y, this.getZ(), 8, this.getBbWidth() * 0.3D, 0.3D, this.getBbWidth() * 0.3D, 0.02D);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), y, this.getZ(), 2, 0.2D, 0.2D, 0.2D, 0.01D);
     }
 
     @Override
@@ -257,9 +277,17 @@ public class Harvester extends Monster {
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
         if (isRemains() && !source.isCreativePlayer()) {
+            if (this.level() instanceof ServerLevel serverLevel && source.getEntity() != null) {
+                hitBurst(serverLevel);
+                this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.IRON_GOLEM_DAMAGE, this.getSoundSource(), 0.6F, 1.4F);
+            }
             return false;
         }
-        return super.hurt(source, amount);
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && this.level() instanceof ServerLevel serverLevel) {
+            hitBurst(serverLevel);
+        }
+        return hurt;
     }
 
     @Override

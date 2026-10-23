@@ -59,13 +59,10 @@ public class MesquiteTrunkPlacer extends TrunkPlacer {
     @Override
     public @NotNull List<FoliageAttachment> placeTrunk(@NotNull LevelSimulatedReader level, @NotNull BiConsumer<BlockPos, BlockState> setter, @NotNull RandomSource random, int height, @NotNull BlockPos origin, @NotNull TreeConfiguration config) {
         setDirtAt(level, setter, random, origin.below(), config);
-        for (int i = 0; i < height; i++) {
-            placeLog(level, setter, random, origin.above(i), config);
-        }
         placeRoots(level, setter, random, origin, config);
+        BlockPos crotch = placeCrookedTrunk(level, setter, random, height, origin, config);
 
         List<FoliageAttachment> attachments = new ArrayList<>();
-        BlockPos crotch = origin.above(height - 1);
         int limbs = limbCount.sample(random);
         float startYaw = random.nextFloat() * TAU;
         for (int i = 0; i < limbs; i++) {
@@ -77,6 +74,30 @@ public class MesquiteTrunkPlacer extends TrunkPlacer {
             attachments.add(new FoliageAttachment(crotch, 0, false));
         }
         return attachments;
+    }
+
+    private BlockPos placeCrookedTrunk(LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> setter, RandomSource random, int height, BlockPos origin, TreeConfiguration config) {
+        Direction lean = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        int bends = height < 4 ? random.nextInt(2) : 1 + random.nextInt(2);
+        int straight = Math.max(1, height / 3 + random.nextInt(2));
+        List<Integer> bendHeights = new ArrayList<>();
+        for (int i = 0; i < bends; i++) {
+            int bendAt = straight + random.nextInt(Math.max(1, height - straight));
+            if (bendAt < height && !bendHeights.contains(bendAt)) {
+                bendHeights.add(bendAt);
+            }
+        }
+        BlockPos cursor = origin;
+        for (int i = 0; i < height; i++) {
+            if (bendHeights.contains(i)) {
+                Direction side = random.nextFloat() < 0.75F ? lean : random.nextBoolean() ? lean.getClockWise() : lean.getCounterClockWise();
+                cursor = cursor.relative(side);
+                placeLog(level, setter, random, cursor.below(), config, state -> state.trySetValue(RotatedPillarBlock.AXIS, side.getAxis()));
+            }
+            placeLog(level, setter, random, cursor, config);
+            cursor = cursor.above();
+        }
+        return cursor.below();
     }
 
     private void placeRoots(LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> setter, RandomSource random, BlockPos origin, TreeConfiguration config) {

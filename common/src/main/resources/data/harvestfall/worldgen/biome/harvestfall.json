@@ -88,12 +88,6 @@
         "maxCount": 4
       },
       {
-        "type": "minecraft:creeper",
-        "weight": 100,
-        "minCount": 4,
-        "maxCount": 4
-      },
-      {
         "type": "minecraft:slime",
         "weight": 100,
         "minCount": 4,
@@ -179,6 +173,7 @@
     [
       "harvestfall:farm_mailbox_placed",
       "harvestfall:road_wall_placed",
+      "harvestfall:field_hay_pile_placed",
       "harvestfall:mesquite_tree_placed",
       "harvestfall:mesquite_tree_stumps_placed",
       "harvestfall:mesquite_bush_placed",

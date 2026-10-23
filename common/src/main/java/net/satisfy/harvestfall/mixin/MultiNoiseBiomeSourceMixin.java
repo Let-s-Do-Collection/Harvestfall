@@ -10,6 +10,10 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
+import com.mojang.datafixers.util.Either;
+import net.satisfy.harvestfall.core.world.HarvestfallBiomeSource;
+import org.spongepowered.asm.mixin.Final;
 import net.satisfy.harvestfall.core.world.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.core.world.HarvestfallRegions;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,11 +37,15 @@ public abstract class MultiNoiseBiomeSourceMixin {
     private Boolean harvestfall$overworld;
 
     @Shadow
+    @Final
+    private Either<Climate.ParameterList<Holder<Biome>>, Holder<MultiNoiseBiomeSourceParameterList>> parameters;
+
+    @Shadow
     protected abstract Climate.ParameterList<Holder<Biome>> parameters();
 
     @Inject(method = "collectPossibleBiomes", at = @At("RETURN"), cancellable = true)
     private void harvestfall$addBiome(CallbackInfoReturnable<Stream<Holder<Biome>>> cir) {
-        Holder<Biome> harvestfall = HarvestfallRegions.biome();
+        Holder<Biome> harvestfall = harvestfall$biome();
         if (harvestfall != null && harvestfall$isOverworld()) {
             cir.setReturnValue(Stream.concat(cir.getReturnValue(), Stream.of(harvestfall)).distinct());
         }
@@ -45,17 +53,28 @@ public abstract class MultiNoiseBiomeSourceMixin {
 
     @Inject(method = "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;", at = @At("RETURN"), cancellable = true)
     private void harvestfall$forceRegion(int x, int y, int z, Climate.Sampler sampler, CallbackInfoReturnable<Holder<Biome>> cir) {
-        Holder<Biome> harvestfall = HarvestfallRegions.biome();
+        Holder<Biome> harvestfall = harvestfall$biome();
         if (harvestfall == null || !harvestfall$isOverworld()) {
             return;
         }
         Holder<Biome> original = cir.getReturnValue();
-        if (original.is(HarvestfallBiomeKeys.HARVESTFALL) || harvestfall$keepsOriginal(original)) {
+        if (original.is(HarvestfallBiomeKeys.HARVESTFALL) || harvestfall$keepsUnderground(original)) {
             return;
         }
-        if (HarvestfallRegions.isInside(QuartPos.toBlock(x), QuartPos.toBlock(z))) {
+        int blockX = QuartPos.toBlock(x);
+        int blockZ = QuartPos.toBlock(z);
+        if (original.is(BiomeTags.IS_OCEAN) && HarvestfallRegions.edgeDistance(blockX, blockZ) < HarvestfallRegions.TERRAIN_INNER) {
+            return;
+        }
+        if (HarvestfallRegions.isInside(blockX, blockZ)) {
             cir.setReturnValue(harvestfall);
         }
+    }
+
+    @Unique
+    private Holder<Biome> harvestfall$biome() {
+        Holder<Biome> fromPreset = parameters.right().map(holder -> holder.isBound() ? ((HarvestfallBiomeSource) (Object) holder.value()).harvestfall$biome() : null).orElse(null);
+        return fromPreset != null ? fromPreset : HarvestfallRegions.biome();
     }
 
     @Unique
@@ -67,9 +86,8 @@ public abstract class MultiNoiseBiomeSourceMixin {
     }
 
     @Unique
-    private static boolean harvestfall$keepsOriginal(Holder<Biome> original) {
-        return original.is(BiomeTags.IS_OCEAN)
-                || original.is(HARVESTFALL$CAVES)
+    private static boolean harvestfall$keepsUnderground(Holder<Biome> original) {
+        return original.is(HARVESTFALL$CAVES)
                 || original.is(HARVESTFALL$UNDERGROUND)
                 || original.is(Biomes.LUSH_CAVES)
                 || original.is(Biomes.DRIPSTONE_CAVES)

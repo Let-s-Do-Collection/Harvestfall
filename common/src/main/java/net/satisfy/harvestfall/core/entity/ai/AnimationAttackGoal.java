@@ -3,67 +3,100 @@ package net.satisfy.harvestfall.core.entity.ai;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.satisfy.harvestfall.core.entity.EntityWithAttackAnimation;
+import net.minecraft.world.phys.Vec3;
+import net.satisfy.foundation.entity.ai.AttackAnimationMob;
 
 public class AnimationAttackGoal extends MeleeAttackGoal {
-    private final EntityWithAttackAnimation animationEntity;
-    private int counter;
+    private static final int TIMEOUT = 20 * 3;
+    private static final double BASE_REACH = 0.83D;
+    private static final double REACH_GRACE = 1.5D;
+    private static final double FRONT_DOT = 0.2D;
+    private static final double LUNGE = 0.45D;
+    private final AttackAnimationMob animated;
     private final int attackDelay;
     private final int attackTick;
-    private int timeout = 0;
+    private int counter;
+    private int timeout;
 
-    public AnimationAttackGoal(EntityWithAttackAnimation pMob, double pSpeedModifier, boolean pFollowingTargetEvenIfNotSeen, int attackDelay, int attackTick) {
-        super((PathfinderMob) pMob, pSpeedModifier, pFollowingTargetEvenIfNotSeen);
+    public <T extends PathfinderMob & AttackAnimationMob> AnimationAttackGoal(T mob, double speedModifier, boolean followingTargetEvenIfNotSeen, int attackDelay, int attackTick) {
+        super(mob, speedModifier, followingTargetEvenIfNotSeen);
+        this.animated = mob;
         this.attackDelay = attackDelay;
         this.attackTick = attackTick;
-        animationEntity = pMob;
     }
 
     @Override
     public void start() {
         timeout = 0;
+        counter = 0;
         super.start();
     }
 
     @Override
     public boolean canContinueToUse() {
-        return super.canContinueToUse() && timeout < 20 * 3;
+        return counter != 0 || super.canContinueToUse() && timeout < TIMEOUT;
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
     }
 
     @Override
     public void tick() {
         super.tick();
-        var target = animationEntity.getTarget_();
-        if (target != null) {
-            checkAndPerformAttack(target);
-        }
-        animationEntity.setAttacking_(counter != 0);
-
-        if (counter != 0)
+        LivingEntity target = mob.getTarget();
+        if (counter != 0) {
             counter++;
-        if (counter >= attackDelay) {
-            counter = 0;
+            if (target != null) {
+                mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+                if (counter == attackTick) {
+                    strike(target);
+                }
+            }
+            if (counter >= attackDelay) {
+                counter = 0;
+            }
         }
+        animated.setAttacking(counter != 0);
     }
 
     @Override
-    protected void checkAndPerformAttack(LivingEntity targetEntity) {
-        if (this.isTimeToAttack() && this.mob.isWithinMeleeAttackRange(targetEntity) && this.mob.getSensing().hasLineOfSight(targetEntity)) {
+    protected void checkAndPerformAttack(LivingEntity target) {
+        if (mob.isWithinMeleeAttackRange(target) && mob.getSensing().hasLineOfSight(target)) {
             if (counter == 0) {
-                counter++;
-            }
-            if (counter == attackTick) {
-                this.animationEntity.doHurtTarget_(targetEntity);
+                counter = 1;
             }
             timeout = 0;
-        } else {
+        } else if (counter == 0) {
             timeout++;
         }
     }
 
+    private void strike(LivingEntity target) {
+        if (!target.isAlive()) {
+            return;
+        }
+        Vec3 toTarget = new Vec3(target.getX() - mob.getX(), 0.0D, target.getZ() - mob.getZ());
+        double reach = (mob.getBbWidth() + target.getBbWidth()) * 0.5D + BASE_REACH + REACH_GRACE;
+        if (toTarget.lengthSqr() > reach * reach) {
+            return;
+        }
+        Vec3 direction = toTarget.lengthSqr() < 1.0E-4D ? Vec3.ZERO : toTarget.normalize();
+        Vec3 facing = Vec3.directionFromRotation(0.0F, mob.getYRot());
+        if (direction != Vec3.ZERO && direction.dot(facing) < FRONT_DOT) {
+            return;
+        }
+        if (mob.onGround()) {
+            mob.setDeltaMovement(mob.getDeltaMovement().add(direction.x * LUNGE, 0.05D, direction.z * LUNGE));
+        }
+        animated.performAttack(target);
+    }
+
     @Override
     public void stop() {
-        animationEntity.setAttacking_(false);
+        animated.setAttacking(false);
+        counter = 0;
         super.stop();
     }
 }
