@@ -6,13 +6,10 @@ license = "Custom"
 [[mixins]]
 config = "harvestfall.mixins.json"
 
-[[mixins]]
-config = "harvestfall-neoforge.mixins.json"
-
 [[mods]]
 modId = "harvestfall"
 version = "${mod_version}"
-displayName = "Harvestfall"
+displayName = "[Let's Do] Harvestfall"
 authors = "Satisfy"
 credits = "MissLilitu"
 description = '''

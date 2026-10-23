@@ -188,6 +188,10 @@ public class HarvestfallSurfaceBuilder {
         return switch (branchType) {
             case WINDMILL -> Blocks.GREEN_WOOL.defaultBlockState();
             case HOUSE -> Blocks.PURPLE_WOOL.defaultBlockState();
+            case MINE -> Blocks.BLACK_WOOL.defaultBlockState();
+            case CHURCH -> Blocks.WHITE_WOOL.defaultBlockState();
+            case INN -> Blocks.ORANGE_WOOL.defaultBlockState();
+            case RESIDENCE -> Blocks.LIGHT_BLUE_WOOL.defaultBlockState();
             case NONE -> null;
         };
     }

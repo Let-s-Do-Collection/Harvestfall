@@ -1,0 +1,18 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "torch": "harvestfall:item/torch",
+    "particle": "harvestfall:item/torch"
+  },
+  "elements": [
+    {
+      "from": [0, 0.5, 0],
+      "to": [16, 0.5, 16],
+      "shade": false,
+      "faces": {
+        "up": { "uv": [0, 0, 16, 16], "texture": "#torch" },
+        "down": { "uv": [0, 16, 16, 0], "texture": "#torch" }
+      }
+    }
+  ]
+}

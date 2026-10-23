@@ -239,5 +239,24 @@
         "pitch": 1.2
       }
     ]
+  },
+  "ambient.dust_storm": {
+    "subtitle": "subtitles.harvestfall.ambient.dust_storm",
+    "sounds": [
+      {
+        "name": "minecraft:item/elytra/elytra_loop",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.raider.stealth": {
+    "subtitle": "subtitles.harvestfall.entity.raider.stealth",
+    "sounds": [
+      "harvestfall:entity/raider/stealth1",
+      "harvestfall:entity/raider/stealth2",
+      "harvestfall:entity/raider/stealth3",
+      "harvestfall:entity/raider/stealth4"
+    ]
   }
 }

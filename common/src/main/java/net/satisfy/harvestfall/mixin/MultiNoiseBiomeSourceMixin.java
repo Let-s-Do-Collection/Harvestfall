@@ -16,6 +16,7 @@ import net.satisfy.harvestfall.core.world.HarvestfallBiomeSource;
 import org.spongepowered.asm.mixin.Final;
 import net.satisfy.harvestfall.core.world.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.core.world.HarvestfallRegions;
+import net.satisfy.harvestfall.core.world.HarvestfallTerrain;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -32,6 +33,18 @@ public abstract class MultiNoiseBiomeSourceMixin {
 
     @Unique
     private static final TagKey<Biome> HARVESTFALL$UNDERGROUND = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", "is_underground"));
+
+    @Unique
+    private static final int HARVESTFALL$SURFACE_DEPTH = 16;
+
+    @Unique
+    private static final int HARVESTFALL$SKY_Y = 256;
+
+    @Unique
+    private static final int HARVESTFALL$BANK_STEPS = 6;
+
+    @Unique
+    private static final int HARVESTFALL$BANK_STEP = 2;
 
     @Unique
     private Boolean harvestfall$overworld;
@@ -58,17 +71,54 @@ public abstract class MultiNoiseBiomeSourceMixin {
             return;
         }
         Holder<Biome> original = cir.getReturnValue();
-        if (original.is(HarvestfallBiomeKeys.HARVESTFALL) || harvestfall$keepsUnderground(original)) {
+        if (original.is(HarvestfallBiomeKeys.HARVESTFALL)) {
             return;
         }
         int blockX = QuartPos.toBlock(x);
         int blockZ = QuartPos.toBlock(z);
+        if (harvestfall$keepsUnderground(original)) {
+            if (QuartPos.toBlock(y) < HarvestfallTerrain.BASE_HEIGHT - HARVESTFALL$SURFACE_DEPTH || HarvestfallRegions.terrainInfluence(blockX, blockZ) <= 0.0D) {
+                return;
+            }
+            if (HarvestfallRegions.isInside(blockX, blockZ)) {
+                cir.setReturnValue(harvestfall);
+                return;
+            }
+            Holder<Biome> surface = ((MultiNoiseBiomeSource) (Object) this).getNoiseBiome(sampler.sample(x, QuartPos.fromBlock(HARVESTFALL$SKY_Y), z));
+            if (!harvestfall$keepsUnderground(surface)) {
+                cir.setReturnValue(surface);
+            }
+            return;
+        }
+        if (original.is(BiomeTags.IS_RIVER) && !HarvestfallRegions.isInside(blockX, blockZ) && HarvestfallRegions.terrainInfluence(blockX, blockZ) > 0.0D) {
+            Holder<Biome> bank = harvestfall$bank(x, y, z, sampler);
+            if (bank != null) {
+                cir.setReturnValue(bank);
+            }
+            return;
+        }
         if (original.is(BiomeTags.IS_OCEAN) && HarvestfallRegions.edgeDistance(blockX, blockZ) < HarvestfallRegions.TERRAIN_INNER) {
             return;
         }
         if (HarvestfallRegions.isInside(blockX, blockZ)) {
             cir.setReturnValue(harvestfall);
         }
+    }
+
+    @Unique
+    private Holder<Biome> harvestfall$bank(int x, int y, int z, Climate.Sampler sampler) {
+        for (int reach = 1; reach <= HARVESTFALL$BANK_STEPS; reach++) {
+            int offset = reach * HARVESTFALL$BANK_STEP;
+            for (int direction = 0; direction < 4; direction++) {
+                int quartX = x + (direction == 0 ? offset : direction == 1 ? -offset : 0);
+                int quartZ = z + (direction == 2 ? offset : direction == 3 ? -offset : 0);
+                Holder<Biome> candidate = ((MultiNoiseBiomeSource) (Object) this).getNoiseBiome(sampler.sample(quartX, y, quartZ));
+                if (!candidate.is(BiomeTags.IS_RIVER) && !candidate.is(BiomeTags.IS_OCEAN) && !harvestfall$keepsUnderground(candidate)) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
     }
 
     @Unique

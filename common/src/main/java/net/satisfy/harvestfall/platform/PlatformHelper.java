@@ -4,17 +4,202 @@ import dev.architectury.injectables.annotations.ExpectPlatform;
 
 public class PlatformHelper {
     @ExpectPlatform
-    public static boolean showSettlersBowlInfo() {
-        throw new AssertionError();
-    }
-
-    @ExpectPlatform
     public static double getWindmillSpeedMultiplier() {
         throw new AssertionError();
     }
 
     @ExpectPlatform
     public static boolean isWeatherWindEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isRaiderPatrolsEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isRaiderAmbushesEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isRaiderProwlersEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getRaiderSpawnInterval() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getRaiderMaxNearby() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static float getRaiderCriticalChance() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static float getCinderraiderChance() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static float getCinderraiderHealerChance() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getCinderraiderBoltDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getCinderraiderRingDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isHarrowerAlarmEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getHarrowerAlarmCooldown() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isHarvestersEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isHarvesterRemainsEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static float getHarvesterAggressiveChance() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getHarvesterCriticalDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getHarvesterKickDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getHarvesterCompanionDuration() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isHayPileAmbushesEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static float getStrawlurkerCriticalChance() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getStrawlurkerCriticalDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getStrawlurkerSlamDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isDustStormsEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isDustStormCropDamageEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static float getDustStormCropDamageChance() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getRaiderHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getRaiderAttackDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getRaiderArmor() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getCinderraiderHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getCinderraiderAttackDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getHarrowerHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getHarvesterHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getHarvesterAttackDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getHarvesterArmor() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getStrawlurkerHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getStrawlurkerAttackDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getStrawlurkerArmor() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showSettlersBowlInfo() {
         throw new AssertionError();
     }
 
@@ -44,47 +229,37 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static boolean showHarvesterInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBleedingEffectDuration() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBleedingEffectInterval() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBleedingEffectDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static boolean isFirefliesEnabled() {
         throw new AssertionError();
     }
 
     @ExpectPlatform
-    public static boolean isRaiderPatrolsEnabled() {
+    public static int getHarvestfallStewNutrition() {
         throw new AssertionError();
     }
 
     @ExpectPlatform
-    public static boolean isRaiderAmbushesEnabled() {
-        throw new AssertionError();
-    }
-
-    @ExpectPlatform
-    public static int getRaiderSpawnInterval() {
-        throw new AssertionError();
-    }
-
-    @ExpectPlatform
-    public static float getRaiderCriticalChance() {
-        throw new AssertionError();
-    }
-
-    @ExpectPlatform
-    public static boolean isHarvestersEnabled() {
-        throw new AssertionError();
-    }
-
-    @ExpectPlatform
-    public static boolean isHarvesterRemainsEnabled() {
-        throw new AssertionError();
-    }
-
-    @ExpectPlatform
-    public static float getHarvesterAggressiveChance() {
-        throw new AssertionError();
-    }
-
-    @ExpectPlatform
-    public static boolean isHayPileAmbushesEnabled() {
+    public static double getHarvestfallStewSaturation() {
         throw new AssertionError();
     }
 }

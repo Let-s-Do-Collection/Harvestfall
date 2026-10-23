@@ -14,6 +14,7 @@ import net.satisfy.harvestfall.neoforge.config.HarvestfallNeoForgeConfig;
 public final class HarvestfallNeoForge {
     public HarvestfallNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, HarvestfallNeoForgeConfig.COMMON_CONFIG);
+        modContainer.registerConfig(ModConfig.Type.STARTUP, HarvestfallNeoForgeConfig.STARTUP_CONFIG);
         modEventBus.addListener((ModConfigEvent.Loading event) -> {
             if (event.getConfig().getSpec() == HarvestfallNeoForgeConfig.COMMON_CONFIG) {
                 HarvestfallNeoForgeConfig.sync();

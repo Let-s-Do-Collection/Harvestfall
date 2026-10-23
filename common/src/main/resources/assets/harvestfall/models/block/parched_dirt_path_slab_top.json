@@ -1,4 +1,5 @@
 {
+  "ambientocclusion": false,
   "textures": {
     "particle": "harvestfall:block/parched_dirt",
     "bottom": "harvestfall:block/parched_dirt",

@@ -1,6 +1,7 @@
 {
 	"format_version": "1.21.11",
 	"credit": "Made by Satisfy",
+	"ambientocclusion": false,
 	"textures": {
 		"2": "harvestfall:block/parched_dirt",
 		"particle": "harvestfall:block/parched_dirt",
@@ -12,12 +13,12 @@
 			"from": [0, 0, 0],
 			"to": [16, 15, 16],
 			"faces": {
-				"north": {"uv": [0, 0, 16, 15], "texture": "#dirt"},
-				"east": {"uv": [0, 0, 16, 15], "texture": "#dirt"},
-				"south": {"uv": [0, 0, 16, 15], "texture": "#dirt"},
-				"west": {"uv": [0, 0, 16, 15], "texture": "#dirt"},
+				"north": {"uv": [0, 0, 16, 15], "texture": "#dirt", "cullface": "north"},
+				"east": {"uv": [0, 0, 16, 15], "texture": "#dirt", "cullface": "east"},
+				"south": {"uv": [0, 0, 16, 15], "texture": "#dirt", "cullface": "south"},
+				"west": {"uv": [0, 0, 16, 15], "texture": "#dirt", "cullface": "west"},
 				"up": {"uv": [0, 0, 16, 16], "texture": "#top"},
-				"down": {"uv": [0, 0, 16, 16], "texture": "#2"}
+				"down": {"uv": [0, 0, 16, 16], "texture": "#2", "cullface": "down"}
 			}
 		}
 	],

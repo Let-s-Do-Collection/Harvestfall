@@ -12,6 +12,7 @@ import net.satisfy.foundation.neoforge.client.FoundationArmorExtensions;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.client.HarvestfallClient;
 import net.satisfy.harvestfall.client.particle.GoldenSparkParticle;
+import net.satisfy.harvestfall.client.particle.DustStormParticle;
 import net.satisfy.harvestfall.client.particle.StrawParticle;
 import net.satisfy.harvestfall.client.particle.WaterSprayParticle;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
@@ -42,6 +43,7 @@ public class HarvestfallClientForge {
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ParticleTypeRegistry.GOLDEN_SPARK.get(), GoldenSparkParticle.Provider::new);
         event.registerSpriteSet(ParticleTypeRegistry.STRAW.get(), StrawParticle.Provider::new);
+        event.registerSpriteSet(ParticleTypeRegistry.DUST_STORM.get(), DustStormParticle.Provider::new);
         event.registerSpecial(ParticleTypeRegistry.WATER_SPRAY.get(), new WaterSprayParticle.Provider());
     }
 }

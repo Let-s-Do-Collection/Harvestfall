@@ -6,7 +6,6 @@ import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.satisfy.harvestfall.core.world.HarvestfallDryRegions;
-import net.satisfy.harvestfall.core.world.HarvestfallRegions;
 import net.satisfy.harvestfall.core.world.HarvestfallTerrain;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,9 +28,6 @@ public abstract class RandomStateMixin {
             return;
         }
         NoiseRouter current = router;
-        if (seed == HarvestfallRegions.seed()) {
-            HarvestfallRegions.setClimate(current.temperature(), current.vegetation(), current.continents(), current.erosion());
-        }
         router = new NoiseRouter(
                 current.barrierNoise(),
                 new HarvestfallDryRegions(current.fluidLevelFloodednessNoise()),

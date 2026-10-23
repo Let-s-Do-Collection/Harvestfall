@@ -4,14 +4,20 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
-    "client.BiomeGrassColorMixin"
+    "client.BiomeGrassColorMixin",
+    "client.FogRendererMixin",
+    "client.HumanoidModelMixin"
   ],
   "mixins": [
     "MultiNoiseBiomeSourceMixin",
     "MultiNoiseBiomeSourceParameterListMixin",
     "RandomStateMixin",
     "NoiseBasedChunkGeneratorMixin",
-    "MobAccessor"
+    "ChunkMapMixin",
+    "MobAccessor",
+    "EnchantmentHelperMixin",
+    "CombatRulesMixin",
+    "ServerPlayerMixin"
   ],
   "server": [],
   "injectors": {

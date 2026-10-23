@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "harvestfall:block/dropped_torch" },
+    "facing=east": { "model": "harvestfall:block/dropped_torch", "y": 90 },
+    "facing=south": { "model": "harvestfall:block/dropped_torch", "y": 180 },
+    "facing=west": { "model": "harvestfall:block/dropped_torch", "y": 270 }
+  }
+}

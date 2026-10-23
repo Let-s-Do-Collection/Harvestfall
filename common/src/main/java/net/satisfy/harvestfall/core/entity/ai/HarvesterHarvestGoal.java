@@ -23,7 +23,7 @@ public class HarvesterHarvestGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return harvester.getTarget() == null && !harvester.isBusy() && harvester.onGround() && harvester.getRandom().nextInt(240) == 0;
+        return !harvester.isCompanion() && harvester.getTarget() == null && !harvester.isBusy() && harvester.onGround() && harvester.getRandom().nextInt(240) == 0;
     }
 
     @Override

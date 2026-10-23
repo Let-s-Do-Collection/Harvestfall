@@ -3,7 +3,6 @@ package net.satisfy.harvestfall.core.world;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.levelgen.DensityFunction;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -11,11 +10,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class HarvestfallRegions {
     public static final int CELL_SIZE = 2048;
     public static final double REGION_CHANCE = 0.7D;
-    public static final double MIN_TEMPERATURE = -0.15D;
-    public static final double MAX_TEMPERATURE = 0.55D;
-    public static final double MAX_HUMIDITY = -0.1D;
-    public static final double MIN_CONTINENTALNESS = 0.03D;
-    public static final double MIN_EROSION = -0.22D;
+    public static final double PROBE_REACH = 0.7D;
+    public static final int PROBE_MATCHES = 5;
+    public static final int PLACEMENT_ATTEMPTS = 64;
+    public static final int COAST_RINGS = 3;
+    public static final int COAST_POINTS = 16;
+    public static final int PROBE_POINTS = 8;
     public static final double MIN_RADIUS = 320.0D;
     public static final double MAX_RADIUS = 480.0D;
     public static final double EDGE_WOBBLE = 0.22D;
@@ -25,25 +25,20 @@ public final class HarvestfallRegions {
 
     private static volatile long seed;
     private static volatile Holder<Biome> biome;
-    private static volatile Climate climate;
-    private static final Map<Long, Boolean> SUITABLE_CELLS = new ConcurrentHashMap<>();
+    private static volatile BiomeProbe probe;
+    private static final Map<Long, Region> REGIONS = new ConcurrentHashMap<>();
 
     private HarvestfallRegions() {
     }
 
     public static void setSeed(long worldSeed) {
         seed = worldSeed;
-        climate = null;
-        SUITABLE_CELLS.clear();
+        REGIONS.clear();
     }
 
-    public static long seed() {
-        return seed;
-    }
-
-    public static void setClimate(DensityFunction temperature, DensityFunction humidity, DensityFunction continentalness, DensityFunction erosion) {
-        climate = new Climate(temperature, humidity, continentalness, erosion);
-        SUITABLE_CELLS.clear();
+    public static void setProbe(BiomeProbe biomeProbe) {
+        probe = biomeProbe;
+        REGIONS.clear();
     }
 
     public static void setBiome(Holder<Biome> holder) {
@@ -79,42 +74,94 @@ public final class HarvestfallRegions {
     }
 
     private static double cellEdgeDistance(int cellX, int cellZ, int blockX, int blockZ) {
-        long cellSeed = mix(seed ^ (cellX * 0x9E3779B97F4A7C15L) ^ (cellZ * 0xC2B2AE3D27D4EB4FL));
-        if (unit(cellSeed) >= REGION_CHANCE) {
+        Region region = region(cellX, cellZ);
+        if (region == null) {
             return -Double.MAX_VALUE;
         }
-        double radius = Mth.lerp(unit(mix(cellSeed + 1)), MIN_RADIUS, MAX_RADIUS);
-        double margin = MAX_RADIUS * (1.0D + EDGE_WOBBLE) + EDGE_FADE;
-        double span = CELL_SIZE - (margin * 2.0D);
-        double centerX = (double) cellX * CELL_SIZE + margin + unit(mix(cellSeed + 2)) * span;
-        double centerZ = (double) cellZ * CELL_SIZE + margin + unit(mix(cellSeed + 3)) * span;
-
-        double dx = blockX - centerX;
-        double dz = blockZ - centerZ;
+        double dx = blockX - region.centerX();
+        double dz = blockZ - region.centerZ();
         double distance = Math.sqrt(dx * dx + dz * dz);
         if (distance > MAX_RADIUS * (1.0D + EDGE_WOBBLE) + TERRAIN_OUTER) {
             return -Double.MAX_VALUE;
         }
-
-        if (!suitable(cellX, cellZ, (int) centerX, (int) centerZ)) {
-            return -Double.MAX_VALUE;
-        }
-
         double angle = Math.atan2(dz, dx);
         double wobble = 0.0D;
         for (int octave = 1; octave <= 3; octave++) {
-            double phase = unit(mix(cellSeed + 10 + octave)) * Math.PI * 2.0D;
+            double phase = unit(mix(region.seed() + 10 + octave)) * Math.PI * 2.0D;
             wobble += Math.sin(angle * (octave + 1) + phase) / octave;
         }
-        return radius * (1.0D + EDGE_WOBBLE * wobble / 1.83D) - distance;
+        return region.radius() * (1.0D + EDGE_WOBBLE * wobble / 1.83D) - distance;
     }
 
-    private static boolean suitable(int cellX, int cellZ, int centerX, int centerZ) {
-        Climate current = climate;
-        if (current == null) {
-            return true;
+    public static double[] regionCenter(int blockX, int blockZ) {
+        int cellX = Math.floorDiv(blockX, CELL_SIZE);
+        int cellZ = Math.floorDiv(blockZ, CELL_SIZE);
+        for (int offsetX = -1; offsetX <= 1; offsetX++) {
+            for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+                Region region = region(cellX + offsetX, cellZ + offsetZ);
+                if (region != null && cellEdgeDistance(cellX + offsetX, cellZ + offsetZ, blockX, blockZ) > 0.0D) {
+                    return new double[]{region.centerX(), region.centerZ()};
+                }
+            }
         }
-        return SUITABLE_CELLS.computeIfAbsent(((long) cellX << 32) ^ (cellZ & 0xFFFFFFFFL), key -> current.suitable(centerX, centerZ));
+        return null;
+    }
+
+    private static Region region(int cellX, int cellZ) {
+        BiomeProbe current = probe;
+        if (current == null) {
+            return null;
+        }
+        Region region = REGIONS.computeIfAbsent(((long) cellX << 32) ^ (cellZ & 0xFFFFFFFFL), key -> findRegion(current, cellX, cellZ));
+        return region == Region.NONE ? null : region;
+    }
+
+    private static Region findRegion(BiomeProbe current, int cellX, int cellZ) {
+        long cellSeed = mix(seed ^ (cellX * 0x9E3779B97F4A7C15L) ^ (cellZ * 0xC2B2AE3D27D4EB4FL));
+        if (unit(cellSeed) >= REGION_CHANCE) {
+            return Region.NONE;
+        }
+        double margin = MAX_RADIUS * (1.0D + EDGE_WOBBLE) + EDGE_FADE;
+        double span = CELL_SIZE - (margin * 2.0D);
+        for (int attempt = 0; attempt < PLACEMENT_ATTEMPTS; attempt++) {
+            long attemptSeed = mix(cellSeed + attempt * 0x632BE59BD9B4E019L);
+            double radius = Mth.lerp(unit(mix(attemptSeed + 1)), MIN_RADIUS, MAX_RADIUS);
+            double centerX = (double) cellX * CELL_SIZE + margin + unit(mix(attemptSeed + 2)) * span;
+            double centerZ = (double) cellZ * CELL_SIZE + margin + unit(mix(attemptSeed + 3)) * span;
+            if (fits(current, centerX, centerZ, radius)) {
+                return new Region(centerX, centerZ, radius, attemptSeed);
+            }
+        }
+        return Region.NONE;
+    }
+
+    private static boolean fits(BiomeProbe current, double centerX, double centerZ, double radius) {
+        if (!current.isSuitable((int) Math.floor(centerX), (int) Math.floor(centerZ))) {
+            return false;
+        }
+        int matches = 0;
+        for (int point = 0; point < PROBE_POINTS; point++) {
+            double angle = point * Math.PI * 2.0D / PROBE_POINTS;
+            int x = (int) Math.floor(centerX + Math.cos(angle) * radius * PROBE_REACH);
+            int z = (int) Math.floor(centerZ + Math.sin(angle) * radius * PROBE_REACH);
+            if (current.isSuitable(x, z)) {
+                matches++;
+            }
+        }
+        if (matches < PROBE_MATCHES) {
+            return false;
+        }
+        double coastReach = radius * (1.0D + EDGE_WOBBLE) + TERRAIN_OUTER;
+        for (int ring = 1; ring <= COAST_RINGS; ring++) {
+            double reach = coastReach * ring / COAST_RINGS;
+            for (int point = 0; point < COAST_POINTS; point++) {
+                double angle = (point + ring * 0.5D) * Math.PI * 2.0D / COAST_POINTS;
+                if (current.isCoast((int) Math.floor(centerX + Math.cos(angle) * reach), (int) Math.floor(centerZ + Math.sin(angle) * reach))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public static long hash(int x, int z, long salt) {
@@ -131,30 +178,13 @@ public final class HarvestfallRegions {
         return value ^ (value >>> 33);
     }
 
-    private record Climate(DensityFunction temperature, DensityFunction humidity, DensityFunction continentalness, DensityFunction erosion) {
-        private static final int SPREAD = 128;
+    private record Region(double centerX, double centerZ, double radius, long seed) {
+        private static final Region NONE = new Region(0.0D, 0.0D, 0.0D, 0L);
+    }
 
-        boolean suitable(int centerX, int centerZ) {
-            double temperatureSum = 0.0D;
-            double humiditySum = 0.0D;
-            double continentalnessSum = 0.0D;
-            double erosionSum = 0.0D;
-            int samples = 0;
-            for (int offsetX = -1; offsetX <= 1; offsetX++) {
-                for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
-                    DensityFunction.SinglePointContext point = new DensityFunction.SinglePointContext(centerX + offsetX * SPREAD, 0, centerZ + offsetZ * SPREAD);
-                    temperatureSum += temperature.compute(point);
-                    humiditySum += humidity.compute(point);
-                    continentalnessSum += continentalness.compute(point);
-                    erosionSum += erosion.compute(point);
-                    samples++;
-                }
-            }
-            double temperatureValue = temperatureSum / samples;
-            return temperatureValue >= MIN_TEMPERATURE && temperatureValue <= MAX_TEMPERATURE
-                    && humiditySum / samples <= MAX_HUMIDITY
-                    && continentalnessSum / samples >= MIN_CONTINENTALNESS
-                    && erosionSum / samples >= MIN_EROSION;
-        }
+    public interface BiomeProbe {
+        boolean isSuitable(int blockX, int blockZ);
+
+        boolean isCoast(int blockX, int blockZ);
     }
 }

@@ -1,5 +1,6 @@
 package net.satisfy.harvestfall.core.entity.ai;
 
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageSource;
@@ -19,8 +20,6 @@ import java.util.EnumSet;
 
 public class HarvesterAttackGoal extends Goal {
     public static final ResourceKey<DamageType> KICK_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Harvestfall.identifier("harvester_kick"));
-    private static final float CRITICAL_DAMAGE = 8.0F;
-    private static final float KICK_DAMAGE_AMOUNT = 4.0F;
     private static final double CRITICAL_PUSH = 0.25D;
     private static final double KICK_PUSH = 0.75D;
     private static final int KICK_SLOW = 20 * 4;
@@ -160,13 +159,13 @@ public class HarvesterAttackGoal extends Goal {
     private void hit(LivingEntity target) {
         switch (action) {
             case Harvester.ACTION_CRITICAL -> {
-                if (target.hurt(harvester.damageSources().mobAttack(harvester), CRITICAL_DAMAGE)) {
+                if (target.hurt(harvester.damageSources().mobAttack(harvester), PlatformHelper.getHarvesterCriticalDamage())) {
                     push(target, CRITICAL_PUSH, 0.3D);
                 }
             }
             case Harvester.ACTION_KICK -> {
                 DamageSource source = new DamageSource(harvester.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(KICK_DAMAGE), harvester);
-                if (target.hurt(source, KICK_DAMAGE_AMOUNT)) {
+                if (target.hurt(source, PlatformHelper.getHarvesterKickDamage())) {
                     push(target, KICK_PUSH, 0.45D);
                     target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.STAGGERED), KICK_SLOW), harvester);
                 }

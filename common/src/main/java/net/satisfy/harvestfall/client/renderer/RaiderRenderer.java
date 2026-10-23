@@ -8,17 +8,17 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.resources.ResourceLocation;
-import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.client.model.entity.RaiderModel;
 import net.satisfy.harvestfall.core.entity.Raider;
 import org.jetbrains.annotations.NotNull;
 
 @Environment(EnvType.CLIENT)
 public class RaiderRenderer extends MobRenderer<Raider, RaiderModel<Raider>> {
-    private static final ResourceLocation TEXTURE = Harvestfall.identifier("textures/entity/raider.png");
+    private static final VariantTextures TEXTURES = new VariantTextures("raider", "green", "crimson", "ochre", "navy", "ash");
 
     public RaiderRenderer(EntityRendererProvider.Context context) {
         super(context, new RaiderModel<>(context.bakeLayer(RaiderModel.LAYER_LOCATION)), 0.5F);
+        this.addLayer(new EyeColorLayer<>(this));
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()) {
             @Override
             public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, @NotNull Raider raider, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
@@ -31,6 +31,6 @@ public class RaiderRenderer extends MobRenderer<Raider, RaiderModel<Raider>> {
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull Raider entity) {
-        return TEXTURE;
+        return TEXTURES.get(entity);
     }
 }

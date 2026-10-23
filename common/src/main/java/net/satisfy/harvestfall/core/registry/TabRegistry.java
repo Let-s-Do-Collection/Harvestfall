@@ -2,21 +2,25 @@ package net.satisfy.harvestfall.core.registry;
 
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.satisfy.harvestfall.Harvestfall;
+import net.satisfy.harvestfall.core.item.TornJournalPageItem;
 
 public class TabRegistry {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Harvestfall.MOD_ID, Registries.CREATIVE_MODE_TAB);
 
     public static final RegistrySupplier<CreativeModeTab> HARVESTFALL_TAB = CREATIVE_MODE_TABS.register(Harvestfall.MOD_ID, () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-            .icon(() -> new ItemStack(ObjectRegistry.CALICHE.get()))
+            .icon(() -> new ItemStack(ObjectRegistry.RAIDER_MASK.get()))
             .title(Component.translatable("creativetab.harvestfall.tab"))
             .displayItems((parameters, output) -> {
                 acceptWorld(output);
                 acceptHomestead(output);
+                acceptRunestones(parameters.holders(), output);
+                acceptSpawnEggs(output);
             })
             .build());
 
@@ -108,16 +112,16 @@ public class TabRegistry {
         output.accept(ObjectRegistry.HOEDOWN_FLOOR.get());
         output.accept(ObjectRegistry.WINDMILL_BEARING.get());
         output.accept(ObjectRegistry.WINDMILL_SAIL.get());
-        output.accept(ObjectRegistry.SMOKING_STATION.get());
+        output.accept(ObjectRegistry.WEATHERED_SMOKEHOUSE.get());
         output.accept(ObjectRegistry.MAILBOX.get());
         output.accept(ObjectRegistry.SETTLERS_BOWL.get());
+        output.accept(ObjectRegistry.HARVESTFALL_STEW.get());
         output.accept(ObjectRegistry.PAPER_STACK.get());
         output.accept(ObjectRegistry.PIPE.get());
         output.accept(ObjectRegistry.PIPE_CLAMP.get());
         output.accept(ObjectRegistry.PIPE_SUPPORT.get());
         output.accept(ObjectRegistry.WATER_PUMP.get());
         output.accept(ObjectRegistry.WATER_TANK.get());
-        output.accept(ObjectRegistry.HARVESTFALL_STEW.get());
         output.accept(ObjectRegistry.BATTERED_BANNER.get());
         output.accept(ObjectRegistry.BATTERED_HELMET.get());
         output.accept(ObjectRegistry.BATTERED_CHESTPLATE.get());
@@ -128,13 +132,20 @@ public class TabRegistry {
         output.accept(ObjectRegistry.TORN_CLUE_RIGHT.get());
         output.accept(ObjectRegistry.RIDDLE_CLUE.get());
         output.accept(ObjectRegistry.CRUMPLED_LETTER.get());
+        output.accept(TornJournalPageItem.withPage(ObjectRegistry.TORN_JOURNAL_PAGE.get(), 1));
         output.accept(ObjectRegistry.RUSTY_PLATES.get());
         output.accept(ObjectRegistry.CELLAR_BRICK.get());
         output.accept(ObjectRegistry.CELLAR_KEY.get());
         output.accept(ObjectRegistry.REAVERS_MARK.get());
         output.accept(ObjectRegistry.RAIDER_MASK.get());
+        output.accept(ObjectRegistry.TORCH.get());
+        output.accept(ObjectRegistry.FLARE_GUN.get());
         output.accept(ObjectRegistry.BATTERED_AXE.get());
-        acceptSpawnEggs(output);
+    }
+
+    public static void acceptRunestones(HolderLookup.Provider registries, CreativeModeTab.Output output) {
+        output.accept(ObjectRegistry.SUNDERING_RUNESTONE.get().create(registries, 3));
+        output.accept(ObjectRegistry.GEARBREAKER_RUNESTONE.get().create(registries, 5));
     }
 
     public static void acceptSpawnEggs(CreativeModeTab.Output output) {

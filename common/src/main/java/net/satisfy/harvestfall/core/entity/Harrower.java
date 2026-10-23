@@ -1,5 +1,6 @@
 package net.satisfy.harvestfall.core.entity;
 
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -41,6 +42,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
+import net.satisfy.harvestfall.core.item.RunestoneItem;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ItemLike;
@@ -62,7 +64,6 @@ public class Harrower extends AbstractVillager {
     public static final int HORN_LENGTH = 40;
     public static final int HORN_SOUND_TICK = 8;
     private static final int SQUAD_DELAY = 60;
-    private static final int ALARM_COOLDOWN = 20 * 90;
     private static final int HOME_RADIUS = 12;
 
     private static final EntityDataAccessor<Integer> PROFESSION = SynchedEntityData.defineId(Harrower.class, EntityDataSerializers.INT);
@@ -86,10 +87,10 @@ public class Harrower extends AbstractVillager {
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 32.0D)
+                .add(Attributes.MAX_HEALTH, PlatformHelper.getHarrowerHealth())
                 .add(Attributes.MOVEMENT_SPEED, 0.5D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D)
-                .add(Attributes.ARMOR, 4.0D);
+                .add(Attributes.STEP_HEIGHT, 1.0D);
     }
 
     @Override
@@ -144,7 +145,7 @@ public class Harrower extends AbstractVillager {
     }
 
     public boolean canSoundAlarm() {
-        return this.alarmCooldown <= 0 && !isBlowingHorn() && this.squadDelay < 0;
+        return PlatformHelper.isHarrowerAlarmEnabled() && this.alarmCooldown <= 0 && !isBlowingHorn() && this.squadDelay < 0;
     }
 
     public void soundAlarm(LivingEntity target) {
@@ -155,7 +156,7 @@ public class Harrower extends AbstractVillager {
             this.setTradingPlayer(null);
         }
         this.alarmTarget = target.getUUID();
-        this.alarmCooldown = ALARM_COOLDOWN;
+        this.alarmCooldown = PlatformHelper.getHarrowerAlarmCooldown();
         this.getNavigation().stop();
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOAT_HORN));
         this.entityData.set(BLOWING, true);
@@ -220,7 +221,7 @@ public class Harrower extends AbstractVillager {
         }
         if (!isDisguised(player)) {
             if (!this.level().isClientSide()) {
-                this.playSound(SoundEvents.VINDICATOR_AMBIENT, 1.0F, 1.0F);
+                this.playSound(SoundEvents.VINDICATOR_AMBIENT, 1.0F, this.getVoicePitch());
                 if (!player.isCreative()) {
                     soundAlarm(player);
                 }
@@ -267,15 +268,21 @@ public class Harrower extends AbstractVillager {
             case BUTCHER -> {
                 offers.add(sell(ObjectRegistry.HARVESTFALL_STEW.get(), 2, 1, 8));
                 offers.add(sell(Items.COOKED_MUTTON, 1, 4, 16));
-                offers.add(sell(ObjectRegistry.SMOKING_STATION.get(), 4, 1, 4));
+                offers.add(sell(ObjectRegistry.WEATHERED_SMOKEHOUSE.get(), 4, 1, 4));
             }
             case MASON -> {
                 int bricks = 12 + this.random.nextInt(13);
                 offers.add(sell(ObjectRegistry.CELLAR_BRICKS.get(), 3 + (bricks - 12) / 4, bricks, 12));
                 offers.add(sell(ObjectRegistry.CALICHE_BRICKS.get(), 1, 8, 16));
                 offers.add(sell(ObjectRegistry.PARCHED_SHINGLES.get(), 1, 8, 16));
+                offers.add(sellRunestone(ObjectRegistry.SUNDERING_RUNESTONE.get(), 1 + this.random.nextInt(3), 12));
+                offers.add(sellRunestone(ObjectRegistry.GEARBREAKER_RUNESTONE.get(), 1 + this.random.nextInt(5), 6));
             }
         }
+    }
+
+    private MerchantOffer sellRunestone(RunestoneItem runestone, int level, int marksPerLevel) {
+        return new MerchantOffer(new ItemCost(ObjectRegistry.REAVERS_MARK.get(), Math.min(64, marksPerLevel * level)), runestone.create(this.level().registryAccess(), level), 1, 15, 0.05F);
     }
 
     private static MerchantOffer sell(ItemLike item, int marks, int count, int uses) {
@@ -312,6 +319,11 @@ public class Harrower extends AbstractVillager {
     @Override
     public boolean removeWhenFarAway(double distance) {
         return false;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 1.9F + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
     }
 
     @Override

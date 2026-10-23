@@ -6,17 +6,18 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.client.model.entity.CinderraiderModel;
 import net.satisfy.harvestfall.core.entity.Cinderraider;
 import org.jetbrains.annotations.NotNull;
 
 @Environment(EnvType.CLIENT)
 public class CinderraiderRenderer extends MobRenderer<Cinderraider, CinderraiderModel<Cinderraider>> {
-    private static final ResourceLocation TEXTURE = Harvestfall.identifier("textures/entity/cinderraider.png");
+    private static final VariantTextures TEXTURES = new VariantTextures("cinderraider", "charcoal", "rust", "slate");
+    private static final VariantTextures HEALER_TEXTURES = new VariantTextures("cinderraider", "mender_white", "mender_green");
 
     public CinderraiderRenderer(EntityRendererProvider.Context context) {
         super(context, new CinderraiderModel<>(context.bakeLayer(CinderraiderModel.LAYER_LOCATION)), 0.5F);
+        this.addLayer(new EyeColorLayer<>(this));
     }
 
     @Override
@@ -26,6 +27,6 @@ public class CinderraiderRenderer extends MobRenderer<Cinderraider, Cinderraider
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull Cinderraider entity) {
-        return TEXTURE;
+        return entity.isHealer() ? HEALER_TEXTURES.get(entity) : TEXTURES.get(entity);
     }
 }

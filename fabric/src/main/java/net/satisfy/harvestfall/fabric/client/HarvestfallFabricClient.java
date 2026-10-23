@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.satisfy.foundation.fabric.client.FoundationArmorRenderer;
 import net.satisfy.harvestfall.client.HarvestfallClient;
+import net.satisfy.harvestfall.client.particle.DustStormParticle;
 import net.satisfy.harvestfall.client.particle.GoldenSparkParticle;
 import net.satisfy.harvestfall.client.particle.StrawParticle;
 import net.satisfy.harvestfall.client.particle.WaterSprayParticle;
@@ -26,6 +27,7 @@ public final class HarvestfallFabricClient implements ClientModInitializer {
         ParticleFactoryRegistry registry = ParticleFactoryRegistry.getInstance();
         registry.register(ParticleTypeRegistry.GOLDEN_SPARK.get(), GoldenSparkParticle.Provider::new);
         registry.register(ParticleTypeRegistry.STRAW.get(), StrawParticle.Provider::new);
+        registry.register(ParticleTypeRegistry.DUST_STORM.get(), DustStormParticle.Provider::new);
         registry.register(ParticleTypeRegistry.WATER_SPRAY.get(), new WaterSprayParticle.Provider());
     }
 }

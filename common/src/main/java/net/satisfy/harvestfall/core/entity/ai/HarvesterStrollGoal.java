@@ -22,7 +22,7 @@ public class HarvesterStrollGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (harvester.getTarget() != null || harvester.isBusy() || harvester.getRandom().nextInt(80) != 0) {
+        if (harvester.isCompanion() || harvester.getTarget() != null || harvester.isBusy() || harvester.getRandom().nextInt(80) != 0) {
             return false;
         }
         for (int attempt = 0; attempt < 10; attempt++) {

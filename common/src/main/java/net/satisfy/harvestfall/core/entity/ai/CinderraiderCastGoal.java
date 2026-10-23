@@ -26,12 +26,12 @@ public class CinderraiderCastGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = this.mob.getTarget();
-        return target != null && target.isAlive();
+        return !this.mob.isHealer() && target != null && target.isAlive();
     }
 
     @Override
     public boolean canContinueToUse() {
-        return canUse() || this.mob.isBusy();
+        return canUse() || (!this.mob.isHealer() && this.mob.isBusy());
     }
 
     @Override

@@ -69,9 +69,9 @@ Camps: bandit chests, stolen supplies, banners, weapon racks, improvised barrica
 
 An active hideout instead of an abandoned mine. Repurposed machinery and power systems, aggressive damaged farm robots. Industrial, secretive, unexpectedly active, mechanically dangerous.
 
-## 12. Boss: The Engineer
+## 12. Boss: Obermotz
 
-A dancing Engineer Pillager in a party-like underground arena with a black-and-white tiled floor. Summons dancing Pillagers, supported by machinery and drones. Movement-based like Heigan the Unclean: changing danger zones, positioning, hazards, summons. Rewards awareness over damage.
+Obermotz, a dancing Pillager boss, in a party-like underground arena with a black-and-white tiled floor. Summons dancing Pillagers, supported by machinery and drones. Movement-based like Heigan the Unclean: changing danger zones, positioning, hazards, summons. Rewards awareness over damage. Two stages: the Dancefloor, then the Threshing Colossus. See "Obermotz Boss Fight" below.
 
 ## 13. Music & Sound
 
@@ -108,7 +108,7 @@ Wood weathered and faded, stone dusty, metal rusty and dark, fabric sun-bleached
 
 ## 16. Core Loop
 
-Explore → investigate → collect clues → find the mine → disable the field → enter → explore the facility → fight the Engineer. Cellars and side structures are optional.
+Explore → investigate → collect clues → find the mine → disable the field → enter → explore the facility → fight Obermotz. Cellars and side structures are optional.
 
 ## 17. Status
 
@@ -158,19 +158,50 @@ Each code has three clue types, two of them are enough:
 |---|---|---|---|---|
 | 1 – Mains | the farmer's letters | letter in a farmhouse mailbox: "the first two digits are my wedding year…" | photo / note with the year | torn note in a barn |
 | 2 – Pump House | the water system | technical note: "pressure setting = valve number" | number stamped on a visible valve | Pillager drop: stolen maintenance log |
-| 3 – Mine | the Pillagers | Pillager order with a partly torn code | second half in a camp chest | Engineer's notebook page in a locked cellar |
+| 3 – Mine | the Pillagers | Pillager order with a partly torn code | second half in a camp chest | Obermotz's notebook page in a locked cellar |
 
 That's nine clues plus a contextual letter ("the power company sealed the mine") explaining the field, so ten in total. Pillager drops have a high chance (25%) and are guaranteed from camp captains. A clue already held never drops again.
 
-## Engineer Boss Phases
+## Obermotz Boss Fight
 
-The arena floor is split into four or five lanes of black-and-white tiles that pulse with the beat:
+Two floors stacked on top of each other. Heavy techno plays for nearby players the whole fight and stops when it ends or everyone leaves.
 
-1. **Warm-up**: lanes flash in a fixed order with the beat, the dangerous lane lights up red one beat ahead. The Engineer dances in the middle and shoots sparks.
-2. **Crowd**: at 66% health, dancing Pillagers are summoned and block lanes. The rhythm speeds up.
-3. **Drop**: at 33% health the bass drops, only one lane is safe and it moves. Drones mark the safe lane with spotlights, and you can shoot them down to pause the pattern.
+### Stage 1: The Dancefloor
 
-The danger zones follow the music track, so Track 2 is part of the gameplay.
+- 9×9 floor of Dancefloor blocks, Obermotz stands on the middle one and never moves. He only dances.
+- Dancefloor block states: `neutral`, `green`, `red`. Obermotz drives them, no block entity per tile.
+- At the start he calls two guards. He calls two new guards after every dance round.
+- **Dance round** at 75%, 50%, 25% and 0% health:
+  - 80 tiles, of which 20 / 15 / 10 / 5 turn green, the rest red. One more green tile per extra player.
+  - Tiles blink for 1–2 seconds on the beat before they fire.
+  - Red tiles blast hot steam: high damage and launch the player upwards. Never an instant kill, short invulnerability after a hit.
+  - Each round fires 3 times with a new layout each time, so you have to find a green tile 3 times.
+  - Obermotz takes no damage during a round.
+- After the round at 0% he smashes the dancefloor and everyone falls one floor down.
+
+### Stage 2: The Threshing Colossus
+
+A steam golem built from Harvester parts. Obermotz climbs into the cockpit and stays visible. The golem has its own health bar.
+
+- **Heat gauge**: every attack heats it up. When full, it stops for 4–5 seconds, vents steam and opens the boiler hatch on its back. Only then does it take full damage, the front armor barely takes any.
+- **Steam valves** on the arena walls: hitting one blasts the golem into overheating straight away.
+- **Attacks** land on the beat of the (heavier, muffled) music:
+
+| Attack | Warning | Counter |
+|---|---|---|
+| Stomp: shockwave ring along the floor | lifts its leg, steam hisses | jump |
+| Flail: wide arm swing | twists its torso back | step out, do not block |
+| Suction: pulls you into the threshing drum | rotors spin up, particles flow inwards | run against the pull |
+
+- **Armor plates** fall off at 66% and 33%. It gets faster but overheats more often. The plates lie around as cover for a while.
+- **Arena**: machine room with pipes, boilers and gears, plus rubble from the dancefloor above.
+- **Finale**: at 0% the golem collapses and Obermotz tumbles out of the cockpit. Low health, he can no longer dance and tries to run away.
+
+### Rewards
+
+- Music Disc with the boss track
+- Obermotz's banner
+- A book with the story of Harvestfall
 
 ## Implementation Order
 
@@ -181,4 +212,4 @@ The danger zones follow the music track, so Track 2 is part of the gameplay.
 5. Transformer + Energy Field + code screen
 6. Surface structures (farmhouse, barn, windmill, camp, cellar)
 7. Pillager variants
-8. Mine + Engineer
+8. Mine + Obermotz

@@ -14,23 +14,39 @@ public class HarvestfallFabricConfig implements ConfigData {
     public RaidersSettings raiders = new RaidersSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
+    public CinderraidersSettings cinderraiders = new CinderraidersSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
+    public HarrowersSettings harrowers = new HarrowersSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
     public HarvestersSettings harvesters = new HarvestersSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
     public StrawlurkersSettings strawlurkers = new StrawlurkersSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
+    public DustStormsSettings dustStorms = new DustStormsSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
+    public MobStatsSettings mobStats = new MobStatsSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
     public InfoTooltipsSettings infoTooltips = new InfoTooltipsSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
+    public EffectsSettings effects = new EffectsSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
     public MiscSettings misc = new MiscSettings();
 
+    @ConfigEntry.Gui.CollapsibleObject
+    public FoodSettings food = new FoodSettings();
+
     @Override
     public void validatePostLoad() {
         windmill.windmillSpeedMultiplier = Math.max(0.1, Math.min(5.0, windmill.windmillSpeedMultiplier));
-        raiders.raiderSpawnInterval = Math.max(200, Math.min(24000, raiders.raiderSpawnInterval));
-        raiders.raiderCriticalChance = Math.max(0, Math.min(100, raiders.raiderCriticalChance));
-        harvesters.harvesterAggressiveChance = Math.max(0, Math.min(100, harvesters.harvesterAggressiveChance));
+        food.harvestfallStewSaturation = Math.max(0.0, Math.min(2.0, food.harvestfallStewSaturation));
     }
 
     public static class WindmillSettings {
@@ -49,12 +65,46 @@ public class HarvestfallFabricConfig implements ConfigData {
         public boolean enableRaiderAmbushes = true;
 
         @ConfigEntry.Gui.Tooltip
+        public boolean enableRaiderProwlers = true;
+
+        @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 200, max = 24000)
         public int raiderSpawnInterval = 1200;
 
         @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 64)
+        public int raiderMaxNearby = 8;
+
+        @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
         public int raiderCriticalChance = 20;
+    }
+
+    public static class CinderraidersSettings {
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int cinderraiderChance = 40;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int cinderraiderHealerChance = 30;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int cinderraiderBoltDamage = 5;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int cinderraiderRingDamage = 4;
+    }
+
+    public static class HarrowersSettings {
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableHarrowerAlarm = true;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 200, max = 24000)
+        public int harrowerAlarmCooldown = 1800;
     }
 
     public static class HarvestersSettings {
@@ -67,11 +117,97 @@ public class HarvestfallFabricConfig implements ConfigData {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
         public int harvesterAggressiveChance = 80;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int harvesterCriticalDamage = 8;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int harvesterKickDamage = 4;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 200, max = 24000)
+        public int harvesterCompanionDuration = 1800;
     }
 
     public static class StrawlurkersSettings {
         @ConfigEntry.Gui.Tooltip
         public boolean enableHayPileAmbushes = true;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int strawlurkerCriticalChance = 25;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int strawlurkerCriticalDamage = 9;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int strawlurkerSlamDamage = 6;
+    }
+
+    public static class DustStormsSettings {
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableDustStorms = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableDustStormCropDamage = true;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int dustStormCropDamageChance = 10;
+    }
+
+    public static class MobStatsSettings {
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int raiderHealth = 24;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int raiderAttackDamage = 5;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
+        public int raiderArmor = 2;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int cinderraiderHealth = 20;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int cinderraiderAttackDamage = 3;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int harrowerHealth = 24;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int harvesterHealth = 60;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int harvesterAttackDamage = 14;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
+        public int harvesterArmor = 6;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int strawlurkerHealth = 22;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int strawlurkerAttackDamage = 4;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
+        public int strawlurkerArmor = 2;
     }
 
     public static class InfoTooltipsSettings {
@@ -92,10 +228,41 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         public boolean showMailboxInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showHarvesterInfo = true;
+    }
+
+    public static class EffectsSettings {
+        @ConfigEntry.Gui.CollapsibleObject
+        public BleedingEffectSettings bleeding = new BleedingEffectSettings();
+
+        public static class BleedingEffectSettings {
+            @ConfigEntry.Gui.Tooltip
+            @ConfigEntry.BoundedDiscrete(min = 20, max = 1200)
+            public int bleedingEffectDuration = 180;
+
+            @ConfigEntry.Gui.Tooltip
+            @ConfigEntry.BoundedDiscrete(min = 10, max = 200)
+            public int bleedingEffectInterval = 30;
+
+            @ConfigEntry.Gui.Tooltip
+            @ConfigEntry.BoundedDiscrete(min = 1, max = 10)
+            public int bleedingEffectDamage = 1;
+        }
     }
 
     public static class MiscSettings {
         @ConfigEntry.Gui.Tooltip
         public boolean enableFireflies = true;
+    }
+
+    public static class FoodSettings {
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 20)
+        public int harvestfallStewNutrition = 14;
+
+        @ConfigEntry.Gui.Tooltip
+        public double harvestfallStewSaturation = 1.0;
     }
 }

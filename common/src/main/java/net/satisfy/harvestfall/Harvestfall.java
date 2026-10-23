@@ -15,9 +15,11 @@ import net.satisfy.harvestfall.core.world.HarvestfallRegions;
 import net.satisfy.harvestfall.core.world.spawner.HarvesterSpawner;
 import net.satisfy.harvestfall.core.world.spawner.RaiderSpawner;
 import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.world.weather.DustStorm;
 import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
 import net.satisfy.foundation.rarity.FoundationRarities;
 import net.satisfy.foundation.rarity.FoundationRarity;
+import net.satisfy.harvestfall.core.network.HarvestfallNetwork;
 
 public final class Harvestfall {
     public static final String MOD_ID = "harvestfall";
@@ -29,6 +31,7 @@ public final class Harvestfall {
     public static void init() {
         SoundEventRegistry.init();
         MobEffectRegistry.init();
+        HarvestfallNetwork.init();
         ParticleTypeRegistry.init();
         ObjectRegistry.init();
         TabRegistry.init();
@@ -38,6 +41,7 @@ public final class Harvestfall {
         RaiderSpawner.init();
         HarvesterSpawner.init();
         NightSkirmish.init();
+        DustStorm.init();
         LifecycleEvent.SETUP.register(Harvestfall::setupSerial);
         LifecycleEvent.SETUP.register(Harvestfall::registerRarities);
         LifecycleEvent.SERVER_BEFORE_START.register(server -> {
@@ -58,10 +62,12 @@ public final class Harvestfall {
     private static void registerRarities() {
         registerRarity(FoundationRarity.UNCOMMON,
                 ObjectRegistry.SUNTHORN_BLOSSOM, ObjectRegistry.STRAWFLOWER, ObjectRegistry.DUSTBLOOM, ObjectRegistry.MESQUITE_SAPLING,
-                ObjectRegistry.HAY_PILE, ObjectRegistry.PARCHED_FARMLAND, ObjectRegistry.SPENT_FARMLAND, ObjectRegistry.CELLAR_KEY, ObjectRegistry.TORN_CLUE_LEFT, ObjectRegistry.TORN_CLUE_RIGHT);
-        registerRarity(FoundationRarity.RARE, ObjectRegistry.MAILBOX, ObjectRegistry.BATTERED_HELMET, ObjectRegistry.BATTERED_BOOTS, ObjectRegistry.RAIDER_MASK, ObjectRegistry.WEATHERED_CLUE, ObjectRegistry.RIDDLE_CLUE);
+                ObjectRegistry.HAY_PILE, ObjectRegistry.PARCHED_FARMLAND, ObjectRegistry.SPENT_FARMLAND, ObjectRegistry.CELLAR_KEY, ObjectRegistry.TORN_CLUE_LEFT, ObjectRegistry.TORN_CLUE_RIGHT,
+                ObjectRegistry.TORCH, ObjectRegistry.REAVERS_MARK, ObjectRegistry.RUSTY_PLATES, ObjectRegistry.SETTLERS_BOWL);
+        registerRarity(FoundationRarity.RARE, ObjectRegistry.MAILBOX, ObjectRegistry.BATTERED_HELMET, ObjectRegistry.BATTERED_BOOTS, ObjectRegistry.RAIDER_MASK, ObjectRegistry.WEATHERED_CLUE, ObjectRegistry.RIDDLE_CLUE, ObjectRegistry.FLARE_GUN, ObjectRegistry.TORN_JOURNAL_PAGE, ObjectRegistry.HARVESTFALL_STEW);
         registerRarity(FoundationRarity.EPIC,
-                ObjectRegistry.BATTERED_CHESTPLATE, ObjectRegistry.BATTERED_LEGGINGS, ObjectRegistry.BATTERED_AXE);
+                ObjectRegistry.BATTERED_CHESTPLATE, ObjectRegistry.BATTERED_LEGGINGS, ObjectRegistry.BATTERED_AXE, ObjectRegistry.SUNDERING_RUNESTONE, ObjectRegistry.GEARBREAKER_RUNESTONE,
+                ObjectRegistry.HARVESTER_SPAWN_EGG, ObjectRegistry.STRAWLURKER_SPAWN_EGG, ObjectRegistry.CINDERRAIDER_SPAWN_EGG, ObjectRegistry.HARROWER_SPAWN_EGG, ObjectRegistry.RAIDER_SPAWN_EGG);
         registerRarity(FoundationRarity.LEGENDARY, ObjectRegistry.BATTERED_BANNER);
         for (Item item : BuiltInRegistries.ITEM) {
             if (MOD_ID.equals(BuiltInRegistries.ITEM.getKey(item).getNamespace()) && FoundationRarities.get(new ItemStack(item)) == null) {

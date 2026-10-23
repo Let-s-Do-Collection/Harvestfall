@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.client;
 
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.Minecraft;
 import dev.architectury.registry.client.level.entity.EntityModelLayerRegistry;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
@@ -20,6 +22,7 @@ import net.satisfy.harvestfall.client.model.entity.HarvesterModel;
 import net.satisfy.harvestfall.client.model.entity.CinderraiderModel;
 import net.satisfy.harvestfall.client.model.entity.HarrowerModel;
 import net.satisfy.harvestfall.client.model.entity.StrawlurkerModel;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.satisfy.harvestfall.client.renderer.CinderraiderRenderer;
 import net.satisfy.harvestfall.client.renderer.HarrowerRenderer;
@@ -29,6 +32,7 @@ import net.satisfy.harvestfall.client.renderer.RaiderRenderer;
 import net.satisfy.foundation.client.armor.ArmorModels;
 import net.satisfy.foundation.overlay.BlockInfoOverlay;
 import net.satisfy.harvestfall.client.gui.overlay.CellarInfoProvider;
+import net.satisfy.harvestfall.client.gui.overlay.HarvesterInfoProvider;
 import net.satisfy.harvestfall.client.gui.overlay.MailboxInfoProvider;
 import net.satisfy.harvestfall.client.renderer.LockedCellarRenderer;
 import net.satisfy.harvestfall.client.gui.overlay.SettlersBowlInfoProvider;
@@ -42,6 +46,7 @@ import net.satisfy.harvestfall.client.gui.overlay.WaterPumpInfoProvider;
 import net.satisfy.harvestfall.client.gui.overlay.WaterTankInfoProvider;
 import net.satisfy.harvestfall.client.renderer.WaterPumpRenderer;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
+import net.satisfy.harvestfall.client.weather.DustStormClient;
 import net.satisfy.harvestfall.core.registry.TabRegistry;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.satisfy.foundation.ambient.FireflyAmbience;
@@ -56,7 +61,7 @@ import static net.satisfy.harvestfall.core.registry.ObjectRegistry.*;
 @Environment(EnvType.CLIENT)
 public class HarvestfallClient {
     public static void initClient() {
-        RenderTypeRegistry.register(RenderType.cutout(), BUFFALO_GRASS.get(), TALL_BUFFALO_GRASS.get(), MESQUITE_WINDOW_PANE.get(), SUNTHORN_BLOSSOM.get(), STRAWFLOWER.get(), DUSTBLOOM.get(), GRAMA_GRASS.get(), TALL_GRAMA_GRASS.get(), MESQUITE_DOOR.get(), CELLAR_DOOR.get(), LOCKED_CELLAR_DOOR.get(), MESQUITE_TRAPDOOR.get(), MESQUITE_SAPLING.get(), HAY_PILE.get(), RUSTY_METAL_GRATE.get(), SETTLERS_BOWL.get(), PAPER_STACK.get(), PIPE.get(), PIPE_CLAMP.get(), PIPE_SUPPORT.get(), WATER_PUMP.get(), MESQUITE_TABLE.get(), MESQUITE_CHAIR.get(), MESQUITE_WARDROBE.get(), WINDMILL_SAIL.get());
+        RenderTypeRegistry.register(RenderType.cutout(), BUFFALO_GRASS.get(), TALL_BUFFALO_GRASS.get(), MESQUITE_WINDOW_PANE.get(), DROPPED_TORCH.get(), SUNTHORN_BLOSSOM.get(), STRAWFLOWER.get(), DUSTBLOOM.get(), GRAMA_GRASS.get(), TALL_GRAMA_GRASS.get(), MESQUITE_DOOR.get(), CELLAR_DOOR.get(), LOCKED_CELLAR_DOOR.get(), MESQUITE_TRAPDOOR.get(), MESQUITE_SAPLING.get(), HAY_PILE.get(), RUSTY_METAL_GRATE.get(), SETTLERS_BOWL.get(), PAPER_STACK.get(), PIPE.get(), PIPE_CLAMP.get(), PIPE_SUPPORT.get(), WATER_PUMP.get(), MESQUITE_TABLE.get(), MESQUITE_CHAIR.get(), MESQUITE_WARDROBE.get(), WINDMILL_SAIL.get());
 
         ColorHandlerRegistry.registerBlockColors((state, level, pos, tintIndex) -> HarvestfallGrassColor.plantTint(level, pos), GRAMA_GRASS.get(), TALL_GRAMA_GRASS.get(), BUFFALO_GRASS.get(), TALL_BUFFALO_GRASS.get(), SUNTHORN_BLOSSOM.get());
 
@@ -76,13 +81,22 @@ public class HarvestfallClient {
         BlockInfoOverlay.registerProvider(new WaterTankInfoProvider());
         BlockInfoOverlay.registerProvider(new CellarInfoProvider());
         BlockInfoOverlay.registerProvider(new MailboxInfoProvider());
+        BlockInfoOverlay.registerEntityProvider(new HarvesterInfoProvider());
 
         CreativeSideTabs.register(TabRegistry.HARVESTFALL_TAB.getKey(),
                 CreativeSideTabs.SideTab.of(Component.translatable("creativetab.harvestfall.side.world"), CALICHE_BRICKS.get(), TabRegistry::acceptWorld),
-                CreativeSideTabs.SideTab.of(Component.translatable("creativetab.harvestfall.side.homestead"), MAILBOX.get(), TabRegistry::acceptHomestead));
+                CreativeSideTabs.SideTab.of(Component.translatable("creativetab.harvestfall.side.homestead"), MAILBOX.get(), output -> {
+                    TabRegistry.acceptHomestead(output);
+                    ClientPacketListener connection = Minecraft.getInstance().getConnection();
+                    if (connection != null) {
+                        TabRegistry.acceptRunestones(connection.registryAccess(), output);
+                    }
+                    TabRegistry.acceptSpawnEggs(output);
+                }));
         CreativeTabTooltips.register(TabRegistry.HARVESTFALL_TAB.getKey(), FoundationRarity.solid("harvestfall:dust", 0xD08A50));
 
         FireflyAmbience.init(PlatformHelper::isFirefliesEnabled);
+        DustStormClient.init();
 
         registerArmorModels();
     }
@@ -107,6 +121,8 @@ public class HarvestfallClient {
         EntityModelLayerRegistry.register(HarrowerModel.LAYER_LOCATION, HarrowerModel::createBodyLayer);
         EntityRendererRegistry.register(EntityTypeRegistry.HARROWER, HarrowerRenderer::new);
         EntityRendererRegistry.register(EntityTypeRegistry.CINDER_BOLT, context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        EntityRendererRegistry.register(EntityTypeRegistry.THROWN_TORCH, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(EntityTypeRegistry.SIGNAL_FLARE, NoopRenderer::new);
         EntityModelLayerRegistry.register(MailBoxModel.LAYER_LOCATION, MailBoxModel::createBodyLayer);
         EntityModelLayerRegistry.register(BatteredBannerRenderer.LAYER_LOCATION, BatteredBannerRenderer::createBodyLayer);
         EntityModelLayerRegistry.register(BatteredHelmetModel.LAYER_LOCATION, BatteredHelmetModel::createBodyLayer);

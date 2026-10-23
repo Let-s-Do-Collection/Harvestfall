@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "harvestfall:block/weathered_smokehouse_top",
+    "bottom": "harvestfall:block/weathered_smokehouse_bottom",
+    "side": "harvestfall:block/weathered_smokehouse_side",
+    "front": "harvestfall:block/weathered_smokehouse_front_on"
+  }
+}

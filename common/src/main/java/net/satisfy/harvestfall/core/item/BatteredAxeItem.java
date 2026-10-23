@@ -1,5 +1,6 @@
 package net.satisfy.harvestfall.core.item;
 
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
@@ -62,7 +63,7 @@ public class BatteredAxeItem extends AxeItem {
     @Override
     public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
         if (attacker instanceof Player player && isCritical(player) && target.isAlive() && !BleedingEffect.isProtected(target)) {
-            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), Raider.BLEEDING_DURATION), player);
+            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), PlatformHelper.getBleedingEffectDuration()), player);
         }
         return super.hurtEnemy(stack, target, attacker);
     }

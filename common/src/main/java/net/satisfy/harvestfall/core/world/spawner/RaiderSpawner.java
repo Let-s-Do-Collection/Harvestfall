@@ -4,6 +4,8 @@ import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -15,31 +17,41 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.satisfy.harvestfall.core.entity.Cinderraider;
 import net.satisfy.harvestfall.core.entity.Harrower;
+import net.satisfy.harvestfall.core.entity.Harvester;
 import net.satisfy.harvestfall.core.entity.Raider;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.world.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
 import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.world.weather.DustStorm;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public final class RaiderSpawner {
     private static final double PATROL_CHANCE = 0.6D;
     private static final double AMBUSH_CHANCE = 0.5D;
-    private static final double CINDERRAIDER_CHANCE = 0.4D;
     private static final double HOMESTEAD_CHANCE = 0.5D;
+    private static final double PROWLER_CHANCE = 0.35D;
+    private static final double NIGHT_PROWLER_CHANCE = 0.6D;
+    private static final double PROWLER_RANGE = 32.0D;
+    private static final int PROWLER_MAX_DISTANCE = 48;
     private static final double HOMESTEAD_RANGE = 48.0D;
     private static final int MIN_DISTANCE = 32;
     private static final int MAX_DISTANCE = 64;
     private static final int AMBUSH_MIN_DISTANCE = 24;
     private static final double CROWD_RANGE = 48.0D;
-    private static final int CROWD_LIMIT = 8;
-    private static final int NIGHT_CROWD_LIMIT = 16;
     private static final int NIGHT_INTERVAL_DIVISOR = 3;
     private static final int ATTEMPTS = 16;
+    private static final int REINFORCEMENT_DELAY = 20 * 15;
+    private static final int HORN_MIN_DELAY = 20 * 3;
+    private static final int HORN_MAX_DELAY = 20 * 5;
+    private static final double HORN_DISTANCE = 24.0D;
+    private static final int REINFORCEMENT_RAIDERS = 2;
+    private static final List<Reinforcement> REINFORCEMENTS = new ArrayList<>();
 
     private RaiderSpawner() {
     }
@@ -49,7 +61,8 @@ public final class RaiderSpawner {
     }
 
     private static void tick(ServerLevel level) {
-        boolean night = NightSkirmish.isNight(level);
+        tickReinforcements(level);
+        boolean night = NightSkirmish.isNight(level) || DustStorm.isRaging(level);
         int interval = Math.max(1, PlatformHelper.getRaiderSpawnInterval() / (night ? NIGHT_INTERVAL_DIVISOR : 1));
         if (level.dimension() != Level.OVERWORLD || level.getDifficulty() == Difficulty.PEACEFUL || level.getGameTime() % interval != 0) {
             return;
@@ -71,6 +84,9 @@ public final class RaiderSpawner {
             if (PlatformHelper.isRaiderAmbushesEnabled() && random.nextDouble() < AMBUSH_CHANCE) {
                 spawnAmbush(level, player, random);
             }
+            if (PlatformHelper.isRaiderProwlersEnabled() && random.nextDouble() < (night ? NIGHT_PROWLER_CHANCE : PROWLER_CHANCE)) {
+                spawnProwlers(level, player, random);
+            }
             if (random.nextDouble() < HOMESTEAD_CHANCE) {
                 spawnHomestead(level, player, random);
             }
@@ -80,7 +96,7 @@ public final class RaiderSpawner {
     private static boolean crowded(ServerLevel level, BlockPos center, boolean night) {
         AABB area = new AABB(center).inflate(CROWD_RANGE);
         int count = level.getEntitiesOfClass(Raider.class, area).size() + level.getEntitiesOfClass(Cinderraider.class, area).size();
-        return count >= (night ? NIGHT_CROWD_LIMIT : CROWD_LIMIT);
+        return count >= (PlatformHelper.getRaiderMaxNearby() * (night ? 2 : 1));
     }
 
     private static void spawnPatrol(ServerLevel level, ServerPlayer player, RandomSource random) {
@@ -104,7 +120,7 @@ public final class RaiderSpawner {
             }
             level.addFreshEntityWithPassengers(raider);
         }
-        if (leader != null && random.nextDouble() < CINDERRAIDER_CHANCE) {
+        if (leader != null && random.nextDouble() < PlatformHelper.getCinderraiderChance()) {
             BlockPos pos = surface(level, origin.getX() + random.nextInt(5) - 2, origin.getZ() + random.nextInt(5) - 2);
             Cinderraider cinderraider = createCinderraider(level, pos);
             if (cinderraider != null) {
@@ -158,7 +174,53 @@ public final class RaiderSpawner {
         }
     }
 
+    public static void callReinforcements(ServerLevel level, BlockPos center, @Nullable LivingEntity target) {
+        long now = level.getGameTime();
+        long horn = now + Mth.nextInt(level.getRandom(), HORN_MIN_DELAY, HORN_MAX_DELAY);
+        REINFORCEMENTS.add(new Reinforcement(level, center, target != null ? target.getUUID() : null, horn, now + REINFORCEMENT_DELAY));
+    }
+
+    private static void tickReinforcements(ServerLevel level) {
+        if (REINFORCEMENTS.isEmpty()) {
+            return;
+        }
+        for (Reinforcement reinforcement : REINFORCEMENTS) {
+            if (reinforcement.level() == level && level.getGameTime() == reinforcement.hornTime()) {
+                blowHorn(level, reinforcement.center());
+            }
+        }
+        List<Reinforcement> due = new ArrayList<>();
+        REINFORCEMENTS.removeIf(reinforcement -> {
+            if (reinforcement.level() != level || level.getGameTime() < reinforcement.time()) {
+                return false;
+            }
+            due.add(reinforcement);
+            return true;
+        });
+        for (Reinforcement reinforcement : due) {
+            LivingEntity target = reinforcement.target() != null && level.getEntity(reinforcement.target()) instanceof LivingEntity living && living.isAlive() ? living : null;
+            if (target == null) {
+                target = level.getNearestPlayer(reinforcement.center().getX(), reinforcement.center().getY(), reinforcement.center().getZ(), CROWD_RANGE, true);
+            }
+            if (target != null) {
+                spawnSquad(level, reinforcement.center(), target, REINFORCEMENT_RAIDERS, true);
+            }
+        }
+    }
+
+    private static void blowHorn(ServerLevel level, BlockPos center) {
+        double angle = level.getRandom().nextDouble() * Math.PI * 2.0D;
+        double x = center.getX() + Math.cos(angle) * HORN_DISTANCE;
+        double z = center.getZ() + Math.sin(angle) * HORN_DISTANCE;
+        level.playSound(null, x, center.getY() + 2.0D, z, SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(2).value(), SoundSource.HOSTILE, 16.0F, 0.85F);
+    }
+
     public static void summonSquad(ServerLevel level, BlockPos center, LivingEntity target) {
+        RandomSource random = level.getRandom();
+        spawnSquad(level, center, target, 2 + random.nextInt(2), random.nextDouble() < PlatformHelper.getCinderraiderChance());
+    }
+
+    private static void spawnSquad(ServerLevel level, BlockPos center, LivingEntity target, int size, boolean withCinderraider) {
         RandomSource random = level.getRandom();
         BlockPos origin = null;
         for (int attempt = 0; attempt < ATTEMPTS && origin == null; attempt++) {
@@ -172,7 +234,6 @@ public final class RaiderSpawner {
         if (origin == null) {
             return;
         }
-        int size = 2 + random.nextInt(2);
         for (int i = 0; i < size; i++) {
             BlockPos pos = i == 0 ? origin : surface(level, origin.getX() + random.nextInt(5) - 2, origin.getZ() + random.nextInt(5) - 2);
             Raider raider = create(level, pos);
@@ -181,7 +242,7 @@ public final class RaiderSpawner {
                 level.addFreshEntityWithPassengers(raider);
             }
         }
-        if (random.nextDouble() < CINDERRAIDER_CHANCE) {
+        if (withCinderraider) {
             Cinderraider cinderraider = createCinderraider(level, surface(level, origin.getX() + random.nextInt(5) - 2, origin.getZ() + random.nextInt(5) - 2));
             if (cinderraider != null) {
                 cinderraider.setTarget(target);
@@ -212,6 +273,46 @@ public final class RaiderSpawner {
                 level.addFreshEntityWithPassengers(raider);
             }
         }
+    }
+
+    private static void spawnProwlers(ServerLevel level, ServerPlayer player, RandomSource random) {
+        BlockPos origin = findField(level, player, random);
+        if (origin == null) {
+            return;
+        }
+        if (level.getEntitiesOfClass(Raider.class, new AABB(origin).inflate(PROWLER_RANGE), Raider::isProwler).size() >= 2) {
+            return;
+        }
+        int count = 1 + random.nextInt(2);
+        for (int i = 0; i < count; i++) {
+            BlockPos pos = i == 0 ? origin : surface(level, origin.getX() + random.nextInt(7) - 3, origin.getZ() + random.nextInt(7) - 3);
+            if (!Harvester.isField(pos)) {
+                continue;
+            }
+            Raider raider = create(level, pos);
+            if (raider != null) {
+                raider.setProwler(true);
+                raider.setHidden(true);
+                level.addFreshEntityWithPassengers(raider);
+            }
+        }
+    }
+
+    private static @Nullable BlockPos findField(ServerLevel level, ServerPlayer player, RandomSource random) {
+        for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2.0D;
+            double distance = AMBUSH_MIN_DISTANCE + random.nextDouble() * (PROWLER_MAX_DISTANCE - AMBUSH_MIN_DISTANCE);
+            int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
+            int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
+            if (!Harvester.isField(x, z)) {
+                continue;
+            }
+            BlockPos pos = surface(level, x, z);
+            if (canSpawnAt(level, pos)) {
+                return pos;
+            }
+        }
+        return null;
     }
 
     private static @Nullable BlockPos findRoad(ServerLevel level, ServerPlayer player, RandomSource random) {
@@ -254,7 +355,7 @@ public final class RaiderSpawner {
 
     private static boolean canSpawnAt(ServerLevel level, BlockPos pos) {
         return level.hasChunkAt(pos) && level.getBiome(pos).is(HarvestfallBiomeKeys.HARVESTFALL)
-                && level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).isSolid();
+                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos.below()).isSolid();
     }
 
     private static @Nullable Raider create(ServerLevel level, BlockPos pos) {
@@ -268,5 +369,8 @@ public final class RaiderSpawner {
         raider.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, level.getRandom().nextFloat() * 360.0F, 0.0F);
         raider.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
         return raider;
+    }
+
+    private record Reinforcement(ServerLevel level, BlockPos center, @Nullable UUID target, long hornTime, long time) {
     }
 }

@@ -1,5 +1,6 @@
 package net.satisfy.harvestfall.core.entity;
 
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;
@@ -29,7 +30,6 @@ public class CinderBolt extends ThrowableProjectile implements ItemSupplier {
     private static final double HOMING = 0.08D;
     private static final double WAVE_FREQUENCY = 0.32D;
     private static final int LIFETIME = 100;
-    private static final float DAMAGE = 5.0F;
     private static final int BURN_TICKS = 100;
 
     @Nullable
@@ -115,7 +115,7 @@ public class CinderBolt extends ThrowableProjectile implements ItemSupplier {
         super.onHitEntity(result);
         Entity entity = result.getEntity();
         Entity owner = this.getOwner();
-        if (entity.hurt(new DamageSource(this.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.FIREBALL), this, owner), DAMAGE)) {
+        if (entity.hurt(new DamageSource(this.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.FIREBALL), this, owner), PlatformHelper.getCinderraiderBoltDamage())) {
             entity.igniteForTicks(BURN_TICKS);
         }
         fizzle();

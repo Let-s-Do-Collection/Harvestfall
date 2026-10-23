@@ -1,6 +1,7 @@
 package net.satisfy.harvestfall.core.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -40,6 +41,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.satisfy.harvestfall.core.entity.ai.AnimationAttackGoal;
 import net.satisfy.foundation.entity.ai.AttackAnimationMob;
 import net.satisfy.harvestfall.Harvestfall;
@@ -47,8 +50,12 @@ import net.satisfy.harvestfall.core.effect.BleedingEffect;
 import net.satisfy.harvestfall.core.entity.ai.RaiderAmbushGoal;
 import net.satisfy.harvestfall.core.entity.ai.RaiderPatrolGoal;
 import net.satisfy.harvestfall.core.entity.ai.RaiderRangedStrikeGoal;
+import net.satisfy.harvestfall.core.entity.ai.RaiderSignalFlareGoal;
+import net.satisfy.harvestfall.core.entity.ai.RetreatAndEatGoal;
 import net.satisfy.harvestfall.core.registry.MobEffectRegistry;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
+import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
+import net.satisfy.harvestfall.core.util.TorchLight;
 import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
@@ -63,9 +70,11 @@ public class Raider extends Monster implements AttackAnimationMob {
     public static final byte ACTION_RANGED = 3;
     public static final int ATTACK_LENGTH = 15;
     public static final int ATTACK_HIT_TICK = 8;
-    public static final int BLEEDING_DURATION = 20 * 9;
     private static final AttributeModifier CRITICAL_BONUS = new AttributeModifier(Harvestfall.identifier("raider_critical"), 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
+    private static final float STEALTH_PITCH = 1.7F;
+    private static final double SHIMMER_RANGE = 8.0D;
+    private static final int RUSTLE_CHANCE = 12;
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
 
@@ -78,6 +87,8 @@ public class Raider extends Monster implements AttackAnimationMob {
     private static final double PATROL_REGROUP_RANGE = 24.0D;
     private static final double PATROL_DESPAWN_DISTANCE = 16384.0D;
     private boolean patrolLeader;
+    private boolean prowler;
+    private boolean signalFlareUsed;
     @Nullable
     private UUID patrolLeaderId;
     @Nullable
@@ -91,17 +102,20 @@ public class Raider extends Monster implements AttackAnimationMob {
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 36.0D)
+                .add(Attributes.MAX_HEALTH, PlatformHelper.getRaiderHealth())
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
-                .add(Attributes.ATTACK_DAMAGE, 5.0D)
+                .add(Attributes.ATTACK_DAMAGE, PlatformHelper.getRaiderAttackDamage())
                 .add(Attributes.FOLLOW_RANGE, 32.0D)
-                .add(Attributes.ARMOR, 6.0D);
+                .add(Attributes.ARMOR, PlatformHelper.getRaiderArmor())
+                .add(Attributes.STEP_HEIGHT, 1.0D);
     }
 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new RaiderAmbushGoal(this));
+        this.goalSelector.addGoal(1, new RaiderSignalFlareGoal(this));
+        this.goalSelector.addGoal(1, new RetreatAndEatGoal(this, () -> !this.isHidden() && (!this.isProwler() || this.isSignalFlareUsed())));
         this.goalSelector.addGoal(2, new RaiderRangedStrikeGoal(this));
         this.goalSelector.addGoal(3, new AnimationAttackGoal(this, 1.1D, true, ATTACK_LENGTH, ATTACK_HIT_TICK));
         this.goalSelector.addGoal(4, new RaiderPatrolGoal(this));
@@ -138,7 +152,7 @@ public class Raider extends Monster implements AttackAnimationMob {
     }
 
     private void updateNightLight() {
-        ItemStack light = NightSkirmish.isNight(this.level()) ? new ItemStack((this.getUUID().getLeastSignificantBits() & 1L) == 0L ? Items.TORCH : Items.LANTERN) : ItemStack.EMPTY;
+        ItemStack light = NightSkirmish.isNight(this.level()) ? new ItemStack((this.getUUID().getLeastSignificantBits() & 1L) == 0L ? ObjectRegistry.TORCH.get() : Items.LANTERN) : ItemStack.EMPTY;
         if (!ItemStack.isSameItem(this.getOffhandItem(), light)) {
             this.setItemSlot(EquipmentSlot.OFFHAND, light);
             this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
@@ -156,6 +170,11 @@ public class Raider extends Monster implements AttackAnimationMob {
             }
             if (this.tickCount % 20 == 0) {
                 updateNightLight();
+            }
+            if (!isHidden()) {
+                TorchLight.carry(this);
+            } else if (prowler) {
+                rustle();
             }
         }
     }
@@ -189,8 +208,42 @@ public class Raider extends Monster implements AttackAnimationMob {
     }
 
     public void setHidden(boolean hidden) {
+        if (hidden != isHidden() && !this.level().isClientSide()) {
+            playStealthSound();
+        }
         this.entityData.set(HIDDEN, hidden);
-        this.setInvisible(hidden);
+    }
+
+    public boolean isProwler() {
+        return prowler;
+    }
+
+    public void setProwler(boolean prowler) {
+        this.prowler = prowler;
+    }
+
+    public boolean isSignalFlareUsed() {
+        return signalFlareUsed;
+    }
+
+    public void setSignalFlareUsed(boolean used) {
+        this.signalFlareUsed = used;
+    }
+
+    private void rustle() {
+        if (!this.walkAnimation.isMoving() || this.random.nextInt(RUSTLE_CHANCE) != 0 || !(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        BlockState state = serverLevel.getBlockState(this.blockPosition());
+        if (!(state.getBlock() instanceof BushBlock)) {
+            return;
+        }
+        serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), this.getX(), this.getY() + 0.5D, this.getZ(), 8, 0.3D, 0.3D, 0.3D, 0.05D);
+        serverLevel.playSound(null, this.blockPosition(), SoundEventRegistry.HAY_PILE_RUSTLE.get(), SoundSource.BLOCKS, 0.8F, 0.9F + this.random.nextFloat() * 0.3F);
+    }
+
+    private void playStealthSound() {
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEventRegistry.RAIDER_STEALTH.get(), SoundSource.HOSTILE, 1.0F, STEALTH_PITCH);
     }
 
     public void reveal(@Nullable LivingEntity target) {
@@ -208,8 +261,16 @@ public class Raider extends Monster implements AttackAnimationMob {
     }
 
     @Override
+    public boolean isInvisible() {
+        return isHidden() || super.isInvisible();
+    }
+
+    @Override
     public boolean isInvisibleTo(Player player) {
-        return !isHidden() && super.isInvisibleTo(player);
+        if (isHidden() && (player.isCreative() || player.isSpectator() || this.distanceToSqr(player) < SHIMMER_RANGE * SHIMMER_RANGE)) {
+            return false;
+        }
+        return super.isInvisibleTo(player);
     }
 
     @Override
@@ -260,7 +321,7 @@ public class Raider extends Monster implements AttackAnimationMob {
             serverLevel.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.9F);
         }
         if (target.isAlive() && !BleedingEffect.isProtected(target)) {
-            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), BLEEDING_DURATION), this);
+            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), PlatformHelper.getBleedingEffectDuration()), this);
         }
     }
 
@@ -332,6 +393,8 @@ public class Raider extends Monster implements AttackAnimationMob {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Hidden", isHidden());
         tag.putBoolean("PatrolLeader", patrolLeader);
+        tag.putBoolean("Prowler", prowler);
+        tag.putBoolean("SignalFlareUsed", signalFlareUsed);
         if (patrolLeaderId != null) {
             tag.putUUID("PatrolLeaderId", patrolLeaderId);
         }
@@ -343,8 +406,10 @@ public class Raider extends Monster implements AttackAnimationMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        setHidden(tag.getBoolean("Hidden"));
+        this.entityData.set(HIDDEN, tag.getBoolean("Hidden"));
         patrolLeader = tag.getBoolean("PatrolLeader");
+        prowler = tag.getBoolean("Prowler");
+        signalFlareUsed = tag.getBoolean("SignalFlareUsed");
         patrolLeaderId = tag.hasUUID("PatrolLeaderId") ? tag.getUUID("PatrolLeaderId") : null;
         patrolTarget = NbtUtils.readBlockPos(tag, "PatrolTarget").orElse(null);
     }

@@ -29,6 +29,8 @@ public class SoundEventRegistry {
     public static final RegistrySupplier<SoundEvent> HARVESTER_DEATH = create("entity.harvester.death");
     public static final RegistrySupplier<SoundEvent> HARVESTER_ATTACK = create("entity.harvester.attack");
     public static final RegistrySupplier<SoundEvent> HARVESTER_CRITICAL = create("entity.harvester.critical");
+    public static final RegistrySupplier<SoundEvent> AMBIENT_DUST_STORM = create("ambient.dust_storm");
+    public static final RegistrySupplier<SoundEvent> RAIDER_STEALTH = create("entity.raider.stealth");
 
     private static RegistrySupplier<SoundEvent> create(String name) {
         ResourceLocation id = Harvestfall.identifier(name);

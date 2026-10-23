@@ -14,6 +14,8 @@ public class ParticleTypeRegistry {
 
     public static final RegistrySupplier<SimpleParticleType> STRAW = PARTICLE_TYPES.register("straw", () -> new SimpleParticleType(false) {});
 
+    public static final RegistrySupplier<SimpleParticleType> DUST_STORM = PARTICLE_TYPES.register("dust_storm", () -> new SimpleParticleType(false) {});
+
     public static final RegistrySupplier<SimpleParticleType> WATER_SPRAY = PARTICLE_TYPES.register("water_spray", () -> new SimpleParticleType(false) {});
 
     public static void init() {

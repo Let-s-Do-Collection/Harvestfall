@@ -1,5 +1,6 @@
 package net.satisfy.harvestfall.core.entity;
 
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -29,6 +30,16 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.satisfy.harvestfall.core.entity.ai.CinderraiderHealGoal;
+import net.satisfy.harvestfall.core.entity.ai.RetreatAndEatGoal;
 import net.satisfy.harvestfall.core.entity.ai.CinderraiderCastGoal;
 import net.satisfy.harvestfall.core.entity.ai.CinderraiderFollowPatrolGoal;
 import net.minecraft.core.BlockPos;
@@ -47,11 +58,11 @@ public class Cinderraider extends Monster {
     public static final int RING_LENGTH = 18;
     public static final int RING_IMPACT_TICK = 10;
     private static final double RING_RADIUS = 4.0D;
-    private static final float RING_DAMAGE = 4.0F;
     private static final int VANISH_COOLDOWN = 20 * 20;
     private static final float VANISH_HEALTH = 0.4F;
 
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(Cinderraider.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> HEALER = SynchedEntityData.defineId(Cinderraider.class, EntityDataSerializers.BOOLEAN);
 
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState castAnimationState = new AnimationState();
@@ -70,17 +81,19 @@ public class Cinderraider extends Monster {
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 32.0D)
+                .add(Attributes.MAX_HEALTH, PlatformHelper.getCinderraiderHealth())
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
-                .add(Attributes.ATTACK_DAMAGE, 3.0D)
+                .add(Attributes.ATTACK_DAMAGE, PlatformHelper.getCinderraiderAttackDamage())
                 .add(Attributes.FOLLOW_RANGE, 32.0D)
-                .add(Attributes.ARMOR, 4.0D);
+                .add(Attributes.STEP_HEIGHT, 1.0D);
     }
 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new CinderraiderCastGoal(this));
+        this.goalSelector.addGoal(1, new RetreatAndEatGoal(this, () -> this.vanishCooldown > 0 && this.getAction() == ACTION_NONE));
+        this.goalSelector.addGoal(2, new CinderraiderHealGoal(this));
+        this.goalSelector.addGoal(3, new CinderraiderCastGoal(this));
         this.goalSelector.addGoal(4, new CinderraiderFollowPatrolGoal(this));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
@@ -93,6 +106,7 @@ public class Cinderraider extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ACTION, ACTION_NONE);
+        builder.define(HEALER, false);
     }
 
     @Override
@@ -101,6 +115,34 @@ public class Cinderraider extends Monster {
         if (ACTION.equals(accessor)) {
             this.actionTicks = 0;
         }
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        this.entityData.set(HEALER, level.getRandom().nextFloat() < PlatformHelper.getCinderraiderHealerChance());
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+    }
+
+    public boolean isHealer() {
+        return this.entityData.get(HEALER);
+    }
+
+    public void throwHealing(LivingEntity target) {
+        ThrownPotion potion = new ThrownPotion(this.level(), this);
+        potion.setItem(PotionContents.createItemStack(Items.SPLASH_POTION, Potions.HEALING));
+        if (target == this) {
+            potion.setPos(this.getX(), this.getY() + 0.3D, this.getZ());
+            potion.shoot(0.0D, -1.0D, 0.0D, 0.3F, 0.0F);
+        } else {
+            double dx = target.getX() + target.getDeltaMovement().x - this.getX();
+            double dy = target.getY() - 0.5D - this.getEyeY() + 1.1D;
+            double dz = target.getZ() + target.getDeltaMovement().z - this.getZ();
+            double horizontal = Math.sqrt(dx * dx + dz * dz);
+            potion.setXRot(potion.getXRot() + 20.0F);
+            potion.shoot(dx, dy + horizontal * 0.2D, dz, 0.75F, 4.0F);
+        }
+        this.level().addFreshEntity(potion);
+        this.playSound(SoundEvents.WITCH_THROW, 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
     }
 
     public byte getAction() {
@@ -170,7 +212,9 @@ public class Cinderraider extends Monster {
             this.idleAnimationState.animateWhen(action == ACTION_NONE && !this.walkAnimation.isMoving(), this.tickCount);
             this.castAnimationState.animateWhen(action == ACTION_CAST, this.tickCount);
             this.ringAnimationState.animateWhen(action == ACTION_RING, this.tickCount);
-            if (action == ACTION_CAST) {
+            if (action == ACTION_CAST && isHealer()) {
+                healParticles();
+            } else if (action == ACTION_CAST) {
                 castParticles();
             } else if (action == ACTION_RING) {
                 ringParticles();
@@ -224,7 +268,7 @@ public class Cinderraider extends Monster {
             }
             Vec3 push = entity.position().subtract(this.position()).multiply(1.0D, 0.0D, 1.0D).normalize();
             double strength = 1.4D * (1.0D - distance / (RING_RADIUS + 1.0D)) + 0.4D;
-            if (entity.hurt(this.damageSources().indirectMagic(this, this), RING_DAMAGE)) {
+            if (entity.hurt(this.damageSources().indirectMagic(this, this), PlatformHelper.getCinderraiderRingDamage())) {
                 entity.igniteForTicks(60);
             }
             entity.push(push.x * strength, 0.45D, push.z * strength);
@@ -270,6 +314,19 @@ public class Cinderraider extends Monster {
         serverLevel.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + 1.0D, this.getZ(), 20, 0.3D, 0.6D, 0.3D, 0.02D);
         serverLevel.playSound(null, BlockPos.containing(fromX, fromY, fromZ), SoundEvents.FIRE_EXTINGUISH, this.getSoundSource(), 1.0F, 0.8F);
         this.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 50, 0, false, false));
+    }
+
+    private void healParticles() {
+        if (this.actionTicks < CAST_RELEASE_TICK) {
+            for (int i = 0; i < 2; i++) {
+                double angle = this.random.nextDouble() * Math.PI * 2.0D;
+                this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getX() + Math.cos(angle) * 0.6D, this.getY() + 0.4D + this.random.nextDouble() * 1.6D, this.getZ() + Math.sin(angle) * 0.6D, 0.0D, 0.05D, 0.0D);
+            }
+        } else if (this.actionTicks == CAST_RELEASE_TICK) {
+            for (int i = 0; i < 12; i++) {
+                this.level().addParticle(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.8D, this.getZ(), (this.random.nextDouble() - 0.5D) * 0.2D, this.random.nextDouble() * 0.15D, (this.random.nextDouble() - 0.5D) * 0.2D);
+            }
+        }
     }
 
     private void castParticles() {
@@ -343,6 +400,7 @@ public class Cinderraider extends Monster {
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putBoolean("Healer", isHealer());
         if (this.patrolLeaderId != null) {
             tag.putUUID("PatrolLeaderId", this.patrolLeaderId);
         }
@@ -351,6 +409,7 @@ public class Cinderraider extends Monster {
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        this.entityData.set(HEALER, tag.getBoolean("Healer"));
         this.patrolLeaderId = tag.hasUUID("PatrolLeaderId") ? tag.getUUID("PatrolLeaderId") : null;
     }
 

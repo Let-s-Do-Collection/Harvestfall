@@ -49,6 +49,7 @@ dependencies {
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
     runtimeOnly(project(path: ":common", configuration: "runtimeElements")) { transitive false }
+    shadowCommon(project(path: ":common", configuration: "transformProductionNeoForge")) { transitive false }
 
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1"))
     implementation(include("io.github.llamalad7:mixinextras-neoforge:0.4.1"))

@@ -4,13 +4,13 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
-import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
 
 public final class HarvestfallTerrain implements DensityFunction {
     public static final double BASE_HEIGHT = 70.0D;
     public static final double SOLID_DEPTH = 24.0D;
     public static final double CAVE_FADE = 16.0D;
     public static final double GRADIENT = 16.0D;
+    public static final double CAVE_FREE_RAMP = 4.0D;
     public static final double CAVELESS_THRESHOLD = 0.390625D;
     public static final double OCEAN_EDGE = -0.19D;
     public static final double OCEAN_FADE = 0.25D;
@@ -19,12 +19,6 @@ public final class HarvestfallTerrain implements DensityFunction {
     public static final int SCAN_STEP = 4;
     public static final int CACHE_SIZE = 1024;
     public static final int GRID = 4;
-    public static final double HILL_HEIGHT = 9.0D;
-    public static final double HILL_SCALE = 90.0D;
-    public static final double HILL_DETAIL_SCALE = 34.0D;
-    public static final double HILL_DETAIL_HEIGHT = 1.5D;
-    public static final double HILL_MARGIN = 3.0D;
-    public static final double HILL_FADE = 22.0D;
 
     private final DensityFunction original;
     private final DensityFunction continents;
@@ -47,12 +41,17 @@ public final class HarvestfallTerrain implements DensityFunction {
             return base;
         }
         int y = context.blockY();
+        double clean = base;
         if (caveless != null && y >= sample.height - SOLID_DEPTH - CAVE_FADE) {
-            base = Math.max(base, caveless.compute(context) - CAVELESS_THRESHOLD);
+            clean = caveless.compute(context) - CAVELESS_THRESHOLD;
+            base = Math.max(base, clean);
         }
         double flat = Mth.clamp((sample.height - y) / GRADIENT + surfaceThreshold, -1.0D, 1.0D + surfaceThreshold);
         double depth = Mth.clamp((y - (sample.height - SOLID_DEPTH - CAVE_FADE)) / CAVE_FADE, 0.0D, 1.0D);
-        return Mth.lerp(Math.min(1.0D, sample.weight * 4.0D), base, Mth.lerp(depth, base, flat));
+        double surface = caveless != null
+                ? Mth.lerp(Math.min(1.0D, sample.weight * CAVE_FREE_RAMP), base, Mth.lerp(sample.weight, clean, flat))
+                : Mth.lerp(sample.weight, base, flat);
+        return Mth.lerp(depth, base, surface);
     }
 
     private Column column(int blockX, int blockZ) {
@@ -118,7 +117,7 @@ public final class HarvestfallTerrain implements DensityFunction {
             } else {
                 sample.weight = 0.0D;
             }
-            double flat = BASE_HEIGHT + undulation(blockX, blockZ) + hills(blockX, blockZ) * land * land;
+            double flat = BASE_HEIGHT + undulation(blockX, blockZ);
             if (sample.weight <= 0.0D) {
                 sample.height = Double.NaN;
             } else {
@@ -149,16 +148,6 @@ public final class HarvestfallTerrain implements DensityFunction {
 
     private static double undulation(int blockX, int blockZ) {
         return valueNoise(blockX / 160.0D, blockZ / 160.0D, 0x51A7L) * 2.5D + valueNoise(blockX / 48.0D, blockZ / 48.0D, 0x9E37L) * 0.6D;
-    }
-
-    private static double hills(int blockX, int blockZ) {
-        double mask = Mth.clamp((HarvestfallRoadLayer.clearance(blockX, blockZ) - HILL_MARGIN) / HILL_FADE, 0.0D, 1.0D);
-        if (mask <= 0.0D) {
-            return 0.0D;
-        }
-        double rise = (valueNoise(blockX / HILL_SCALE, blockZ / HILL_SCALE, 0x2C1BL) + 1.0D) * 0.5D;
-        double detail = valueNoise(blockX / HILL_DETAIL_SCALE, blockZ / HILL_DETAIL_SCALE, 0x6D2FL) * HILL_DETAIL_HEIGHT;
-        return Math.max(0.0D, rise * rise * HILL_HEIGHT + detail) * Mth.smoothstep(mask);
     }
 
     private static double valueNoise(double x, double z, long salt) {
