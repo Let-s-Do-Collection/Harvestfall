@@ -7,16 +7,40 @@
       }
     ]
   },
-  "block.huge_bell.ring_1": {
-    "subtitle": "subtitles.harvestfall.block.huge_bell.ring",
+  "music.big_cheese": {
     "sounds": [
-      "harvestfall:block/huge_bell_ring_1"
+      {
+        "name": "harvestfall:music/big_cheese_rave",
+        "stream": true
+      }
     ]
   },
-  "block.huge_bell.ring_2": {
-    "subtitle": "subtitles.harvestfall.block.huge_bell.ring",
+  "music.big_cheese_bass": {
     "sounds": [
-      "harvestfall:block/huge_bell_ring_2"
+      {
+        "name": "harvestfall:music/big_cheese_rave_bass",
+        "stream": true
+      }
+    ]
+  },
+  "music.big_cheese_afterhour": {
+    "sounds": [
+      {
+        "name": "harvestfall:music/big_cheese_rave_afterhour",
+        "stream": true
+      }
+    ]
+  },
+  "block.harvest_bell.ring_1": {
+    "subtitle": "subtitles.harvestfall.block.harvest_bell.ring",
+    "sounds": [
+      "harvestfall:block/harvest_bell_ring_1"
+    ]
+  },
+  "block.harvest_bell.ring_2": {
+    "subtitle": "subtitles.harvestfall.block.harvest_bell.ring",
+    "sounds": [
+      "harvestfall:block/harvest_bell_ring_2"
     ]
   },
   "block.paper_stack.break": {
@@ -257,6 +281,29 @@
       "harvestfall:entity/raider/stealth2",
       "harvestfall:entity/raider/stealth3",
       "harvestfall:entity/raider/stealth4"
+    ]
+  },
+  "entity.speaker.bass": {
+    "subtitle": "subtitles.harvestfall.entity.speaker.bass",
+    "sounds": [
+      "harvestfall:entity/speaker_bass_1",
+      "harvestfall:entity/speaker_bass_2",
+      "harvestfall:entity/speaker_bass_3"
+    ]
+  },
+  "block.warning_light.alarm": {
+    "subtitle": "subtitles.harvestfall.block.warning_light.alarm",
+    "sounds": [
+      "harvestfall:block/warning_light_alarm"
+    ]
+  },
+  "block.transformer.run": {
+    "subtitle": "subtitles.harvestfall.block.transformer.run",
+    "sounds": [
+      {
+        "name": "harvestfall:block/transformer_run",
+        "stream": true
+      }
     ]
   }
 }

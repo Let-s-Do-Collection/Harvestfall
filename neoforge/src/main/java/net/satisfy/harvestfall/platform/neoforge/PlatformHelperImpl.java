@@ -59,6 +59,46 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.harrowerAlarmCooldown;
     }
 
+    public static int getBigCheeseWarningTime() {
+        return HarvestfallNeoForgeConfig.bigCheeseWarningTime;
+    }
+
+    public static int getBigCheeseSteamDamage() {
+        return HarvestfallNeoForgeConfig.bigCheeseSteamDamage;
+    }
+
+    public static int getBigCheeseSprayInterval() {
+        return HarvestfallNeoForgeConfig.bigCheeseSprayInterval;
+    }
+
+    public static int getBigCheeseSprayDamage() {
+        return HarvestfallNeoForgeConfig.bigCheeseSprayDamage;
+    }
+
+    public static int getBigCheeseMinRavers() {
+        return HarvestfallNeoForgeConfig.bigCheeseMinRavers;
+    }
+
+    public static int getBigCheeseMaxRavers() {
+        return HarvestfallNeoForgeConfig.bigCheeseMaxRavers;
+    }
+
+    public static int getBigCheeseAfterhourHealth() {
+        return HarvestfallNeoForgeConfig.bigCheeseAfterhourHealth;
+    }
+
+    public static int getBigCheeseShockDamage() {
+        return HarvestfallNeoForgeConfig.bigCheeseShockDamage;
+    }
+
+    public static int getBigCheeseShockDuration() {
+        return HarvestfallNeoForgeConfig.bigCheeseShockDuration;
+    }
+
+    public static int getBigCheeseSpeakerDamage() {
+        return HarvestfallNeoForgeConfig.bigCheeseSpeakerDamage;
+    }
+
     public static boolean isHarvestersEnabled() {
         return HarvestfallNeoForgeConfig.enableHarvesters;
     }
@@ -123,6 +163,26 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.RAIDER_ARMOR.get();
     }
 
+    public static float getIronwardenPatrolChance() {
+        return HarvestfallNeoForgeConfig.ironwardenPatrolChance / 100.0F;
+    }
+
+    public static float getIronwardenBlockChance() {
+        return HarvestfallNeoForgeConfig.ironwardenBlockChance / 100.0F;
+    }
+
+    public static int getIronwardenHealth() {
+        return HarvestfallNeoForgeConfig.IRONWARDEN_HEALTH.get();
+    }
+
+    public static int getIronwardenAttackDamage() {
+        return HarvestfallNeoForgeConfig.IRONWARDEN_ATTACK_DAMAGE.get();
+    }
+
+    public static int getIronwardenArmor() {
+        return HarvestfallNeoForgeConfig.IRONWARDEN_ARMOR.get();
+    }
+
     public static int getCinderraiderHealth() {
         return HarvestfallNeoForgeConfig.CINDERRAIDER_HEALTH.get();
     }
@@ -159,6 +219,14 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.STRAWLURKER_ARMOR.get();
     }
 
+    public static int getBigCheeseHealth() {
+        return HarvestfallNeoForgeConfig.BIG_CHEESE_HEALTH.get();
+    }
+
+    public static int getBigCheeseArmor() {
+        return HarvestfallNeoForgeConfig.BIG_CHEESE_ARMOR.get();
+    }
+
     public static boolean showSettlersBowlInfo() {
         return HarvestfallNeoForgeConfig.showSettlersBowlInfo;
     }
@@ -187,6 +255,10 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.showHarvesterInfo;
     }
 
+    public static boolean showSpotlightInfo() {
+        return HarvestfallNeoForgeConfig.showSpotlightInfo;
+    }
+
     public static int getBleedingEffectDuration() {
         return HarvestfallNeoForgeConfig.bleedingEffectDuration;
     }
@@ -209,5 +281,45 @@ public class PlatformHelperImpl {
 
     public static double getHarvestfallStewSaturation() {
         return HarvestfallNeoForgeConfig.HARVESTFALL_STEW_SATURATION.get();
+    }
+
+    public static int getTransformerRange() {
+        return HarvestfallNeoForgeConfig.transformerRange;
+    }
+
+    public static boolean isTransformerOverloadEnabled() {
+        return HarvestfallNeoForgeConfig.enableTransformerOverload;
+    }
+
+    public static int getTransformerMaxLoad() {
+        return HarvestfallNeoForgeConfig.transformerMaxLoad;
+    }
+
+    public static int getTransformerOverloadDuration() {
+        return HarvestfallNeoForgeConfig.transformerOverloadDuration;
+    }
+
+    public static boolean isTransformerLightningEnabled() {
+        return HarvestfallNeoForgeConfig.enableTransformerLightning;
+    }
+
+    public static int getTransformerOverchargeDuration() {
+        return HarvestfallNeoForgeConfig.transformerOverchargeDuration;
+    }
+
+    public static double getTransformerOverchargeMultiplier() {
+        return HarvestfallNeoForgeConfig.transformerOverchargeMultiplier;
+    }
+
+    public static boolean showTransformerInfo() {
+        return HarvestfallNeoForgeConfig.showTransformerInfo;
+    }
+
+    public static int getWarningLightRange() {
+        return HarvestfallNeoForgeConfig.warningLightRange;
+    }
+
+    public static boolean showWarningLightInfo() {
+        return HarvestfallNeoForgeConfig.showWarningLightInfo;
     }
 }

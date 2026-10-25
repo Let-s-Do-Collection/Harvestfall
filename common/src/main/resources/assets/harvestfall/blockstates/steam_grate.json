@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "harvestfall:block/steam_grate"
+    },
+    "facing=down": {
+      "model": "harvestfall:block/steam_grate",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "harvestfall:block/steam_grate",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "harvestfall:block/steam_grate",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "harvestfall:block/steam_grate",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "harvestfall:block/steam_grate",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

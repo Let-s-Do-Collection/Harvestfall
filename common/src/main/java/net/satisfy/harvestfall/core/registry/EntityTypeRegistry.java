@@ -8,24 +8,34 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.satisfy.harvestfall.core.block.entity.LockedCellarDoorBlockEntity;
+import net.satisfy.harvestfall.core.block.entity.SpotlightBlockEntity;
+import net.satisfy.harvestfall.core.block.entity.WarningLightBlockEntity;
+import net.satisfy.harvestfall.core.block.entity.TransformerBlockEntity;
+import net.satisfy.harvestfall.core.block.entity.DiscoBallBlockEntity;
+import net.satisfy.harvestfall.core.block.entity.SlidingGlassDoorBlockEntity;
 import net.satisfy.foundation.block.CabinetBlockEntity;
 import net.satisfy.foundation.block.WardrobeBlockEntity;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.block.entity.SettlersBowlBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.CompletionistBannerEntity;
 import net.satisfy.harvestfall.core.block.entity.MailBoxBlockEntity;
-import net.satisfy.harvestfall.core.block.entity.HugeBellBlockEntity;
+import net.satisfy.harvestfall.core.block.entity.HarvestBellBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.WindmillBearingBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.WeatheredSmokehouseBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.WaterPumpBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.WaterTankBlockEntity;
 import net.satisfy.harvestfall.core.entity.Harrower;
+import net.satisfy.harvestfall.core.entity.BigCheese;
+import net.satisfy.harvestfall.core.entity.Raver;
+import net.satisfy.harvestfall.core.entity.Speaker;
 import net.satisfy.harvestfall.core.entity.Harvester;
 import net.satisfy.harvestfall.core.entity.Raider;
 import net.satisfy.harvestfall.core.entity.CinderBolt;
 import net.satisfy.harvestfall.core.entity.SignalFlare;
 import net.satisfy.harvestfall.core.entity.ThrownTorch;
 import net.satisfy.harvestfall.core.entity.Cinderraider;
+import net.satisfy.harvestfall.core.entity.Ironwarden;
+import net.satisfy.harvestfall.core.entity.Courier;
 import net.satisfy.harvestfall.core.entity.Strawlurker;
 
 import java.util.function.Supplier;
@@ -39,22 +49,32 @@ public class EntityTypeRegistry {
     public static final RegistrySupplier<BlockEntityType<SettlersBowlBlockEntity>> SETTLERS_BOWL = registerBlockEntity("settlers_bowl", () -> BlockEntityType.Builder.of(SettlersBowlBlockEntity::new, ObjectRegistry.SETTLERS_BOWL.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<CabinetBlockEntity>> CABINET = registerBlockEntity("cabinet", () -> BlockEntityType.Builder.of((pos, state) -> new CabinetBlockEntity(EntityTypeRegistry.CABINET.get(), pos, state), ObjectRegistry.MESQUITE_CABINET.get(), ObjectRegistry.MESQUITE_SIDEBOARD.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<WardrobeBlockEntity>> WARDROBE = registerBlockEntity("wardrobe", () -> BlockEntityType.Builder.of((pos, state) -> new WardrobeBlockEntity(EntityTypeRegistry.WARDROBE.get(), pos, state), ObjectRegistry.MESQUITE_WARDROBE.get()).build(null));
-    public static final RegistrySupplier<BlockEntityType<HugeBellBlockEntity>> HUGE_BELL = registerBlockEntity("huge_bell", () -> BlockEntityType.Builder.of(HugeBellBlockEntity::new, ObjectRegistry.HUGE_BELL.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<HarvestBellBlockEntity>> HARVEST_BELL = registerBlockEntity("harvest_bell", () -> BlockEntityType.Builder.of(HarvestBellBlockEntity::new, ObjectRegistry.HARVEST_BELL.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<WindmillBearingBlockEntity>> WINDMILL_BEARING = registerBlockEntity("windmill_bearing", () -> BlockEntityType.Builder.of(WindmillBearingBlockEntity::new, ObjectRegistry.WINDMILL_BEARING.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<WeatheredSmokehouseBlockEntity>> WEATHERED_SMOKEHOUSE = registerBlockEntity("weathered_smokehouse", () -> BlockEntityType.Builder.of(WeatheredSmokehouseBlockEntity::new, ObjectRegistry.WEATHERED_SMOKEHOUSE.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<WaterPumpBlockEntity>> WATER_PUMP = registerBlockEntity("water_pump", () -> BlockEntityType.Builder.of(WaterPumpBlockEntity::new, ObjectRegistry.WATER_PUMP.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<LockedCellarDoorBlockEntity>> LOCKED_CELLAR_DOOR = registerBlockEntity("locked_cellar_door", () -> BlockEntityType.Builder.of(LockedCellarDoorBlockEntity::new, ObjectRegistry.LOCKED_CELLAR_DOOR.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<WaterTankBlockEntity>> WATER_TANK = registerBlockEntity("water_tank", () -> BlockEntityType.Builder.of(WaterTankBlockEntity::new, ObjectRegistry.WATER_TANK.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<SpotlightBlockEntity>> SPOTLIGHT = registerBlockEntity("spotlight", () -> BlockEntityType.Builder.of(SpotlightBlockEntity::new, ObjectRegistry.SPOTLIGHT.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<WarningLightBlockEntity>> WARNING_LIGHT = registerBlockEntity("warning_light", () -> BlockEntityType.Builder.of(WarningLightBlockEntity::new, ObjectRegistry.WARNING_LIGHT.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<TransformerBlockEntity>> TRANSFORMER = registerBlockEntity("transformer", () -> BlockEntityType.Builder.of(TransformerBlockEntity::new, ObjectRegistry.TRANSFORMER.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<DiscoBallBlockEntity>> DISCO_BALL = registerBlockEntity("disco_ball", () -> BlockEntityType.Builder.of(DiscoBallBlockEntity::new, ObjectRegistry.DISCO_BALL.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<SlidingGlassDoorBlockEntity>> SLIDING_GLASS_DOOR = registerBlockEntity("sliding_glass_door", () -> BlockEntityType.Builder.of(SlidingGlassDoorBlockEntity::new, ObjectRegistry.SLIDING_GLASS_DOOR.get()).build(null));
 
     public static final RegistrySupplier<EntityType<Raider>> RAIDER = registerEntity("raider", () -> EntityType.Builder.of(Raider::new, MobCategory.MONSTER).sized(0.6F, 2.1F).eyeHeight(1.8F).clientTrackingRange(10).build(Harvestfall.identifier("raider").toString()));
     public static final RegistrySupplier<EntityType<Harvester>> HARVESTER = registerEntity("harvester", () -> EntityType.Builder.of(Harvester::new, MobCategory.MONSTER).sized(1.4F, 2.7F).eyeHeight(2.2F).clientTrackingRange(10).build(Harvestfall.identifier("harvester").toString()));
     public static final RegistrySupplier<EntityType<Strawlurker>> STRAWLURKER = registerEntity("strawlurker", () -> EntityType.Builder.of(Strawlurker::new, MobCategory.MONSTER).sized(0.7F, 2.1F).eyeHeight(1.75F).clientTrackingRange(8).build(Harvestfall.identifier("strawlurker").toString()));
 
     public static final RegistrySupplier<EntityType<Cinderraider>> CINDERRAIDER = registerEntity("cinderraider", () -> EntityType.Builder.of(Cinderraider::new, MobCategory.MONSTER).sized(0.6F, 1.95F).eyeHeight(1.65F).fireImmune().clientTrackingRange(10).build(Harvestfall.identifier("cinderraider").toString()));
+    public static final RegistrySupplier<EntityType<Ironwarden>> IRONWARDEN = registerEntity("ironwarden", () -> EntityType.Builder.of(Ironwarden::new, MobCategory.MONSTER).sized(0.7F, 2.2F).eyeHeight(1.85F).clientTrackingRange(10).build(Harvestfall.identifier("ironwarden").toString()));
+    public static final RegistrySupplier<EntityType<Courier>> COURIER = registerEntity("courier", () -> EntityType.Builder.of(Courier::new, MobCategory.CREATURE).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build(Harvestfall.identifier("courier").toString()));
     public static final RegistrySupplier<EntityType<CinderBolt>> CINDER_BOLT = registerEntity("cinder_bolt", () -> EntityType.Builder.<CinderBolt>of(CinderBolt::new, MobCategory.MISC).sized(0.4F, 0.4F).fireImmune().clientTrackingRange(6).updateInterval(1).build(Harvestfall.identifier("cinder_bolt").toString()));
     public static final RegistrySupplier<EntityType<ThrownTorch>> THROWN_TORCH = registerEntity("thrown_torch", () -> EntityType.Builder.<ThrownTorch>of(ThrownTorch::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build(Harvestfall.identifier("thrown_torch").toString()));
     public static final RegistrySupplier<EntityType<SignalFlare>> SIGNAL_FLARE = registerEntity("signal_flare", () -> EntityType.Builder.<SignalFlare>of(SignalFlare::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(16).updateInterval(2).build(Harvestfall.identifier("signal_flare").toString()));
     public static final RegistrySupplier<EntityType<Harrower>> HARROWER = registerEntity("harrower", () -> EntityType.Builder.of(Harrower::new, MobCategory.CREATURE).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build(Harvestfall.identifier("harrower").toString()));
+    public static final RegistrySupplier<EntityType<BigCheese>> BIG_CHEESE = registerEntity("big_cheese", () -> EntityType.Builder.of(BigCheese::new, MobCategory.MONSTER).sized(0.8F, 3.0F).eyeHeight(2.1F).fireImmune().clientTrackingRange(10).build(Harvestfall.identifier("big_cheese").toString()));
+    public static final RegistrySupplier<EntityType<Raver>> RAVER = registerEntity("raver", () -> EntityType.Builder.of(Raver::new, MobCategory.CREATURE).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build(Harvestfall.identifier("raver").toString()));
+    public static final RegistrySupplier<EntityType<Speaker>> SPEAKER = registerEntity("speaker", () -> EntityType.Builder.of(Speaker::new, MobCategory.MISC).sized(1.0F, 2.0F).eyeHeight(1.5F).clientTrackingRange(10).build(Harvestfall.identifier("speaker").toString()));
 
     public static <T extends EntityType<?>> RegistrySupplier<T> registerEntity(final String path, final Supplier<T> type) {
         return ENTITY_TYPES.register(Harvestfall.identifier(path), type);
@@ -69,7 +89,12 @@ public class EntityTypeRegistry {
         EntityAttributeRegistry.register(HARVESTER, Harvester::createAttributes);
         EntityAttributeRegistry.register(STRAWLURKER, Strawlurker::createAttributes);
         EntityAttributeRegistry.register(CINDERRAIDER, Cinderraider::createAttributes);
+        EntityAttributeRegistry.register(IRONWARDEN, Ironwarden::createAttributes);
+        EntityAttributeRegistry.register(COURIER, Courier::createAttributes);
         EntityAttributeRegistry.register(HARROWER, Harrower::createAttributes);
+        EntityAttributeRegistry.register(BIG_CHEESE, BigCheese::createAttributes);
+        EntityAttributeRegistry.register(RAVER, Raver::createAttributes);
+        EntityAttributeRegistry.register(SPEAKER, Speaker::createAttributes);
     }
 
     public static void init() {

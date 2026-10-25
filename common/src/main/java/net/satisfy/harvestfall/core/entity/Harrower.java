@@ -1,6 +1,7 @@
 package net.satisfy.harvestfall.core.entity;
 
 import net.satisfy.harvestfall.platform.PlatformHelper;
+import net.satisfy.harvestfall.client.sound.OccludedSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -39,6 +40,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
@@ -63,11 +65,16 @@ import java.util.UUID;
 public class Harrower extends AbstractVillager {
     public static final int HORN_LENGTH = 40;
     public static final int HORN_SOUND_TICK = 8;
+    private static final byte HORN_EVENT = 90;
+    private static final float HORN_VOLUME = 16.0F;
     private static final int SQUAD_DELAY = 60;
     private static final int HOME_RADIUS = 12;
+    private static final int TICKET_USES = 999;
 
     private static final EntityDataAccessor<Integer> PROFESSION = SynchedEntityData.defineId(Harrower.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> BLOWING = SynchedEntityData.defineId(Harrower.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> COWER = SynchedEntityData.defineId(Harrower.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> TICKET_SELLER = SynchedEntityData.defineId(Harrower.class, EntityDataSerializers.BOOLEAN);
 
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState hornAnimationState = new AnimationState();
@@ -100,7 +107,7 @@ public class Harrower extends AbstractVillager {
         this.goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
         this.goalSelector.addGoal(2, new HarrowerAlarmGoal(this));
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 8.0F, 0.6D, 0.75D, NightSkirmish::isUndead));
-        this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 10.0F, 0.6D, 0.75D, entity -> entity instanceof Player player && !player.isCreative() && !player.isSpectator() && !isDisguised(player)));
+        this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 10.0F, 0.6D, 0.75D, entity -> !this.isTicketSeller() && entity instanceof Player player && !player.isCreative() && !player.isSpectator() && !isDisguised(player)));
         this.goalSelector.addGoal(4, new HarrowerRoadWalkGoal(this));
         this.goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 0.45D));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.4D));
@@ -114,6 +121,8 @@ public class Harrower extends AbstractVillager {
         super.defineSynchedData(builder);
         builder.define(PROFESSION, 0);
         builder.define(BLOWING, false);
+        builder.define(TICKET_SELLER, false);
+        builder.define(COWER, 0);
     }
 
     @Override
@@ -136,8 +145,37 @@ public class Harrower extends AbstractVillager {
         return this.entityData.get(BLOWING);
     }
 
+    public int getCowerTicks() {
+        return this.entityData.get(COWER);
+    }
+
+    public boolean isCowering() {
+        return getCowerTicks() > 0;
+    }
+
     public int getHornTicks() {
         return this.hornTicks;
+    }
+
+    public boolean isTicketSeller() {
+        return this.entityData.get(TICKET_SELLER);
+    }
+
+    public void setTicketSeller(boolean seller) {
+        this.entityData.set(TICKET_SELLER, seller);
+        if (seller) {
+            this.setPersistenceRequired();
+            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ObjectRegistry.MYSTERIOUS_TICKET.get()));
+            this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+            if (this.offers != null && this.offers.stream().noneMatch(offer -> offer.getResult().is(ObjectRegistry.MYSTERIOUS_TICKET.get()) && offer.getMaxUses() >= TICKET_USES)) {
+                this.offers = null;
+            }
+        }
+    }
+
+    @Override
+    public void travel(@NotNull Vec3 movement) {
+        super.travel(this.isTicketSeller() || this.isCowering() ? new Vec3(0.0D, movement.y, 0.0D) : movement);
     }
 
     public static boolean isDisguised(Player player) {
@@ -145,7 +183,7 @@ public class Harrower extends AbstractVillager {
     }
 
     public boolean canSoundAlarm() {
-        return PlatformHelper.isHarrowerAlarmEnabled() && this.alarmCooldown <= 0 && !isBlowingHorn() && this.squadDelay < 0;
+        return !this.isTicketSeller() && PlatformHelper.isHarrowerAlarmEnabled() && this.alarmCooldown <= 0 && !isBlowingHorn() && this.squadDelay < 0;
     }
 
     public void soundAlarm(LivingEntity target) {
@@ -181,10 +219,15 @@ public class Harrower extends AbstractVillager {
         if (this.alarmCooldown > 0) {
             this.alarmCooldown--;
         }
+        int cower = getCowerTicks();
+        if (cower > 0) {
+            this.getNavigation().stop();
+            this.entityData.set(COWER, cower - 1);
+        }
         if (isBlowingHorn()) {
             this.getNavigation().stop();
             if (this.hornTicks == HORN_SOUND_TICK) {
-                this.playSound(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(2).value(), 16.0F, 0.85F);
+                this.level().broadcastEntityEvent(this, HORN_EVENT);
                 if (this.level() instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(ParticleTypes.NOTE, this.getX(), this.getY() + 2.4D, this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 }
@@ -241,8 +284,15 @@ public class Harrower extends AbstractVillager {
             return false;
         }
         boolean hurt = super.hurt(source, amount);
-        if (hurt && !this.level().isClientSide() && source.getEntity() instanceof Player player && !player.isCreative()) {
-            soundAlarm(player);
+        if (hurt && !this.level().isClientSide() && this.isAlive()) {
+            if (source.getEntity() instanceof Player player && !player.isCreative() && canSoundAlarm()) {
+                soundAlarm(player);
+            } else if (!isBlowingHorn()) {
+                if (isTrading()) {
+                    this.setTradingPlayer(null);
+                }
+                this.entityData.set(COWER, Courier.COWER_LENGTH);
+            }
         }
         return hurt;
     }
@@ -250,6 +300,10 @@ public class Harrower extends AbstractVillager {
     @Override
     protected void updateTrades() {
         MerchantOffers offers = this.getOffers();
+        if (this.isTicketSeller()) {
+            offers.add(sell(ObjectRegistry.MYSTERIOUS_TICKET.get(), 24, 1, TICKET_USES));
+            return;
+        }
         switch (getProfession()) {
             case FARMER -> {
                 offers.add(sell(Items.WHEAT, 1, 12, 16));
@@ -278,6 +332,7 @@ public class Harrower extends AbstractVillager {
                 offers.add(sellRunestone(ObjectRegistry.SUNDERING_RUNESTONE.get(), 1 + this.random.nextInt(3), 12));
                 offers.add(sellRunestone(ObjectRegistry.GEARBREAKER_RUNESTONE.get(), 1 + this.random.nextInt(5), 6));
             }
+            case CARTOGRAPHER -> offers.add(sell(ObjectRegistry.MYSTERIOUS_TICKET.get(), 24, 1, 1));
         }
     }
 
@@ -327,6 +382,15 @@ public class Harrower extends AbstractVillager {
     }
 
     @Override
+    public void handleEntityEvent(byte id) {
+        if (id == HORN_EVENT) {
+            OccludedSounds.play(this, SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(0).value(), this.getSoundSource(), HORN_VOLUME, 0.85F);
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
+
+    @Override
     protected SoundEvent getAmbientSound() {
         return isTrading() ? SoundEvents.VINDICATOR_AMBIENT : SoundEvents.PILLAGER_AMBIENT;
     }
@@ -356,6 +420,7 @@ public class Harrower extends AbstractVillager {
         super.addAdditionalSaveData(tag);
         tag.putInt("Profession", getProfession().ordinal());
         tag.putInt("AlarmCooldown", this.alarmCooldown);
+        tag.putBoolean("TicketSeller", this.isTicketSeller());
         if (this.home != null) {
             tag.put("Home", NbtUtils.writeBlockPos(this.home));
         }
@@ -366,6 +431,7 @@ public class Harrower extends AbstractVillager {
         super.readAdditionalSaveData(tag);
         setProfession(HarrowerProfession.byId(tag.getInt("Profession")));
         this.alarmCooldown = tag.getInt("AlarmCooldown");
+        this.setTicketSeller(tag.getBoolean("TicketSeller"));
         NbtUtils.readBlockPos(tag, "Home").ifPresent(this::setHome);
     }
 

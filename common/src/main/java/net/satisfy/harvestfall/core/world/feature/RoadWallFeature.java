@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
-import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
+import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 
 import java.util.List;
 import java.util.function.Supplier;

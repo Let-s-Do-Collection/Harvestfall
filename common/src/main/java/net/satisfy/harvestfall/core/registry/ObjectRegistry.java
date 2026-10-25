@@ -25,10 +25,12 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.block.*;
+
 import net.satisfy.harvestfall.core.item.BatteredAxeItem;
 import net.satisfy.harvestfall.core.item.HarvestfallStewItem;
 import net.satisfy.harvestfall.core.item.RunestoneItem;
 import net.satisfy.harvestfall.core.item.FlareGunItem;
+import net.satisfy.harvestfall.core.item.HomestoneItem;
 import net.satisfy.harvestfall.core.item.TorchItem;
 import net.satisfy.harvestfall.core.item.TornJournalPageItem;
 import net.satisfy.harvestfall.core.util.HarvestfallUtil;
@@ -85,7 +87,7 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Block> LOCKED_POLISHED_CELLAR_BRICK_SLAB = registerBlockWithBlockItem("locked_polished_cellar_brick_slab", () -> new SlabBlock(locked(Blocks.DEEPSLATE_BRICKS)));
     public static final RegistrySupplier<Block> LOCKED_POLISHED_CELLAR_BRICK_WALL = registerBlockWithBlockItem("locked_polished_cellar_brick_wall", () -> new WallBlock(locked(Blocks.DEEPSLATE_BRICKS)));
     public static final RegistrySupplier<Block> METAL_BLOCK = registerBlockWithBlockItem("metal_block", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
-    public static final RegistrySupplier<Block> RUSTY_METAL_GRATE = registerBlockWithBlockItem("rusty_metal_grate", () -> new IronBarsBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BARS).strength(5.0f, 6.0f).sound(SoundType.COPPER_GRATE).requiresCorrectToolForDrops()));
+    public static final RegistrySupplier<Block> RUSTY_METAL_FENCE = registerBlockWithBlockItem("rusty_metal_fence", () -> new IronBarsBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BARS).strength(5.0f, 6.0f).sound(SoundType.COPPER_GRATE).requiresCorrectToolForDrops()));
     public static final RegistrySupplier<Block> MOSSY_CALICHE_BRICKS = registerBlockWithBlockItem("mossy_caliche_bricks", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)));
     public static final RegistrySupplier<Block> MOSSY_CALICHE_BRICK_STAIRS = registerBlockWithBlockItem("mossy_caliche_brick_stairs", () -> new StairBlock(MOSSY_CALICHE_BRICKS.get().defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(CALICHE.get())));
     public static final RegistrySupplier<Block> MOSSY_CALICHE_BRICK_SLAB = registerBlockWithBlockItem("mossy_caliche_brick_slab", () -> new SlabBlock(BlockBehaviour.Properties.ofFullCopy(MOSSY_CALICHE_BRICKS.get())));
@@ -138,10 +140,17 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Block> MESQUITE_CABINET = registerBlockWithBlockItem("mesquite_cabinet", () -> new CabinetBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS), EntityTypeRegistry.CABINET, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundEvents.WOODEN_TRAPDOOR_CLOSE));
     public static final RegistrySupplier<Block> MESQUITE_WARDROBE = registerBlockWithBlockItem("mesquite_wardrobe", () -> new WardrobeBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).sound(SoundType.WOOD), EntityTypeRegistry.WARDROBE));
     public static final RegistrySupplier<Block> MESQUITE_SIDEBOARD = registerBlockWithBlockItem("mesquite_sideboard", () -> new DresserBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F, 3.0F), EntityTypeRegistry.CABINET, () -> SoundEvents.WOODEN_TRAPDOOR_OPEN, () -> SoundEvents.WOODEN_TRAPDOOR_CLOSE));
-    public static final RegistrySupplier<Block> HUGE_BELL = registerBlockWithBlockItem("huge_bell", () -> new HugeBellBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BELL).noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final RegistrySupplier<Block> HARVEST_BELL = registerBlockWithBlockItem("harvest_bell", () -> new HarvestBellBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BELL).noOcclusion().pushReaction(PushReaction.DESTROY)));
     public static final RegistrySupplier<Block> WINDMILL_BEARING = registerBlockWithBlockItem("windmill_bearing", () -> new WindmillBearingBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.5F)));
     public static final RegistrySupplier<Block> WINDMILL_SAIL = registerBlockWithBlockItem("windmill_sail", () -> new WindmillSailBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL).strength(0.8F).noOcclusion()));
-    public static final RegistrySupplier<Block> HOEDOWN_FLOOR = registerBlockWithBlockItem("hoedown_floor", () -> new RedstoneLampBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).lightLevel(state -> state.getValue(RedstoneLampBlock.LIT) ? 15 : 0)));
+    public static final RegistrySupplier<Block> HOEDOWN_FLOOR = registerBlockWithBlockItem("hoedown_floor", () -> new HoedownFloorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
+    public static final RegistrySupplier<Block> SPOTLIGHT = registerBlockWithBlockItem("spotlight", () -> new SpotlightBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.0F, 6.0F).noOcclusion().lightLevel(state -> 6)));
+    public static final RegistrySupplier<Block> WARNING_LIGHT = registerBlockWithBlockItem("warning_light", () -> new WarningLightBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.0F, 6.0F).noOcclusion().lightLevel(state -> !state.getValue(WarningLightBlock.LIT) ? 0 : state.getValue(WarningLightBlock.FLASH) ? 15 : 6)));
+    public static final RegistrySupplier<Block> TRANSFORMER = registerBlockWithBlockItem("transformer", () -> new TransformerBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.0F, 6.0F).noOcclusion().lightLevel(state -> state.getValue(TransformerBlock.ACTIVE) ? 4 : 0)));
+    public static final RegistrySupplier<Block> REDSTONE_CABLE = registerBlockWithBlockItem("redstone_cable", () -> new RedstoneCableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_WIRE).sound(SoundType.WOOL)));
+    public static final RegistrySupplier<Block> DISCO_BALL = registerBlockWithBlockItem("disco_ball", () -> new DiscoBallBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(1.5F, 3.0F).sound(SoundType.GLASS).noOcclusion()));
+    public static final RegistrySupplier<Block> SLIDING_GLASS_DOOR = registerBlockWithBlockItem("sliding_glass_door", () -> new SlidingGlassDoorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_DOOR).strength(5.0F, 6.0F).sound(SoundType.GLASS).noOcclusion().pushReaction(PushReaction.BLOCK)));
+    public static final RegistrySupplier<Block> STEAM_GRATE = registerBlockWithBlockItem("steam_grate", () -> new SteamGrateBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.0F, 6.0F).noOcclusion().sound(SoundType.COPPER_GRATE)));
     public static final RegistrySupplier<Block> CELLAR_DOOR = registerBlockWithBlockItem("cellar_door", () -> new DoorBlock(BlockSetType.OAK, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_DOOR).noOcclusion()));
     public static final RegistrySupplier<Block> LOCKED_CELLAR_DOOR = registerBlockWithBlockItem("locked_cellar_door", () -> new LockedCellarDoorBlock(locked(Blocks.OAK_DOOR).noOcclusion()));
     public static final RegistrySupplier<Block> SETTLERS_BOWL = registerBlockWithBlockItem("settlers_bowl", () -> new SettlersBowlBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(0.5F).sound(SoundType.WOOD).noOcclusion()));
@@ -171,7 +180,8 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Item> RAIDER_MASK = registerItem("raider_mask", () -> new TexturedArmorItem(BuiltInRegistries.ARMOR_MATERIAL.wrapAsHolder(ArmorMaterialRegistry.RAIDER), ArmorItem.Type.HELMET, getSettings().durability(ArmorItem.Type.HELMET.getDurability(15)), Harvestfall.identifier("textures/models/armor/raider_layer_1.png")));
     public static final RegistrySupplier<Item> TORCH = registerItem("torch", () -> new TorchItem(getSettings().stacksTo(16)));
     public static final RegistrySupplier<Item> FLARE_GUN = registerItem("flare_gun", () -> new FlareGunItem(getSettings().durability(8)));
-    public static final RegistrySupplier<Block> DROPPED_TORCH = registerBlockWithoutItem("dropped_torch", () -> new DroppedTorchBlock(BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.WOOD).lightLevel(state -> 12).pushReaction(PushReaction.DESTROY)));
+    public static final RegistrySupplier<Item> HOMESTONE = registerItem("homestone", () -> new HomestoneItem(getSettings().durability(5).rarity(Rarity.EPIC)));
+    public static final RegistrySupplier<Block> DROPPED_RAIDER_TORCH = registerBlockWithoutItem("dropped_raider_torch", () -> new DroppedRaiderTorchBlock(BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.WOOD).lightLevel(state -> 6).pushReaction(PushReaction.DESTROY)));
     public static final RegistrySupplier<Block> TORCH_LIGHT = registerBlockWithoutItem("torch_light", () -> new TorchLightBlock(BlockBehaviour.Properties.of().replaceable().noCollission().noLootTable().air().lightLevel(state -> 14).pushReaction(PushReaction.DESTROY)));
     public static final RegistrySupplier<Item> BATTERED_AXE = registerItem("battered_axe", () -> new BatteredAxeItem(getSettings()));
     public static final RegistrySupplier<RunestoneItem> SUNDERING_RUNESTONE = registerItem("sundering_runestone", () -> new RunestoneItem(EnchantmentRegistry.SUNDERING, getSettings().stacksTo(1).rarity(Rarity.EPIC)));
@@ -179,9 +189,16 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Item> HARVESTER_SPAWN_EGG = registerItem("harvester_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.HARVESTER, -1, -1, getSettings()));
     public static final RegistrySupplier<Item> STRAWLURKER_SPAWN_EGG = registerItem("strawlurker_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.STRAWLURKER, -1, -1, getSettings()));
     public static final RegistrySupplier<Item> CINDERRAIDER_SPAWN_EGG = registerItem("cinderraider_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.CINDERRAIDER, -1, -1, getSettings()));
+    public static final RegistrySupplier<Item> IRONWARDEN_SPAWN_EGG = registerItem("ironwarden_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.IRONWARDEN, -1, -1, getSettings()));
+    public static final RegistrySupplier<Item> COURIER_SPAWN_EGG = registerItem("courier_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.COURIER, -1, -1, getSettings()));
     public static final RegistrySupplier<Item> HARROWER_SPAWN_EGG = registerItem("harrower_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.HARROWER, -1, -1, getSettings()));
     public static final RegistrySupplier<Item> RAIDER_SPAWN_EGG = registerItem("raider_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.RAIDER, -1, -1, getSettings()));
+    public static final RegistrySupplier<Item> BIG_CHEESE_SPAWN_EGG = registerItem("big_cheese_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.BIG_CHEESE, -1, -1, getSettings()));
+    public static final RegistrySupplier<Item> RAVER_SPAWN_EGG = registerItem("raver_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.RAVER, -1, -1, getSettings()));
+    public static final RegistrySupplier<Item> SPEAKER_SPAWN_EGG = registerItem("speaker_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.SPEAKER, -1, -1, getSettings()));
     public static final RegistrySupplier<Item> HARVESTFALL_STEW = registerItem("harvestfall_stew", () -> new HarvestfallStewItem(getSettings().stacksTo(1).food(new FoodProperties.Builder().nutrition(PlatformHelper.getHarvestfallStewNutrition()).saturationModifier((float) PlatformHelper.getHarvestfallStewSaturation()).build())));
+    public static final RegistrySupplier<Item> CHAMPAGNE_BOTTLE = registerItem("champagne_bottle", () -> new Item(getSettings().stacksTo(1)));
+    public static final RegistrySupplier<Item> MYSTERIOUS_TICKET = registerItem("mysterious_ticket", () -> new Item(getSettings().rarity(Rarity.EPIC)));
 
     public static void init() {
         BLOCKS.register();

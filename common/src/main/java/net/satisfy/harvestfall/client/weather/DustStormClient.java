@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
-import net.satisfy.harvestfall.core.world.HarvestfallBiomeKeys;
+import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.core.world.weather.DustStorm;
 
 @Environment(EnvType.CLIENT)

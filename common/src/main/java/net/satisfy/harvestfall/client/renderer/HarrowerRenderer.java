@@ -30,7 +30,7 @@ public class HarrowerRenderer extends MobRenderer<Harrower, HarrowerModel<Harrow
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()) {
             @Override
             public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull Harrower harrower, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-                if (harrower.isBlowingHorn()) {
+                if (harrower.isBlowingHorn() || harrower.isTicketSeller() && !harrower.isCowering()) {
                     super.render(poseStack, buffer, packedLight, harrower, limbSwing, limbSwingAmount, partialTick, ageInTicks, netHeadYaw, headPitch);
                 }
             }

@@ -1,10 +1,28 @@
 {
   "variants": {
-    "lit=false": {
+    "lit=false,tile=neutral": {
       "model": "harvestfall:block/hoedown_floor"
     },
-    "lit=true": {
+    "lit=true,tile=neutral": {
       "model": "harvestfall:block/hoedown_floor_on"
+    },
+    "lit=false,tile=green": {
+      "model": "harvestfall:block/hoedown_floor_green"
+    },
+    "lit=true,tile=green": {
+      "model": "harvestfall:block/hoedown_floor_green"
+    },
+    "lit=false,tile=red": {
+      "model": "harvestfall:block/hoedown_floor_red"
+    },
+    "lit=true,tile=red": {
+      "model": "harvestfall:block/hoedown_floor_red"
+    },
+    "lit=false,tile=blue": {
+      "model": "harvestfall:block/hoedown_floor_blue"
+    },
+    "lit=true,tile=blue": {
+      "model": "harvestfall:block/hoedown_floor_blue"
     }
   }
 }

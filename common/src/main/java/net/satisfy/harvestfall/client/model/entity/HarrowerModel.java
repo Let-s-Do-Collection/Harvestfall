@@ -17,6 +17,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.satisfy.harvestfall.Harvestfall;
+import net.satisfy.harvestfall.core.entity.Courier;
 import net.satisfy.harvestfall.core.entity.Harrower;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,7 +32,11 @@ public class HarrowerModel<T extends Harrower> extends HierarchicalModel<T> impl
     private final ModelPart arms;
     private final ModelPart rightArm;
     private final ModelPart leftArm;
+    private final ModelPart rightLeg;
+    private final ModelPart leftLeg;
     private boolean blowing;
+    private boolean cowering;
+    private boolean seller;
 
     public HarrowerModel(ModelPart root) {
         this.root = root;
@@ -42,6 +47,8 @@ public class HarrowerModel<T extends Harrower> extends HierarchicalModel<T> impl
         this.arms = this.body.getChild("arms");
         this.rightArm = this.body.getChild("RightArm");
         this.leftArm = this.body.getChild("LeftArm");
+        this.rightLeg = this.body.getChild("RightLeg");
+        this.leftLeg = this.body.getChild("LeftLeg");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -80,21 +87,42 @@ public class HarrowerModel<T extends Harrower> extends HierarchicalModel<T> impl
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
         this.blowing = entity.isBlowingHorn();
-        if (!this.blowing) {
+        this.cowering = entity.isCowering() && !this.blowing;
+        this.seller = entity.isTicketSeller() && !this.blowing && !this.cowering;
+        if (!this.blowing && !this.cowering) {
             this.animateWalk(RaiderAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 2.5F);
         }
         this.animate(entity.idleAnimationState, RaiderAnimation.idle, ageInTicks, 1.0F);
         this.animate(entity.hornAnimationState, HarrowerAnimation.horn, ageInTicks, 1.0F);
         this.head.yRot += netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot += headPitch * Mth.DEG_TO_RAD;
+        if (this.seller) {
+            this.sell(ageInTicks + (entity.getId() % 97));
+        }
+        CowerPose.apply(CowerPose.amount(entity.getCowerTicks(), Courier.COWER_LENGTH, ageInTicks - entity.tickCount), ageInTicks, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
         setOverlayPass(false);
     }
 
+    private void sell(float age) {
+        float cycle = age % 120.0F;
+        float wave = Mth.clamp(Math.min(cycle - 80.0F, 112.0F - cycle) / 6.0F, 0.0F, 1.0F);
+        float flap = Mth.sin(age * 0.8F) * wave;
+        this.rightArm.xRot = Mth.lerp(wave, -1.05F, -1.6F) + flap * 0.25F + Mth.sin(age * 0.06F) * 0.04F;
+        this.rightArm.yRot = -0.15F;
+        this.rightArm.zRot = 0.05F + flap * 0.1F;
+        this.leftArm.xRot = -0.7F;
+        this.leftArm.yRot = 0.55F;
+        this.leftArm.zRot = 0.1F;
+        this.body.yRot = Mth.sin(age * 0.03F) * 0.04F;
+        this.head.zRot = wave * 0.12F;
+    }
+
     public void setOverlayPass(boolean overlay) {
+        boolean free = this.blowing || this.seller || this.cowering;
         this.hat.visible = overlay;
-        this.arms.visible = !this.blowing;
-        this.rightArm.visible = this.blowing && !overlay;
-        this.leftArm.visible = this.blowing && !overlay;
+        this.arms.visible = !free;
+        this.rightArm.visible = free && !overlay;
+        this.leftArm.visible = free && !overlay;
     }
 
     @Override

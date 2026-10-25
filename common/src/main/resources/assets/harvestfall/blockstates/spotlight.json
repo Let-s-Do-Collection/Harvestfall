@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "harvestfall:block/spotlight"
+    },
+    "facing=down": {
+      "model": "harvestfall:block/spotlight",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "harvestfall:block/spotlight",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "harvestfall:block/spotlight",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "harvestfall:block/spotlight",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "harvestfall:block/spotlight",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
-import net.satisfy.harvestfall.core.world.HarvestfallBiomeKeys;
+import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 
 public final class DustStorm {

@@ -4,7 +4,8 @@ public enum HarrowerProfession {
     FARMER("farmer"),
     SHEPHERD("shepherd"),
     BUTCHER("butcher"),
-    MASON("mason");
+    MASON("mason"),
+    CARTOGRAPHER("cartographer");
 
     private final String name;
 

@@ -17,6 +17,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -125,6 +127,15 @@ public class Cinderraider extends Monster {
 
     public boolean isHealer() {
         return this.entityData.get(HEALER);
+    }
+
+    public void setHealer(boolean healer) {
+        this.entityData.set(HEALER, healer);
+    }
+
+    public void setBouncer() {
+        this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.LANTERN));
+        this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
     }
 
     public void throwHealing(LivingEntity target) {

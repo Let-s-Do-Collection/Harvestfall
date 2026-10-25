@@ -60,6 +60,46 @@ public class PlatformHelperImpl {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().harrowers.harrowerAlarmCooldown;
     }
 
+    public static int getBigCheeseWarningTime() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().bigCheese.bigCheeseWarningTime;
+    }
+
+    public static int getBigCheeseSteamDamage() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().bigCheese.bigCheeseSteamDamage;
+    }
+
+    public static int getBigCheeseSprayInterval() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().bigCheese.bigCheeseSprayInterval;
+    }
+
+    public static int getBigCheeseSprayDamage() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().bigCheese.bigCheeseSprayDamage;
+    }
+
+    public static int getBigCheeseMinRavers() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().bigCheese.bigCheeseMinRavers;
+    }
+
+    public static int getBigCheeseMaxRavers() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().bigCheese.bigCheeseMaxRavers;
+    }
+
+    public static int getBigCheeseAfterhourHealth() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().bigCheese.bigCheeseAfterhourHealth;
+    }
+
+    public static int getBigCheeseShockDamage() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().bigCheese.bigCheeseShockDamage;
+    }
+
+    public static int getBigCheeseShockDuration() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().bigCheese.bigCheeseShockDuration;
+    }
+
+    public static int getBigCheeseSpeakerDamage() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().bigCheese.bigCheeseSpeakerDamage;
+    }
+
     public static boolean isHarvestersEnabled() {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().harvesters.enableHarvesters;
     }
@@ -124,6 +164,26 @@ public class PlatformHelperImpl {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.raiderArmor;
     }
 
+    public static float getIronwardenPatrolChance() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().ironwardens.ironwardenPatrolChance / 100.0F;
+    }
+
+    public static float getIronwardenBlockChance() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().ironwardens.ironwardenBlockChance / 100.0F;
+    }
+
+    public static int getIronwardenHealth() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.ironwardenHealth;
+    }
+
+    public static int getIronwardenAttackDamage() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.ironwardenAttackDamage;
+    }
+
+    public static int getIronwardenArmor() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.ironwardenArmor;
+    }
+
     public static int getCinderraiderHealth() {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.cinderraiderHealth;
     }
@@ -160,6 +220,14 @@ public class PlatformHelperImpl {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.strawlurkerArmor;
     }
 
+    public static int getBigCheeseHealth() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.bigCheeseHealth;
+    }
+
+    public static int getBigCheeseArmor() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.bigCheeseArmor;
+    }
+
     public static boolean showSettlersBowlInfo() {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showSettlersBowlInfo;
     }
@@ -188,6 +256,10 @@ public class PlatformHelperImpl {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showHarvesterInfo;
     }
 
+    public static boolean showSpotlightInfo() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showSpotlightInfo;
+    }
+
     public static int getBleedingEffectDuration() {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().effects.bleeding.bleedingEffectDuration;
     }
@@ -210,5 +282,45 @@ public class PlatformHelperImpl {
 
     public static double getHarvestfallStewSaturation() {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().food.harvestfallStewSaturation;
+    }
+
+    public static int getTransformerRange() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.transformerRange;
+    }
+
+    public static boolean isTransformerOverloadEnabled() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.enableTransformerOverload;
+    }
+
+    public static int getTransformerMaxLoad() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.transformerMaxLoad;
+    }
+
+    public static int getTransformerOverloadDuration() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.transformerOverloadDuration;
+    }
+
+    public static boolean isTransformerLightningEnabled() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.enableTransformerLightning;
+    }
+
+    public static int getTransformerOverchargeDuration() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.transformerOverchargeDuration;
+    }
+
+    public static double getTransformerOverchargeMultiplier() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.transformerOverchargeMultiplier;
+    }
+
+    public static boolean showTransformerInfo() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showTransformerInfo;
+    }
+
+    public static int getWarningLightRange() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().warningLight.warningLightRange;
+    }
+
+    public static boolean showWarningLightInfo() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showWarningLightInfo;
     }
 }

@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.satisfy.harvestfall.client.model.entity.RaiderModel;
 import net.satisfy.harvestfall.core.entity.Raider;
@@ -19,7 +18,7 @@ public class RaiderRenderer extends MobRenderer<Raider, RaiderModel<Raider>> {
     public RaiderRenderer(EntityRendererProvider.Context context) {
         super(context, new RaiderModel<>(context.bakeLayer(RaiderModel.LAYER_LOCATION)), 0.5F);
         this.addLayer(new EyeColorLayer<>(this));
-        this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()) {
+        this.addLayer(new GlowingItemInHandLayer<>(this, context.getItemInHandRenderer()) {
             @Override
             public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, @NotNull Raider raider, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
                 if (!raider.isHidden()) {

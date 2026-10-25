@@ -1,0 +1,108 @@
+{
+  "variants": {
+    "facing=up,lit=false,flash=false": {
+      "model": "harvestfall:block/warning_light"
+    },
+    "facing=up,lit=false,flash=true": {
+      "model": "harvestfall:block/warning_light"
+    },
+    "facing=up,lit=true,flash=true": {
+      "model": "harvestfall:block/warning_light_on"
+    },
+    "facing=up,lit=true,flash=false": {
+      "model": "harvestfall:block/warning_light"
+    },
+    "facing=down,lit=false,flash=false": {
+      "model": "harvestfall:block/warning_light",
+      "x": 180
+    },
+    "facing=down,lit=false,flash=true": {
+      "model": "harvestfall:block/warning_light",
+      "x": 180
+    },
+    "facing=down,lit=true,flash=true": {
+      "model": "harvestfall:block/warning_light_on",
+      "x": 180
+    },
+    "facing=down,lit=true,flash=false": {
+      "model": "harvestfall:block/warning_light",
+      "x": 180
+    },
+    "facing=north,lit=false,flash=false": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90
+    },
+    "facing=north,lit=false,flash=true": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90
+    },
+    "facing=north,lit=true,flash=true": {
+      "model": "harvestfall:block/warning_light_on",
+      "x": 90
+    },
+    "facing=north,lit=true,flash=false": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90
+    },
+    "facing=south,lit=false,flash=false": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,lit=false,flash=true": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,lit=true,flash=true": {
+      "model": "harvestfall:block/warning_light_on",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,lit=true,flash=false": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,lit=false,flash=false": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,lit=false,flash=true": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,lit=true,flash=true": {
+      "model": "harvestfall:block/warning_light_on",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,lit=true,flash=false": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,lit=false,flash=false": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,lit=false,flash=true": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,lit=true,flash=true": {
+      "model": "harvestfall:block/warning_light_on",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,lit=true,flash=false": {
+      "model": "harvestfall:block/warning_light",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    "harvestfall:disco_ball",
+    "harvestfall:sliding_glass_door",
+    "harvestfall:steam_grate",
+    "harvestfall:spotlight",
+    "harvestfall:warning_light",
     "harvestfall:weathered_smokehouse",
     "harvestfall:mesquite_window_pane",
     "harvestfall:caliche",
@@ -30,9 +35,9 @@
     "harvestfall:cellar_bricks",
     "harvestfall:polished_cellar_bricks",
     "harvestfall:metal_block",
-    "harvestfall:rusty_metal_grate",
+    "harvestfall:rusty_metal_fence",
     "harvestfall:caliche_rubble_foundation",
-    "harvestfall:huge_bell",
+    "harvestfall:harvest_bell",
     "harvestfall:pipe",
     "harvestfall:pipe_clamp",
     "harvestfall:pipe_support",
@@ -42,6 +47,7 @@
     "harvestfall:cellar_brick_wall",
     "harvestfall:polished_cellar_brick_slab",
     "harvestfall:polished_cellar_brick_wall",
-    "harvestfall:polished_caliche"
+    "harvestfall:polished_caliche",
+    "harvestfall:transformer"
   ]
 }

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/iron_bars_post_ends",
-  "textures": {
-    "particle": "harvestfall:block/rusty_metal_grate",
-    "bars": "harvestfall:block/rusty_metal_grate",
-    "edge": "harvestfall:block/rusty_metal_grate"
-  }
-}

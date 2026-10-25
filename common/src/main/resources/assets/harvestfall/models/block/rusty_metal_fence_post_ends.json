@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/iron_bars_post_ends",
+  "textures": {
+    "particle": "harvestfall:block/rusty_metal_fence",
+    "bars": "harvestfall:block/rusty_metal_fence",
+    "edge": "harvestfall:block/rusty_metal_fence"
+  }
+}

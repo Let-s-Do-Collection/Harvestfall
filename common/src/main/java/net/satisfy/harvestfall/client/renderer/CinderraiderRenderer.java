@@ -18,6 +18,7 @@ public class CinderraiderRenderer extends MobRenderer<Cinderraider, Cinderraider
     public CinderraiderRenderer(EntityRendererProvider.Context context) {
         super(context, new CinderraiderModel<>(context.bakeLayer(CinderraiderModel.LAYER_LOCATION)), 0.5F);
         this.addLayer(new EyeColorLayer<>(this));
+        this.addLayer(new GlowingItemInHandLayer<>(this, context.getItemInHandRenderer()));
     }
 
     @Override

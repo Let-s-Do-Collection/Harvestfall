@@ -6,18 +6,21 @@
   "client": [
     "client.BiomeGrassColorMixin",
     "client.FogRendererMixin",
-    "client.HumanoidModelMixin"
+    "client.HumanoidModelMixin",
+    "client.ItemInHandRendererMixin"
   ],
   "mixins": [
-    "MultiNoiseBiomeSourceMixin",
-    "MultiNoiseBiomeSourceParameterListMixin",
-    "RandomStateMixin",
-    "NoiseBasedChunkGeneratorMixin",
-    "ChunkMapMixin",
+    "worldgen.MultiNoiseBiomeSourceMixin",
+    "worldgen.MultiNoiseBiomeSourceParameterListMixin",
+    "worldgen.RandomStateMixin",
+    "worldgen.NoiseBasedChunkGeneratorMixin",
+    "worldgen.ChunkMapMixin",
     "MobAccessor",
     "EnchantmentHelperMixin",
     "CombatRulesMixin",
-    "ServerPlayerMixin"
+    "ServerPlayerMixin",
+    "BlockStateSignalMixin",
+    "RedStoneWireBlockMixin"
   ],
   "server": [],
   "injectors": {

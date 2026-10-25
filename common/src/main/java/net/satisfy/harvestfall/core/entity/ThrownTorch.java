@@ -89,7 +89,7 @@ public class ThrownTorch extends ThrowableItemProjectile {
     }
 
     private BlockPos land(ServerLevel level, BlockPos start) {
-        BlockState torch = ObjectRegistry.DROPPED_TORCH.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.fromYRot(this.getYRot()));
+        BlockState torch = ObjectRegistry.DROPPED_RAIDER_TORCH.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.fromYRot(this.getYRot()));
         BlockPos pos = start;
         for (int i = 0; i < FALL_SEARCH && pos.getY() > level.getMinBuildHeight(); i++) {
             BlockState state = level.getBlockState(pos);

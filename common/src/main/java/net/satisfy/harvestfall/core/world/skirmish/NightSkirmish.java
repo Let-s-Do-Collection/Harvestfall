@@ -10,10 +10,11 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.satisfy.harvestfall.core.entity.Cinderraider;
+import net.satisfy.harvestfall.core.entity.Courier;
 import net.satisfy.harvestfall.core.entity.Harrower;
 import net.satisfy.harvestfall.core.entity.Raider;
 import net.satisfy.harvestfall.core.entity.Strawlurker;
-import net.satisfy.harvestfall.core.world.HarvestfallBiomeKeys;
+import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.mixin.MobAccessor;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,7 +37,7 @@ public final class NightSkirmish {
     }
 
     public static boolean isPillager(@Nullable Entity entity) {
-        return isRaider(entity) || entity instanceof Harrower;
+        return isRaider(entity) || entity instanceof Harrower || entity instanceof Courier;
     }
 
     public static boolean isUndead(Entity entity) {

@@ -17,8 +17,20 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.IntValue CINDERRAIDER_HEALER_CHANCE;
     public static final ModConfigSpec.IntValue CINDERRAIDER_BOLT_DAMAGE;
     public static final ModConfigSpec.IntValue CINDERRAIDER_RING_DAMAGE;
+    public static final ModConfigSpec.IntValue IRONWARDEN_PATROL_CHANCE;
+    public static final ModConfigSpec.IntValue IRONWARDEN_BLOCK_CHANCE;
     public static final ModConfigSpec.BooleanValue ENABLE_HARROWER_ALARM;
     public static final ModConfigSpec.IntValue HARROWER_ALARM_COOLDOWN;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_WARNING_TIME;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_STEAM_DAMAGE;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_SPRAY_INTERVAL;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_SPRAY_DAMAGE;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_MIN_RAVERS;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_MAX_RAVERS;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_AFTERHOUR_HEALTH;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_SHOCK_DAMAGE;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_SHOCK_DURATION;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_SPEAKER_DAMAGE;
     public static final ModConfigSpec.BooleanValue ENABLE_HARVESTERS;
     public static final ModConfigSpec.BooleanValue ENABLE_HARVESTER_REMAINS;
     public static final ModConfigSpec.IntValue HARVESTER_AGGRESSIVE_CHANCE;
@@ -37,6 +49,9 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.IntValue RAIDER_ARMOR;
     public static final ModConfigSpec.IntValue CINDERRAIDER_HEALTH;
     public static final ModConfigSpec.IntValue CINDERRAIDER_ATTACK_DAMAGE;
+    public static final ModConfigSpec.IntValue IRONWARDEN_HEALTH;
+    public static final ModConfigSpec.IntValue IRONWARDEN_ATTACK_DAMAGE;
+    public static final ModConfigSpec.IntValue IRONWARDEN_ARMOR;
     public static final ModConfigSpec.IntValue HARROWER_HEALTH;
     public static final ModConfigSpec.IntValue HARVESTER_HEALTH;
     public static final ModConfigSpec.IntValue HARVESTER_ATTACK_DAMAGE;
@@ -44,6 +59,15 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.IntValue STRAWLURKER_HEALTH;
     public static final ModConfigSpec.IntValue STRAWLURKER_ATTACK_DAMAGE;
     public static final ModConfigSpec.IntValue STRAWLURKER_ARMOR;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_HEALTH;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_ARMOR;
+    public static final ModConfigSpec.IntValue TRANSFORMER_RANGE;
+    public static final ModConfigSpec.BooleanValue ENABLE_TRANSFORMER_OVERLOAD;
+    public static final ModConfigSpec.IntValue TRANSFORMER_MAX_LOAD;
+    public static final ModConfigSpec.IntValue TRANSFORMER_OVERLOAD_DURATION;
+    public static final ModConfigSpec.BooleanValue ENABLE_TRANSFORMER_LIGHTNING;
+    public static final ModConfigSpec.IntValue TRANSFORMER_OVERCHARGE_DURATION;
+    public static final ModConfigSpec.DoubleValue TRANSFORMER_OVERCHARGE_MULTIPLIER;
     public static final ModConfigSpec.BooleanValue SHOW_SETTLERS_BOWL_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_WINDMILL_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_WATER_PUMP_INFO;
@@ -51,6 +75,10 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.BooleanValue SHOW_CELLAR_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_MAILBOX_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_HARVESTER_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_SPOTLIGHT_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_TRANSFORMER_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_WARNING_LIGHT_INFO;
+    public static final ModConfigSpec.IntValue WARNING_LIGHT_RANGE;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_DURATION;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_INTERVAL;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_DAMAGE;
@@ -70,8 +98,20 @@ public class HarvestfallNeoForgeConfig {
     public static int cinderraiderHealerChance = 30;
     public static int cinderraiderBoltDamage = 5;
     public static int cinderraiderRingDamage = 4;
+    public static int ironwardenPatrolChance = 5;
+    public static int ironwardenBlockChance = 50;
     public static boolean enableHarrowerAlarm = true;
     public static int harrowerAlarmCooldown = 1800;
+    public static int bigCheeseWarningTime = 150;
+    public static int bigCheeseSteamDamage = 12;
+    public static int bigCheeseSprayInterval = 120;
+    public static int bigCheeseSprayDamage = 4;
+    public static int bigCheeseMinRavers = 6;
+    public static int bigCheeseMaxRavers = 24;
+    public static int bigCheeseAfterhourHealth = 500;
+    public static int bigCheeseShockDamage = 10;
+    public static int bigCheeseShockDuration = 60;
+    public static int bigCheeseSpeakerDamage = 3;
     public static boolean enableHarvesters = true;
     public static boolean enableHarvesterRemains = true;
     public static int harvesterAggressiveChance = 80;
@@ -92,6 +132,17 @@ public class HarvestfallNeoForgeConfig {
     public static boolean showCellarInfo = true;
     public static boolean showMailboxInfo = true;
     public static boolean showHarvesterInfo = true;
+    public static boolean showSpotlightInfo = true;
+    public static boolean showTransformerInfo = true;
+    public static boolean showWarningLightInfo = true;
+    public static int warningLightRange = 8;
+    public static int transformerRange = 8;
+    public static boolean enableTransformerOverload = true;
+    public static int transformerMaxLoad = 24;
+    public static int transformerOverloadDuration = 200;
+    public static boolean enableTransformerLightning = true;
+    public static int transformerOverchargeDuration = 1200;
+    public static double transformerOverchargeMultiplier = 2.0;
     public static int bleedingEffectDuration = 180;
     public static int bleedingEffectInterval = 30;
     public static int bleedingEffectDamage = 1;
@@ -121,9 +172,27 @@ public class HarvestfallNeoForgeConfig {
         CINDERRAIDER_RING_DAMAGE = builder.comment("Damage of the fire ring a Cinderraider casts around itself in health points. 2 points = 1 heart.").defineInRange("cinderraiderRingDamage", 4, 0, 100);
         builder.pop();
 
+        builder.comment("Armored Ironwardens that roam the roads with shields.").push("Ironwardens");
+        IRONWARDEN_PATROL_CHANCE = builder.comment("Chance in percent that a Courier escorted by two Ironwardens walks the roads instead of a Raider patrol.").defineInRange("ironwardenPatrolChance", 5, 0, 100);
+        IRONWARDEN_BLOCK_CHANCE = builder.comment("Chance in percent that an Ironwarden blocks a hit from the front with its shield.").defineInRange("ironwardenBlockChance", 50, 0, 100);
+        builder.pop();
+
         builder.comment("Harrowers guarding the Raider camps.").push("Harrowers");
         ENABLE_HARROWER_ALARM = builder.comment("Harrowers blow their horn when they spot you and call Raiders for help.").define("enableHarrowerAlarm", true);
         HARROWER_ALARM_COOLDOWN = builder.comment("How many ticks a Harrower waits before it can blow its horn again. 20 ticks = 1 second.").defineInRange("harrowerAlarmCooldown", 1800, 200, 24000);
+        builder.pop();
+
+        builder.comment("The Big Cheese and his Hoedown Floor.").push("Big Cheese");
+        BIG_CHEESE_WARNING_TIME = builder.comment("How many ticks players have to step onto a green tile before the steam blasts out. 20 ticks = 1 second.").defineInRange("bigCheeseWarningTime", 150, 20, 400);
+        BIG_CHEESE_STEAM_DAMAGE = builder.comment("Damage of the steam blasting out of a red tile in health points. 2 points = 1 heart.").defineInRange("bigCheeseSteamDamage", 12, 0, 100);
+        BIG_CHEESE_SPRAY_INTERVAL = builder.comment("Every how many ticks the Big Cheese sprays a player with champagne. 20 ticks = 1 second.").defineInRange("bigCheeseSprayInterval", 120, 20, 1200);
+        BIG_CHEESE_SPRAY_DAMAGE = builder.comment("Damage of a champagne spray in health points. 2 points = 1 heart.").defineInRange("bigCheeseSprayDamage", 4, 0, 100);
+        BIG_CHEESE_MIN_RAVERS = builder.comment("Fewest Raving Pillagers that join the party when the Big Cheese appears on his Redstone Lamp stage.").defineInRange("bigCheeseMinRavers", 6, 0, 64);
+        BIG_CHEESE_MAX_RAVERS = builder.comment("Most Raving Pillagers that join the party when the Big Cheese appears on his Redstone Lamp stage.").defineInRange("bigCheeseMaxRavers", 24, 0, 64);
+        BIG_CHEESE_AFTERHOUR_HEALTH = builder.comment("Health points of the Big Cheese in the Afterhour after the dancefloor collapses. 2 points = 1 heart.").defineInRange("bigCheeseAfterhourHealth", 500, 1, 1024);
+        BIG_CHEESE_SHOCK_DAMAGE = builder.comment("Damage dealt to players caught on electrified tiles in the Afterhour, in health points. 2 points = 1 heart.").defineInRange("bigCheeseShockDamage", 10, 0, 100);
+        BIG_CHEESE_SHOCK_DURATION = builder.comment("How many ticks a shocked player cannot move. 20 ticks = 1 second.").defineInRange("bigCheeseShockDuration", 60, 10, 200);
+        BIG_CHEESE_SPEAKER_DAMAGE = builder.comment("Damage of a Speaker bass wave in health points. 2 points = 1 heart.").defineInRange("bigCheeseSpeakerDamage", 3, 0, 100);
         builder.pop();
 
         builder.comment("Harvesters working the crop fields.").push("Harvesters");
@@ -148,12 +217,29 @@ public class HarvestfallNeoForgeConfig {
         DUST_STORM_CROP_DAMAGE_CHANCE = builder.comment("Chance in percent that an exposed crop near a player loses one growth stage when the storm hits it.").defineInRange("dustStormCropDamageChance", 10, 0, 100);
         builder.pop();
 
+        builder.comment("Everything about the Transformer that powers redstone components around it.").push("Transformer");
+        TRANSFORMER_RANGE = builder.comment("Radius in blocks around an active Transformer in which redstone components get full power. Beyond that the power drops by 1 per block.").defineInRange("transformerRange", 8, 1, 32);
+        ENABLE_TRANSFORMER_OVERLOAD = builder.comment("A Transformer that powers too many redstone components breaks and has to be repaired.").define("enableTransformerOverload", true);
+        TRANSFORMER_MAX_LOAD = builder.comment("How many redstone components a Transformer can power within its range before it is overloaded.").defineInRange("transformerMaxLoad", 24, 1, 256);
+        TRANSFORMER_OVERLOAD_DURATION = builder.comment("How many ticks a Transformer stays overloaded before it breaks. 20 ticks = 1 second.").defineInRange("transformerOverloadDuration", 200, 20, 6000);
+        ENABLE_TRANSFORMER_LIGHTNING = builder.comment("Lightning striking near a Transformer overcharges it: it switches on by itself, reaches further and gets repaired if it was broken.").define("enableTransformerLightning", true);
+        TRANSFORMER_OVERCHARGE_DURATION = builder.comment("How many ticks a Transformer stays overcharged after a lightning strike. 20 ticks = 1 second.").defineInRange("transformerOverchargeDuration", 1200, 20, 24000);
+        TRANSFORMER_OVERCHARGE_MULTIPLIER = builder.comment("How much further an overcharged Transformer reaches. 1.0 = normal range, 2.0 = twice the range.").defineInRange("transformerOverchargeMultiplier", 2.0, 1.0, 4.0);
+        builder.pop();
+
+        builder.comment("How Warning Lights notice what is going on around them.").push("Warning Light");
+        WARNING_LIGHT_RANGE = builder.comment("Radius in blocks in which a powered Warning Light notices players, monsters, raiders or strangers, depending on its mode.").defineInRange("warningLightRange", 8, 1, 32);
+        builder.pop();
+
         startup.comment("Health, damage and armor of the creatures. Changes need a game restart.").push("Mob Stats");
         RAIDER_HEALTH = startup.comment("Health points of a Raider. 2 points = 1 heart. Changes need a game restart.").defineInRange("raiderHealth", 24, 1, 1024);
         RAIDER_ATTACK_DAMAGE = startup.comment("Damage of a normal Raider attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("raiderAttackDamage", 5, 0, 100);
         RAIDER_ARMOR = startup.comment("Armor points of a Raider. Changes need a game restart.").defineInRange("raiderArmor", 2, 0, 30);
         CINDERRAIDER_HEALTH = startup.comment("Health points of a Cinderraider. 2 points = 1 heart. Changes need a game restart.").defineInRange("cinderraiderHealth", 20, 1, 1024);
         CINDERRAIDER_ATTACK_DAMAGE = startup.comment("Damage of a normal Cinderraider attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("cinderraiderAttackDamage", 3, 0, 100);
+        IRONWARDEN_HEALTH = startup.comment("Health points of an Ironwarden. 2 points = 1 heart. Changes need a game restart.").defineInRange("ironwardenHealth", 80, 1, 1024);
+        IRONWARDEN_ATTACK_DAMAGE = startup.comment("Damage of a normal Ironwarden attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("ironwardenAttackDamage", 7, 0, 100);
+        IRONWARDEN_ARMOR = startup.comment("Armor points of an Ironwarden. Changes need a game restart.").defineInRange("ironwardenArmor", 12, 0, 30);
         HARROWER_HEALTH = startup.comment("Health points of a Harrower. 2 points = 1 heart. Changes need a game restart.").defineInRange("harrowerHealth", 24, 1, 1024);
         HARVESTER_HEALTH = startup.comment("Health points of a Harvester. 2 points = 1 heart. Changes need a game restart.").defineInRange("harvesterHealth", 60, 1, 1024);
         HARVESTER_ATTACK_DAMAGE = startup.comment("Damage of a normal Harvester attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("harvesterAttackDamage", 14, 0, 100);
@@ -161,6 +247,8 @@ public class HarvestfallNeoForgeConfig {
         STRAWLURKER_HEALTH = startup.comment("Health points of a Strawlurker. 2 points = 1 heart. Changes need a game restart.").defineInRange("strawlurkerHealth", 22, 1, 1024);
         STRAWLURKER_ATTACK_DAMAGE = startup.comment("Damage of a normal Strawlurker attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("strawlurkerAttackDamage", 4, 0, 100);
         STRAWLURKER_ARMOR = startup.comment("Armor points of a Strawlurker. Changes need a game restart.").defineInRange("strawlurkerArmor", 2, 0, 30);
+        BIG_CHEESE_HEALTH = startup.comment("Health points of the Big Cheese. 2 points = 1 heart. Changes need a game restart.").defineInRange("bigCheeseHealth", 300, 1, 1024);
+        BIG_CHEESE_ARMOR = startup.comment("Armor points of the Big Cheese. Changes need a game restart.").defineInRange("bigCheeseArmor", 8, 0, 30);
         startup.pop();
 
         builder.comment("Info panels shown when looking at a block. Only affects your own screen.").push("Info Tooltips");
@@ -171,6 +259,9 @@ public class HarvestfallNeoForgeConfig {
         SHOW_CELLAR_INFO = builder.comment("Shows whether a Cellar is locked and how to open it.").define("showCellarInfo", true);
         SHOW_MAILBOX_INFO = builder.comment("Shows what lies in an open Mailbox and how to open, empty or close it.").define("showMailboxInfo", true);
         SHOW_HARVESTER_INFO = builder.comment("Shows what a broken Harvester needs to be repaired and how long a repaired one keeps fighting for you.").define("showHarvesterInfo", true);
+        SHOW_TRANSFORMER_INFO = builder.comment("Shows whether a Transformer is running, how much it powers and what a broken one needs to be repaired.").define("showTransformerInfo", true);
+        SHOW_WARNING_LIGHT_INFO = builder.comment("Shows the mode of a Warning Light, whether it is sounding the alarm and how to change the mode.").define("showWarningLightInfo", true);
+        SHOW_SPOTLIGHT_INFO = builder.comment("Shows what a Spotlight is doing and how to change its mode or aim it.").define("showSpotlightInfo", true);
         builder.pop();
 
         builder.comment("Fine-tuning of the effects.").push("Effects");
@@ -207,8 +298,20 @@ public class HarvestfallNeoForgeConfig {
         cinderraiderHealerChance = CINDERRAIDER_HEALER_CHANCE.get();
         cinderraiderBoltDamage = CINDERRAIDER_BOLT_DAMAGE.get();
         cinderraiderRingDamage = CINDERRAIDER_RING_DAMAGE.get();
+        ironwardenPatrolChance = IRONWARDEN_PATROL_CHANCE.get();
+        ironwardenBlockChance = IRONWARDEN_BLOCK_CHANCE.get();
         enableHarrowerAlarm = ENABLE_HARROWER_ALARM.get();
         harrowerAlarmCooldown = HARROWER_ALARM_COOLDOWN.get();
+        bigCheeseWarningTime = BIG_CHEESE_WARNING_TIME.get();
+        bigCheeseSteamDamage = BIG_CHEESE_STEAM_DAMAGE.get();
+        bigCheeseSprayInterval = BIG_CHEESE_SPRAY_INTERVAL.get();
+        bigCheeseSprayDamage = BIG_CHEESE_SPRAY_DAMAGE.get();
+        bigCheeseMinRavers = BIG_CHEESE_MIN_RAVERS.get();
+        bigCheeseMaxRavers = BIG_CHEESE_MAX_RAVERS.get();
+        bigCheeseAfterhourHealth = BIG_CHEESE_AFTERHOUR_HEALTH.get();
+        bigCheeseShockDamage = BIG_CHEESE_SHOCK_DAMAGE.get();
+        bigCheeseShockDuration = BIG_CHEESE_SHOCK_DURATION.get();
+        bigCheeseSpeakerDamage = BIG_CHEESE_SPEAKER_DAMAGE.get();
         enableHarvesters = ENABLE_HARVESTERS.get();
         enableHarvesterRemains = ENABLE_HARVESTER_REMAINS.get();
         harvesterAggressiveChance = HARVESTER_AGGRESSIVE_CHANCE.get();
@@ -229,6 +332,17 @@ public class HarvestfallNeoForgeConfig {
         showCellarInfo = SHOW_CELLAR_INFO.get();
         showMailboxInfo = SHOW_MAILBOX_INFO.get();
         showHarvesterInfo = SHOW_HARVESTER_INFO.get();
+        showSpotlightInfo = SHOW_SPOTLIGHT_INFO.get();
+        showTransformerInfo = SHOW_TRANSFORMER_INFO.get();
+        showWarningLightInfo = SHOW_WARNING_LIGHT_INFO.get();
+        warningLightRange = WARNING_LIGHT_RANGE.get();
+        transformerRange = TRANSFORMER_RANGE.get();
+        enableTransformerOverload = ENABLE_TRANSFORMER_OVERLOAD.get();
+        transformerMaxLoad = TRANSFORMER_MAX_LOAD.get();
+        transformerOverloadDuration = TRANSFORMER_OVERLOAD_DURATION.get();
+        enableTransformerLightning = ENABLE_TRANSFORMER_LIGHTNING.get();
+        transformerOverchargeDuration = TRANSFORMER_OVERCHARGE_DURATION.get();
+        transformerOverchargeMultiplier = TRANSFORMER_OVERCHARGE_MULTIPLIER.get();
         bleedingEffectDuration = BLEEDING_EFFECT_DURATION.get();
         bleedingEffectInterval = BLEEDING_EFFECT_INTERVAL.get();
         bleedingEffectDamage = BLEEDING_EFFECT_DAMAGE.get();

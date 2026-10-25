@@ -17,11 +17,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.satisfy.harvestfall.core.entity.Cinderraider;
 import net.satisfy.harvestfall.core.entity.Harrower;
+import net.satisfy.harvestfall.core.entity.Courier;
 import net.satisfy.harvestfall.core.entity.Harvester;
+import net.satisfy.harvestfall.core.entity.Ironwarden;
 import net.satisfy.harvestfall.core.entity.Raider;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
-import net.satisfy.harvestfall.core.world.HarvestfallBiomeKeys;
-import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
+import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
+import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
 import net.satisfy.harvestfall.core.world.weather.DustStorm;
 import net.satisfy.harvestfall.platform.PlatformHelper;
@@ -104,6 +106,10 @@ public final class RaiderSpawner {
         if (origin == null) {
             return;
         }
+        if (random.nextDouble() < PlatformHelper.getIronwardenPatrolChance()) {
+            spawnCourierEscort(level, origin, random);
+            return;
+        }
         int size = 2 + random.nextInt(2);
         Raider leader = null;
         for (int i = 0; i < size; i++) {
@@ -128,6 +134,48 @@ public final class RaiderSpawner {
                 level.addFreshEntityWithPassengers(cinderraider);
             }
         }
+    }
+
+    private static void spawnCourierEscort(ServerLevel level, BlockPos origin, RandomSource random) {
+        Ironwarden leader = null;
+        List<UUID> escorts = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            BlockPos spot = i == 0 ? origin : surface(level, origin.getX() + random.nextInt(5) - 2, origin.getZ() + random.nextInt(5) - 2);
+            if (!canSpawnAt(level, spot)) {
+                continue;
+            }
+            Ironwarden ironwarden = EntityTypeRegistry.IRONWARDEN.get().create(level);
+            if (ironwarden == null) {
+                continue;
+            }
+            ironwarden.moveTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
+            ironwarden.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.EVENT, null);
+            ironwarden.setEscort(true);
+            escorts.add(ironwarden.getUUID());
+            if (leader == null) {
+                leader = ironwarden;
+                ironwarden.setPatrolLeader(true);
+            } else {
+                ironwarden.setPatrolLeaderId(leader.getUUID());
+            }
+            level.addFreshEntityWithPassengers(ironwarden);
+        }
+        if (leader == null) {
+            return;
+        }
+        BlockPos pos = surface(level, origin.getX() + random.nextInt(3) - 1, origin.getZ() + random.nextInt(3) - 1);
+        if (!canSpawnAt(level, pos)) {
+            pos = origin;
+        }
+        Courier courier = EntityTypeRegistry.COURIER.get().create(level);
+        if (courier == null) {
+            return;
+        }
+        courier.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
+        courier.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
+        courier.setEscortLeaderId(leader.getUUID());
+        escorts.forEach(courier::addEscort);
+        level.addFreshEntityWithPassengers(courier);
     }
 
     private static List<HarvestfallRoadLayer.FarmGate> nearbyGates(ServerPlayer player) {

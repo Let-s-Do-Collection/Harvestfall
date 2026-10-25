@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.satisfy.harvestfall.core.entity.Harvester;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
-import net.satisfy.harvestfall.core.world.HarvestfallBiomeKeys;
+import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.Nullable;
 

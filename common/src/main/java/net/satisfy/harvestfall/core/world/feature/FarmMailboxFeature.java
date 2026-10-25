@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.satisfy.harvestfall.core.block.MailBoxBlock;
 import net.satisfy.harvestfall.core.block.entity.MailBoxBlockEntity;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
-import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
+import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 
 import java.util.ArrayList;
 import java.util.List;

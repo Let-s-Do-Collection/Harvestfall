@@ -12,8 +12,12 @@ public class SoundEventRegistry {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Harvestfall.MOD_ID, Registries.SOUND_EVENT);
 
     public static final RegistrySupplier<SoundEvent> MUSIC_HARVESTFALL = create("music.harvestfall");
-    public static final RegistrySupplier<SoundEvent> HUGE_BELL_RING_1 = create("block.huge_bell.ring_1");
-    public static final RegistrySupplier<SoundEvent> HUGE_BELL_RING_2 = create("block.huge_bell.ring_2");
+    public static final RegistrySupplier<SoundEvent> MUSIC_BIG_CHEESE = create("music.big_cheese");
+    public static final RegistrySupplier<SoundEvent> MUSIC_BIG_CHEESE_BASS = create("music.big_cheese_bass");
+    public static final RegistrySupplier<SoundEvent> MUSIC_BIG_CHEESE_AFTERHOUR = create("music.big_cheese_afterhour");
+    public static final RegistrySupplier<SoundEvent> SPEAKER_BASS = create("entity.speaker.bass");
+    public static final RegistrySupplier<SoundEvent> HARVEST_BELL_RING_1 = create("block.harvest_bell.ring_1");
+    public static final RegistrySupplier<SoundEvent> HARVEST_BELL_RING_2 = create("block.harvest_bell.ring_2");
     public static final RegistrySupplier<SoundEvent> WINDMILL_RUN = create("block.windmill_bearing.run");
     public static final RegistrySupplier<SoundEvent> PAPER_STACK_BREAK = create("block.paper_stack.break");
     public static final RegistrySupplier<SoundEvent> WATER_PUMP_CRANK = create("block.water_pump.crank");
@@ -23,6 +27,8 @@ public class SoundEventRegistry {
     public static final RegistrySupplier<SoundEvent> MAILBOX_CLOSE = create("block.mailbox.close");
     public static final RegistrySupplier<SoundEvent> MAILBOX_INSERT = create("block.mailbox.insert");
     public static final RegistrySupplier<SoundEvent> MAILBOX_TAKE = create("block.mailbox.take");
+    public static final RegistrySupplier<SoundEvent> WARNING_LIGHT_ALARM = create("block.warning_light.alarm");
+    public static final RegistrySupplier<SoundEvent> TRANSFORMER_RUN = create("block.transformer.run");
     public static final RegistrySupplier<SoundEvent> HAY_PILE_RUSTLE = create("block.hay_pile.rustle");
     public static final RegistrySupplier<SoundEvent> HARVESTER_AMBIENT = create("entity.harvester.ambient");
     public static final RegistrySupplier<SoundEvent> HARVESTER_HURT = create("entity.harvester.hurt");

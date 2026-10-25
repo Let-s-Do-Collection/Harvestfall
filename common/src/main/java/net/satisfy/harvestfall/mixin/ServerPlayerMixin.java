@@ -34,5 +34,8 @@ public class ServerPlayerMixin {
         if (effect.getEffect().is(MobEffectRegistry.STAGGERED.getId())) {
             HarvestfallNetwork.syncStaggered((ServerPlayer) (Object) this, duration);
         }
+        if (effect.getEffect().is(MobEffectRegistry.SHOCKED.getId())) {
+            HarvestfallNetwork.syncShocked((ServerPlayer) (Object) this, duration);
+        }
     }
 }

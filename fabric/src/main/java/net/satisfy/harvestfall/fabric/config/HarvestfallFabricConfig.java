@@ -17,7 +17,13 @@ public class HarvestfallFabricConfig implements ConfigData {
     public CinderraidersSettings cinderraiders = new CinderraidersSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
+    public IronwardensSettings ironwardens = new IronwardensSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
     public HarrowersSettings harrowers = new HarrowersSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
+    public BigCheeseSettings bigCheese = new BigCheeseSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
     public HarvestersSettings harvesters = new HarvestersSettings();
@@ -27,6 +33,12 @@ public class HarvestfallFabricConfig implements ConfigData {
 
     @ConfigEntry.Gui.CollapsibleObject
     public DustStormsSettings dustStorms = new DustStormsSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
+    public TransformerSettings transformer = new TransformerSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
+    public WarningLightSettings warningLight = new WarningLightSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
     public MobStatsSettings mobStats = new MobStatsSettings();
@@ -46,6 +58,7 @@ public class HarvestfallFabricConfig implements ConfigData {
     @Override
     public void validatePostLoad() {
         windmill.windmillSpeedMultiplier = Math.max(0.1, Math.min(5.0, windmill.windmillSpeedMultiplier));
+        transformer.transformerOverchargeMultiplier = Math.max(1.0, Math.min(4.0, transformer.transformerOverchargeMultiplier));
         food.harvestfallStewSaturation = Math.max(0.0, Math.min(2.0, food.harvestfallStewSaturation));
     }
 
@@ -98,6 +111,16 @@ public class HarvestfallFabricConfig implements ConfigData {
         public int cinderraiderRingDamage = 4;
     }
 
+    public static class IronwardensSettings {
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int ironwardenPatrolChance = 5;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int ironwardenBlockChance = 50;
+    }
+
     public static class HarrowersSettings {
         @ConfigEntry.Gui.Tooltip
         public boolean enableHarrowerAlarm = true;
@@ -105,6 +128,48 @@ public class HarvestfallFabricConfig implements ConfigData {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 200, max = 24000)
         public int harrowerAlarmCooldown = 1800;
+    }
+
+    public static class BigCheeseSettings {
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 20, max = 400)
+        public int bigCheeseWarningTime = 150;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int bigCheeseSteamDamage = 12;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 20, max = 1200)
+        public int bigCheeseSprayInterval = 120;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int bigCheeseSprayDamage = 4;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 64)
+        public int bigCheeseMinRavers = 6;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 64)
+        public int bigCheeseMaxRavers = 24;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int bigCheeseAfterhourHealth = 500;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int bigCheeseShockDamage = 10;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 10, max = 200)
+        public int bigCheeseShockDuration = 60;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int bigCheeseSpeakerDamage = 3;
     }
 
     public static class HarvestersSettings {
@@ -160,6 +225,39 @@ public class HarvestfallFabricConfig implements ConfigData {
         public int dustStormCropDamageChance = 10;
     }
 
+    public static class TransformerSettings {
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 32)
+        public int transformerRange = 8;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableTransformerOverload = true;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 256)
+        public int transformerMaxLoad = 24;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 20, max = 6000)
+        public int transformerOverloadDuration = 200;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableTransformerLightning = true;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 20, max = 24000)
+        public int transformerOverchargeDuration = 1200;
+
+        @ConfigEntry.Gui.Tooltip
+        public double transformerOverchargeMultiplier = 2.0;
+    }
+
+    public static class WarningLightSettings {
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 32)
+        public int warningLightRange = 8;
+    }
+
     public static class MobStatsSettings {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
@@ -180,6 +278,18 @@ public class HarvestfallFabricConfig implements ConfigData {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
         public int cinderraiderAttackDamage = 3;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int ironwardenHealth = 80;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int ironwardenAttackDamage = 7;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
+        public int ironwardenArmor = 12;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
@@ -208,6 +318,14 @@ public class HarvestfallFabricConfig implements ConfigData {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
         public int strawlurkerArmor = 2;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int bigCheeseHealth = 300;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
+        public int bigCheeseArmor = 8;
     }
 
     public static class InfoTooltipsSettings {
@@ -231,6 +349,15 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         public boolean showHarvesterInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showSpotlightInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showTransformerInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showWarningLightInfo = true;
     }
 
     public static class EffectsSettings {

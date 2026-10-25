@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.satisfy.harvestfall.core.entity.ai.AnimationAttackGoal;
 import net.satisfy.foundation.entity.ai.AttackAnimationMob;
 import net.satisfy.harvestfall.Harvestfall;
+import net.satisfy.harvestfall.client.sound.OccludedSounds;
 import net.satisfy.harvestfall.core.effect.BleedingEffect;
 import net.satisfy.harvestfall.core.entity.ai.RaiderAmbushGoal;
 import net.satisfy.harvestfall.core.entity.ai.RaiderPatrolGoal;
@@ -68,6 +69,7 @@ public class Raider extends Monster implements AttackAnimationMob {
     public static final byte ACTION_ATTACK = 1;
     public static final byte ACTION_CRITICAL = 2;
     public static final byte ACTION_RANGED = 3;
+    private static final byte REVEAL_EVENT = 90;
     public static final int ATTACK_LENGTH = 15;
     public static final int ATTACK_HIT_TICK = 8;
     private static final AttributeModifier CRITICAL_BONUS = new AttributeModifier(Harvestfall.identifier("raider_critical"), 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -79,6 +81,7 @@ public class Raider extends Monster implements AttackAnimationMob {
     private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
 
     public final AnimationState idleAnimationState = new AnimationState();
+    private boolean bouncer;
     public final AnimationState attackAnimationState = new AnimationState();
     public final AnimationState criticalAnimationState = new AnimationState();
     public final AnimationState rangedAnimationState = new AnimationState();
@@ -151,7 +154,22 @@ public class Raider extends Monster implements AttackAnimationMob {
         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
 
-    private void updateNightLight() {
+    public boolean isBouncer() {
+        return this.bouncer;
+    }
+
+    public void setBouncer(boolean bouncer) {
+        this.bouncer = bouncer;
+        if (bouncer) {
+            this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.LANTERN));
+            this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        }
+    }
+
+    protected void updateNightLight() {
+        if (this.bouncer) {
+            return;
+        }
         ItemStack light = NightSkirmish.isNight(this.level()) ? new ItemStack((this.getUUID().getLeastSignificantBits() & 1L) == 0L ? ObjectRegistry.TORCH.get() : Items.LANTERN) : ItemStack.EMPTY;
         if (!ItemStack.isSameItem(this.getOffhandItem(), light)) {
             this.setItemSlot(EquipmentSlot.OFFHAND, light);
@@ -253,10 +271,19 @@ public class Raider extends Monster implements AttackAnimationMob {
         setHidden(false);
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 1.0D, this.getZ(), 16, 0.3D, 0.6D, 0.3D, 0.02D);
-            serverLevel.playSound(null, this.blockPosition(), SoundEvents.VINDICATOR_CELEBRATE, SoundSource.HOSTILE, 1.0F, 1.0F);
+            serverLevel.broadcastEntityEvent(this, REVEAL_EVENT);
         }
         if (target != null && !(target instanceof Player player && (player.isCreative() || player.isSpectator()))) {
             this.setTarget(target);
+        }
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == REVEAL_EVENT) {
+            OccludedSounds.play(this, SoundEvents.VINDICATOR_CELEBRATE, SoundSource.HOSTILE, 1.0F, 1.0F);
+        } else {
+            super.handleEntityEvent(id);
         }
     }
 
@@ -395,6 +422,7 @@ public class Raider extends Monster implements AttackAnimationMob {
         tag.putBoolean("PatrolLeader", patrolLeader);
         tag.putBoolean("Prowler", prowler);
         tag.putBoolean("SignalFlareUsed", signalFlareUsed);
+        tag.putBoolean("Bouncer", this.bouncer);
         if (patrolLeaderId != null) {
             tag.putUUID("PatrolLeaderId", patrolLeaderId);
         }
@@ -410,6 +438,7 @@ public class Raider extends Monster implements AttackAnimationMob {
         patrolLeader = tag.getBoolean("PatrolLeader");
         prowler = tag.getBoolean("Prowler");
         signalFlareUsed = tag.getBoolean("SignalFlareUsed");
+        this.bouncer = tag.getBoolean("Bouncer");
         patrolLeaderId = tag.hasUUID("PatrolLeaderId") ? tag.getUUID("PatrolLeaderId") : null;
         patrolTarget = NbtUtils.readBlockPos(tag, "PatrolTarget").orElse(null);
     }

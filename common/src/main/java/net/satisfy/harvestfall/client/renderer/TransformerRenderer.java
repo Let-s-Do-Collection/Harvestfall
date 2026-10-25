@@ -1,0 +1,81 @@
+package net.satisfy.harvestfall.client.renderer;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+import net.satisfy.harvestfall.Harvestfall;
+import net.satisfy.harvestfall.client.sound.TransformerSoundInstance;
+import net.satisfy.harvestfall.core.block.TransformerBlock;
+import net.satisfy.harvestfall.core.block.entity.TransformerBlockEntity;
+
+@Environment(EnvType.CLIENT)
+public class TransformerRenderer implements BlockEntityRenderer<TransformerBlockEntity> {
+    private static final float SHAKE = 0.25F / 16.0F;
+    private static final float NEEDLE_REST = -50.0F;
+    private static final float NEEDLE_SWING = 100.0F;
+
+    public TransformerRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    @Override
+    public void render(TransformerBlockEntity transformer, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+        if (transformer.getLevel() == null) {
+            return;
+        }
+        BlockState state = transformer.getBlockState();
+        long gameTime = transformer.getLevel().getGameTime();
+        float time = gameTime + partialTick;
+        boolean active = transformer.isActive();
+        if (active) {
+            TransformerSoundInstance.ensurePlaying(transformer);
+        }
+
+        poseStack.pushPose();
+        if (active) {
+            poseStack.translate(Mth.sin(time * 2.9F) * SHAKE, Math.abs(Mth.sin(time * 4.3F)) * SHAKE * 0.5F, Mth.cos(time * 3.7F) * SHAKE);
+        }
+        BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
+        dispatcher.getModelRenderer().renderModel(poseStack.last(), buffer.getBuffer(RenderType.cutout()), state, dispatcher.getBlockModel(state), 1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
+
+        poseStack.translate(0.5D, 0.0D, 0.5D);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.getValue(TransformerBlock.FACING).toYRot()));
+        poseStack.translate(-0.5D, 0.0D, -0.5D);
+        poseStack.translate(9.0D / 16.0D, 6.5D / 16.0D, 0.94D / 16.0D);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-(NEEDLE_REST + NEEDLE_SWING * transformer.getNeedle(gameTime, partialTick))));
+        renderNeedle(poseStack, buffer, packedLight);
+        poseStack.popPose();
+    }
+
+    private static void renderNeedle(PoseStack poseStack, MultiBufferSource buffer, int light) {
+        TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(Harvestfall.identifier("block/transformer"));
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
+        PoseStack.Pose pose = poseStack.last();
+        float half = 0.5F / 16.0F;
+        float length = 5.5F / 16.0F;
+        float u0 = sprite.getU(1.0F / 16.0F);
+        float u1 = sprite.getU(2.0F / 16.0F);
+        float v0 = sprite.getV(0.0F);
+        float v1 = sprite.getV(6.0F / 16.0F);
+        vertex(consumer, pose, half, 0.0F, u0, v1, light);
+        vertex(consumer, pose, -half, 0.0F, u1, v1, light);
+        vertex(consumer, pose, -half, length, u1, v0, light);
+        vertex(consumer, pose, half, length, u0, v0, light);
+    }
+
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float u, float v, int light) {
+        consumer.addVertex(pose, x, y, 0.0F).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0.0F, 0.0F, -1.0F);
+    }
+}

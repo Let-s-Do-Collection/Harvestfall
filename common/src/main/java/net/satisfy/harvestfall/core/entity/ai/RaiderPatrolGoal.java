@@ -6,7 +6,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.satisfy.harvestfall.core.entity.Raider;
-import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
+import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;

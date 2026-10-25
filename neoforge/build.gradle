@@ -56,6 +56,7 @@ dependencies {
 
     modCompileOnlyApi("maven.modrinth:embeddium:0.3.31+mc1.20.1")
     modCompileOnlyApi("maven.modrinth:oculus:1.20.1-1.7.0")
+    modLocalRuntime("maven.modrinth:worldedit:WTAFvuRx")
 
     include(modImplementation("net.satisfy.foundation:foundation-neoforge:${rootProject.foundation_version}") { transitive = false })
 }

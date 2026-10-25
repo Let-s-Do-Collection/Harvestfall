@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/redstone_dust_side_alt",
+  "textures": {
+    "particle": "harvestfall:block/redstone_cable_dot",
+    "overlay": "harvestfall:block/redstone_cable_overlay",
+    "line": "harvestfall:block/redstone_cable_line0"
+  }
+}

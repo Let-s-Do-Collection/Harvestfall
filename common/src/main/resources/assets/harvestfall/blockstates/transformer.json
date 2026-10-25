@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestfall:block/transformer"
+    },
+    "facing=east": {
+      "model": "harvestfall:block/transformer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestfall:block/transformer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestfall:block/transformer",
+      "y": 270
+    }
+  }
+}

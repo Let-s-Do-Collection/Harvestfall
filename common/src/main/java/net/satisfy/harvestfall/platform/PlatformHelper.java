@@ -74,6 +74,56 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static int getBigCheeseWarningTime() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBigCheeseSteamDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBigCheeseSprayInterval() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBigCheeseSprayDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBigCheeseMinRavers() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBigCheeseMaxRavers() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBigCheeseAfterhourHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBigCheeseShockDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBigCheeseShockDuration() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBigCheeseSpeakerDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static boolean isHarvestersEnabled() {
         throw new AssertionError();
     }
@@ -154,6 +204,31 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static float getIronwardenPatrolChance() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static float getIronwardenBlockChance() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getIronwardenHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getIronwardenAttackDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getIronwardenArmor() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static int getCinderraiderHealth() {
         throw new AssertionError();
     }
@@ -199,6 +274,16 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static int getBigCheeseHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getBigCheeseArmor() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static boolean showSettlersBowlInfo() {
         throw new AssertionError();
     }
@@ -234,6 +319,11 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static boolean showSpotlightInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static int getBleedingEffectDuration() {
         throw new AssertionError();
     }
@@ -260,6 +350,56 @@ public class PlatformHelper {
 
     @ExpectPlatform
     public static double getHarvestfallStewSaturation() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getTransformerRange() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isTransformerOverloadEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getTransformerMaxLoad() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getTransformerOverloadDuration() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isTransformerLightningEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getTransformerOverchargeDuration() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static double getTransformerOverchargeMultiplier() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showTransformerInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getWarningLightRange() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showWarningLightInfo() {
         throw new AssertionError();
     }
 }

@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.satisfy.harvestfall.core.block.HayPileBlock;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
-import net.satisfy.harvestfall.core.world.surface.HarvestfallRoadLayer;
+import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 
 public class FieldHayPileFeature extends Feature<NoneFeatureConfiguration> {
     private static final int TRIES = 2;
