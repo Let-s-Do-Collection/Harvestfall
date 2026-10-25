@@ -1,0 +1,30 @@
+{
+  "parent": "harvestfall:harvestfall/root",
+  "display": {
+    "icon": {
+      "id": "harvestfall:weathered_clue"
+    },
+    "title": {
+      "translate": "advancements.harvestfall.clue.title"
+    },
+    "description": {
+      "translate": "advancements.harvestfall.clue.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "h": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:weathered_clue"
+          }
+        ]
+      }
+    }
+  }
+}

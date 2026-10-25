@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "harvestfall:mesquite_leaves",
-    "harvestfall:hay_pile"
+    "harvestfall:sagebrush",
+    "harvestfall:hay_pile",
+    "harvestfall:hay_pile_carpet",
+    "harvestfall:hay_pile_block"
   ]
 }

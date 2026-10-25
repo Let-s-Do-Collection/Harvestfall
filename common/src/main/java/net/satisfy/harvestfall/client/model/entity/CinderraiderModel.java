@@ -29,6 +29,8 @@ public class CinderraiderModel<T extends Cinderraider> extends HierarchicalModel
     private final ModelPart head;
     private final ModelPart rightArm;
     private final ModelPart leftArm;
+    private final ModelPart rightLeg;
+    private final ModelPart leftLeg;
 
     public CinderraiderModel(ModelPart root) {
         this.root = root;
@@ -37,6 +39,8 @@ public class CinderraiderModel<T extends Cinderraider> extends HierarchicalModel
         this.head = this.body.getChild("head");
         this.rightArm = this.body.getChild("RightArm");
         this.leftArm = this.body.getChild("LeftArm");
+        this.rightLeg = this.body.getChild("RightLeg");
+        this.leftLeg = this.body.getChild("LeftLeg");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -67,11 +71,22 @@ public class CinderraiderModel<T extends Cinderraider> extends HierarchicalModel
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
         if (!entity.isBusy()) {
-            this.animateWalk(RaiderAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 2.5F);
+            this.animateWalk(RaiderAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 2.2F);
         }
         this.animate(entity.idleAnimationState, RaiderAnimation.idle, ageInTicks, 1.0F);
-        this.animate(entity.castAnimationState, CinderraiderAnimation.cast, ageInTicks, 1.0F);
-        this.animate(entity.ringAnimationState, CinderraiderAnimation.ring, ageInTicks, 1.0F);
+        float actionTime = entity.getActionTicks() + ageInTicks - entity.tickCount;
+        if (entity.isCasting() && entity.isHealer()) {
+            CinderraiderPoses.heal(actionTime, this.waist, this.head, this.rightArm, this.leftArm);
+        } else if (entity.isCasting()) {
+            CinderraiderPoses.cast(actionTime, headPitch, netHeadYaw, this.waist, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        } else if (entity.getAction() == Cinderraider.ACTION_RING) {
+            CinderraiderPoses.ring(actionTime, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        }
+        if (!entity.isBusy()) {
+            Gait.caster(limbSwingAmount, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+            Gait.run(limbSwing, limbSwingAmount, 2.2F, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+            Gait.turn(entity, limbSwingAmount, this.body);
+        }
         if (entity.isCasting() && entity.getActionTicks() < Cinderraider.CAST_RELEASE_TICK) {
             float tremble = Mth.sin(ageInTicks * 2.6F) * 0.035F;
             this.rightArm.zRot += tremble;
@@ -79,6 +94,12 @@ public class CinderraiderModel<T extends Cinderraider> extends HierarchicalModel
         }
         this.head.yRot += netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot += headPitch * Mth.DEG_TO_RAD;
+        HitFlinch.apply(entity, ageInTicks - entity.tickCount, this.body, this.head, this.rightArm, this.leftArm);
+        float storm = StormPose.amount(entity, ageInTicks - entity.tickCount);
+        StormPose.hunch(storm, this.body, this.head);
+        if (!entity.isBusy()) {
+            StormPose.shieldEyes(storm, ageInTicks, this.leftArm);
+        }
     }
 
     @Override

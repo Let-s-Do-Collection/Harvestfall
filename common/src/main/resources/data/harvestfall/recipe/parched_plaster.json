@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "harvestfall:parched_loam_ball"
+    },
+    {
+      "item": "harvestfall:parched_loam_ball"
+    },
+    {
+      "tag": "minecraft:sand"
+    },
+    {
+      "item": "minecraft:wheat"
+    }
+  ],
+  "result": {
+    "id": "harvestfall:parched_plaster",
+    "count": 2
+  }
+}

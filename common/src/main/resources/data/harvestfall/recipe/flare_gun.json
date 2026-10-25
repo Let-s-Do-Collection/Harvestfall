@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PPF",
+    "  W"
+  ],
+  "key": {
+    "P": {
+      "item": "harvestfall:rusty_plates"
+    },
+    "F": {
+      "item": "minecraft:fire_charge"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "harvestfall:flare_gun",
+    "count": 1
+  }
+}

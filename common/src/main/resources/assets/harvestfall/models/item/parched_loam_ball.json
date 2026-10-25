@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestfall:item/parched_loam_ball"
+  }
+}

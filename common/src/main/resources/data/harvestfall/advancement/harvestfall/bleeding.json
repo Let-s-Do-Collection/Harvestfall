@@ -1,0 +1,28 @@
+{
+  "parent": "harvestfall:harvestfall/kill_raider",
+  "display": {
+    "icon": {
+      "id": "harvestfall:battered_axe"
+    },
+    "title": {
+      "translate": "advancements.harvestfall.bleeding.title"
+    },
+    "description": {
+      "translate": "advancements.harvestfall.bleeding.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "e": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "harvestfall:bleeding": {}
+        }
+      }
+    }
+  }
+}

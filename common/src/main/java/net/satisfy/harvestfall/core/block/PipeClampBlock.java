@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.core.block;
 
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -140,5 +142,20 @@ public class PipeClampBlock extends Block {
 
     public Direction.Axis pipeAxis(BlockState state) {
         return state.getValue(PIPE) ? state.getValue(AXIS) : null;
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        BlockState rotated = state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        if (rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90) {
+            Direction.Axis axis = state.getValue(AXIS);
+            rotated = rotated.setValue(AXIS, axis == Direction.Axis.X ? Direction.Axis.Z : axis == Direction.Axis.Z ? Direction.Axis.X : axis);
+        }
+        return rotated;
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 }

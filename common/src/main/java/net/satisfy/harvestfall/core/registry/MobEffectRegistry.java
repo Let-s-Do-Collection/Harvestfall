@@ -8,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.effect.BleedingEffect;
+import net.satisfy.harvestfall.core.effect.ConcussedEffect;
 import net.satisfy.harvestfall.core.effect.StaggeredEffect;
 import net.satisfy.harvestfall.core.effect.ShockedEffect;
 
@@ -17,6 +18,7 @@ public class MobEffectRegistry {
     public static final RegistrySupplier<MobEffect> BLEEDING = MOB_EFFECTS.register("bleeding", BleedingEffect::new);
     public static final RegistrySupplier<MobEffect> STAGGERED = MOB_EFFECTS.register("staggered", StaggeredEffect::new);
     public static final RegistrySupplier<MobEffect> SHOCKED = MOB_EFFECTS.register("shocked", ShockedEffect::new);
+    public static final RegistrySupplier<MobEffect> CONCUSSED = MOB_EFFECTS.register("concussed", ConcussedEffect::new);
 
     public static Holder<MobEffect> holder(RegistrySupplier<MobEffect> effect) {
         return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect.get());

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "harvestfall:polished_caliche"
+  },
+  "result": {
+    "id": "harvestfall:caliche_brick_slab",
+    "count": 2
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "parent": "harvestfall:harvestfall/bleeding",
+  "display": {
+    "icon": {
+      "id": "harvestfall:battered_chestplate"
+    },
+    "title": {
+      "translate": "advancements.harvestfall.battered_armor.title"
+    },
+    "description": {
+      "translate": "advancements.harvestfall.battered_armor.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "h": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:battered_helmet"
+          },
+          {
+            "items": "harvestfall:battered_chestplate"
+          },
+          {
+            "items": "harvestfall:battered_leggings"
+          },
+          {
+            "items": "harvestfall:battered_boots"
+          }
+        ]
+      }
+    }
+  }
+}

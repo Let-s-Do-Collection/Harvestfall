@@ -1,0 +1,30 @@
+{
+  "parent": "harvestfall:harvestfall/kill_big_cheese",
+  "display": {
+    "icon": {
+      "id": "harvestfall:battered_banner"
+    },
+    "title": {
+      "translate": "advancements.harvestfall.battered_banner.title"
+    },
+    "description": {
+      "translate": "advancements.harvestfall.battered_banner.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "h": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:battered_banner"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@
 		"2": "harvestfall:block/parched_dirt",
 		"particle": "harvestfall:block/parched_dirt",
 		"dirt": "harvestfall:block/parched_dirt_path_side",
-		"top": "harvestfall:block/parched_dirt_path_top"
+		"top": "harvestfall:block/parched_dirt_path_top_0"
 	},
 	"elements": [
 		{

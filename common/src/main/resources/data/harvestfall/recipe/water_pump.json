@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "P",
+    "M",
+    "B"
+  ],
+  "key": {
+    "P": {
+      "item": "harvestfall:pipe"
+    },
+    "M": {
+      "item": "harvestfall:metal_block"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "harvestfall:water_pump",
+    "count": 1
+  }
+}

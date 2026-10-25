@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "harvestfall:mesquite_logs"
+    }
+  ],
+  "result": {
+    "id": "harvestfall:mesquite_planks",
+    "count": 4
+  }
+}

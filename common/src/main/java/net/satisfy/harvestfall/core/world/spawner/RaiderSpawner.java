@@ -2,6 +2,9 @@ package net.satisfy.harvestfall.core.world.spawner;
 
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -10,7 +13,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -24,7 +29,7 @@ import net.satisfy.harvestfall.core.entity.Raider;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
-import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.satisfy.harvestfall.core.world.weather.DustStorm;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.Nullable;
@@ -34,10 +39,10 @@ import java.util.List;
 import java.util.UUID;
 
 public final class RaiderSpawner {
-    private static final double PATROL_CHANCE = 0.6D;
+    private static final double PATROL_CHANCE = 0.75D;
     private static final double AMBUSH_CHANCE = 0.5D;
     private static final double HOMESTEAD_CHANCE = 0.5D;
-    private static final double PROWLER_CHANCE = 0.35D;
+    private static final double PROWLER_CHANCE = 0.45D;
     private static final double NIGHT_PROWLER_CHANCE = 0.6D;
     private static final double PROWLER_RANGE = 32.0D;
     private static final int PROWLER_MAX_DISTANCE = 48;
@@ -46,13 +51,15 @@ public final class RaiderSpawner {
     private static final int MAX_DISTANCE = 64;
     private static final int AMBUSH_MIN_DISTANCE = 24;
     private static final double CROWD_RANGE = 48.0D;
-    private static final int NIGHT_INTERVAL_DIVISOR = 3;
+    private static final double NIGHT_SPAWN_RATE = 2.1D;
+    private static final double NIGHT_CROWD_FACTOR = 1.4D;
     private static final int ATTEMPTS = 16;
     private static final int REINFORCEMENT_DELAY = 20 * 15;
     private static final int HORN_MIN_DELAY = 20 * 3;
     private static final int HORN_MAX_DELAY = 20 * 5;
     private static final double HORN_DISTANCE = 24.0D;
     private static final int REINFORCEMENT_RAIDERS = 2;
+    private static final int COURIER_ESCORTS = 4;
     private static final List<Reinforcement> REINFORCEMENTS = new ArrayList<>();
 
     private RaiderSpawner() {
@@ -64,8 +71,8 @@ public final class RaiderSpawner {
 
     private static void tick(ServerLevel level) {
         tickReinforcements(level);
-        boolean night = NightSkirmish.isNight(level) || DustStorm.isRaging(level);
-        int interval = Math.max(1, PlatformHelper.getRaiderSpawnInterval() / (night ? NIGHT_INTERVAL_DIVISOR : 1));
+        boolean night = HarvestBrawlStars.isNight(level) || DustStorm.isRaging(level);
+        int interval = Math.max(1, (int) Math.round(PlatformHelper.getRaiderSpawnInterval() / (night ? NIGHT_SPAWN_RATE : 1.0D)));
         if (level.dimension() != Level.OVERWORLD || level.getDifficulty() == Difficulty.PEACEFUL || level.getGameTime() % interval != 0) {
             return;
         }
@@ -98,7 +105,7 @@ public final class RaiderSpawner {
     private static boolean crowded(ServerLevel level, BlockPos center, boolean night) {
         AABB area = new AABB(center).inflate(CROWD_RANGE);
         int count = level.getEntitiesOfClass(Raider.class, area).size() + level.getEntitiesOfClass(Cinderraider.class, area).size();
-        return count >= (PlatformHelper.getRaiderMaxNearby() * (night ? 2 : 1));
+        return count >= Math.round(PlatformHelper.getRaiderMaxNearby() * (night ? NIGHT_CROWD_FACTOR : 1.0D));
     }
 
     private static void spawnPatrol(ServerLevel level, ServerPlayer player, RandomSource random) {
@@ -139,8 +146,8 @@ public final class RaiderSpawner {
     private static void spawnCourierEscort(ServerLevel level, BlockPos origin, RandomSource random) {
         Ironwarden leader = null;
         List<UUID> escorts = new ArrayList<>();
-        for (int i = 0; i < 2; i++) {
-            BlockPos spot = i == 0 ? origin : surface(level, origin.getX() + random.nextInt(5) - 2, origin.getZ() + random.nextInt(5) - 2);
+        for (int i = 0; i < COURIER_ESCORTS; i++) {
+            BlockPos spot = i == 0 ? origin : surface(level, origin.getX() + random.nextInt(7) - 3, origin.getZ() + random.nextInt(7) - 3);
             if (!canSpawnAt(level, spot)) {
                 continue;
             }
@@ -175,7 +182,16 @@ public final class RaiderSpawner {
         courier.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
         courier.setEscortLeaderId(leader.getUUID());
         escorts.forEach(courier::addEscort);
-        level.addFreshEntityWithPassengers(courier);
+        Horse horse = EntityType.HORSE.create(level);
+        if (horse == null) {
+            level.addFreshEntityWithPassengers(courier);
+            return;
+        }
+        horse.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, courier.getYRot(), 0.0F);
+        horse.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
+        Courier.equipHorse(horse);
+        courier.startRiding(horse, true);
+        level.addFreshEntityWithPassengers(horse);
     }
 
     private static List<HarvestfallRoadLayer.FarmGate> nearbyGates(ServerPlayer player) {
@@ -403,7 +419,19 @@ public final class RaiderSpawner {
 
     private static boolean canSpawnAt(ServerLevel level, BlockPos pos) {
         return level.hasChunkAt(pos) && level.getBiome(pos).is(HarvestfallBiomeKeys.HARVESTFALL)
-                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos.below()).isSolid();
+                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos.below()).isSolid() && !isTree(level.getBlockState(pos.below()));
+    }
+
+    private static boolean isTree(BlockState state) {
+        return state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES);
+    }
+
+    public static boolean isTreeSpawn(LevelAccessor level, double x, double y, double z, MobSpawnType type) {
+        if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION) {
+            return false;
+        }
+        BlockPos below = BlockPos.containing(x, y - 0.5D, z);
+        return isTree(level.getBlockState(below)) && level.getBiome(below).is(HarvestfallBiomeKeys.HARVESTFALL);
     }
 
     private static @Nullable Raider create(ServerLevel level, BlockPos pos) {

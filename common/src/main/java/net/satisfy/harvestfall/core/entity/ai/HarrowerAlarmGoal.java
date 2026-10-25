@@ -6,7 +6,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.satisfy.harvestfall.core.entity.Harrower;
-import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -36,7 +36,7 @@ public class HarrowerAlarmGoal extends Goal {
         this.suspect = this.mob.level().getNearestPlayer(this.mob.getX(), this.mob.getY(), this.mob.getZ(), SPOT_RANGE,
                 entity -> entity instanceof Player player && !player.isCreative() && !player.isSpectator() && !Harrower.isDisguised(player) && this.mob.hasLineOfSight(player));
         if (this.suspect == null) {
-            this.suspect = this.mob.level().getNearestEntity(Monster.class, TargetingConditions.forCombat().range(SPOT_RANGE).selector(entity -> NightSkirmish.isUndead(entity) && this.mob.hasLineOfSight(entity)),
+            this.suspect = this.mob.level().getNearestEntity(Monster.class, TargetingConditions.forCombat().range(SPOT_RANGE).selector(entity -> HarvestBrawlStars.isUndead(entity) && this.mob.hasLineOfSight(entity)),
                     this.mob, this.mob.getX(), this.mob.getY(), this.mob.getZ(), this.mob.getBoundingBox().inflate(SPOT_RANGE));
         }
         return this.suspect != null;

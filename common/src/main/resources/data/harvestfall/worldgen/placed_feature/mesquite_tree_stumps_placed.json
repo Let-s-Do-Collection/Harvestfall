@@ -2,8 +2,11 @@
   "feature": "harvestfall:mesquite_tree_stumps",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 17
+      "type": "harvestfall:grove_noise",
+      "scale": 0.012,
+      "threshold": 0.25,
+      "grove_chance": 0.2,
+      "sparse_chance": 0.03
     },
     {
       "type": "minecraft:in_square"

@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.satisfy.harvestfall.core.entity.ai.AnimationAttackGoal;
+import net.satisfy.harvestfall.core.registry.EnchantmentRegistry;
 import net.satisfy.foundation.entity.ai.AttackAnimationMob;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.client.sound.OccludedSounds;
@@ -57,7 +59,7 @@ import net.satisfy.harvestfall.core.registry.MobEffectRegistry;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
 import net.satisfy.harvestfall.core.util.TorchLight;
-import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -85,7 +87,8 @@ public class Raider extends Monster implements AttackAnimationMob {
     public final AnimationState attackAnimationState = new AnimationState();
     public final AnimationState criticalAnimationState = new AnimationState();
     public final AnimationState rangedAnimationState = new AnimationState();
-    public final AnimationState sneakAnimationState = new AnimationState();
+    private float sneak;
+    private float prevSneak;
 
     private static final double PATROL_REGROUP_RANGE = 24.0D;
     private static final double PATROL_DESPAWN_DISTANCE = 16384.0D;
@@ -170,7 +173,7 @@ public class Raider extends Monster implements AttackAnimationMob {
         if (this.bouncer) {
             return;
         }
-        ItemStack light = NightSkirmish.isNight(this.level()) ? new ItemStack((this.getUUID().getLeastSignificantBits() & 1L) == 0L ? ObjectRegistry.TORCH.get() : Items.LANTERN) : ItemStack.EMPTY;
+        ItemStack light = HarvestBrawlStars.isNight(this.level()) ? new ItemStack((this.getUUID().getLeastSignificantBits() & 1L) == 0L ? ObjectRegistry.TORCH.get() : Items.LANTERN) : ItemStack.EMPTY;
         if (!ItemStack.isSameItem(this.getOffhandItem(), light)) {
             this.setItemSlot(EquipmentSlot.OFFHAND, light);
             this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
@@ -204,7 +207,12 @@ public class Raider extends Monster implements AttackAnimationMob {
         this.attackAnimationState.animateWhen(action == ACTION_ATTACK, this.tickCount);
         this.criticalAnimationState.animateWhen(action == ACTION_CRITICAL, this.tickCount);
         this.rangedAnimationState.animateWhen(action == ACTION_RANGED, this.tickCount);
-        this.sneakAnimationState.animateWhen(hidden, this.tickCount);
+        this.prevSneak = this.sneak;
+        this.sneak += ((hidden ? 1.0F : 0.0F) - this.sneak) * 0.15F;
+    }
+
+    public float getSneak(float partialTick) {
+        return Mth.lerp(partialTick, this.prevSneak, this.sneak);
     }
 
     @Override
@@ -294,7 +302,7 @@ public class Raider extends Monster implements AttackAnimationMob {
 
     @Override
     public boolean isInvisibleTo(Player player) {
-        if (isHidden() && (player.isCreative() || player.isSpectator() || this.distanceToSqr(player) < SHIMMER_RANGE * SHIMMER_RANGE)) {
+        if (isHidden() && (EnchantmentRegistry.hasTruesight(player) || player.isCreative() || player.isSpectator() || this.distanceToSqr(player) < SHIMMER_RANGE * SHIMMER_RANGE)) {
             return false;
         }
         return super.isInvisibleTo(player);
@@ -302,7 +310,7 @@ public class Raider extends Monster implements AttackAnimationMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (NightSkirmish.isPillager(source.getEntity())) {
+        if (HarvestBrawlStars.isPillager(source.getEntity())) {
             return false;
         }
         boolean hurt = super.hurt(source, amount);
@@ -460,6 +468,6 @@ public class Raider extends Monster implements AttackAnimationMob {
 
     @Override
     public boolean isAlliedTo(@NotNull Entity entity) {
-        return NightSkirmish.isPillager(entity) || super.isAlliedTo(entity);
+        return HarvestBrawlStars.isPillager(entity) || super.isAlliedTo(entity);
     }
 }

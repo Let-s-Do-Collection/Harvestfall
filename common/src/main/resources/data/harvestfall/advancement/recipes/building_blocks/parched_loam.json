@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:parched_loam"
+      }
+    },
+    "has_parched_loam_ball": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:parched_loam_ball"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_parched_loam_ball"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:parched_loam"
+    ]
+  }
+}

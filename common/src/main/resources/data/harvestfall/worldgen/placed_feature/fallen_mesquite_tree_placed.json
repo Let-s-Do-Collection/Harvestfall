@@ -2,12 +2,11 @@
   "feature": "harvestfall:fallen_mesquite_tree",
   "placement": [
     {
-      "type": "count",
-      "count": 1
-    },
-    {
-      "type": "rarity_filter",
-      "chance": 28
+      "type": "harvestfall:grove_noise",
+      "scale": 0.012,
+      "threshold": 0.25,
+      "grove_chance": 0.12,
+      "sparse_chance": 0.015
     },
     {
       "type": "minecraft:in_square"

@@ -11,6 +11,7 @@ import net.satisfy.harvestfall.Harvestfall;
 public class SoundEventRegistry {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Harvestfall.MOD_ID, Registries.SOUND_EVENT);
 
+    public static final RegistrySupplier<SoundEvent> AMBIENT_HARVESTFALL_LOOP = create("ambient.harvestfall.loop");
     public static final RegistrySupplier<SoundEvent> MUSIC_HARVESTFALL = create("music.harvestfall");
     public static final RegistrySupplier<SoundEvent> MUSIC_BIG_CHEESE = create("music.big_cheese");
     public static final RegistrySupplier<SoundEvent> MUSIC_BIG_CHEESE_BASS = create("music.big_cheese_bass");

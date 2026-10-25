@@ -1,6 +1,7 @@
 package net.satisfy.harvestfall.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -30,6 +32,12 @@ public class WindmillBearingRenderer implements BlockEntityRenderer<WindmillBear
         BlockState bearingState = bearing.getBlockState();
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
+        if (bearing.isRunning() && bearing.getLevel() != null) {
+            float time = bearing.getLevel().getGameTime() + partialTick;
+            float strength = Mth.clamp((bearing.getSpeed() - 1.5F) / 4.5F, 0.0F, 1.0F);
+            float wobble = strength * (Mth.sin(time * 0.9F) + 0.5F * Mth.sin(time * 2.3F + 1.1F)) * 0.6F;
+            poseStack.mulPose((facing.getAxis().isHorizontal() ? Axis.YP : Axis.XP).rotationDegrees(wobble));
+        }
         poseStack.mulPose(WindmillBearingBlockEntity.rotation(facing, bearing.getAngle(partialTick)));
         poseStack.pushPose();
         poseStack.translate(-0.5F, -0.5F, -0.5F);

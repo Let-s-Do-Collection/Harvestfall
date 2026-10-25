@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "harvestfall:mossy_caliche_bricks"
+  },
+  "result": {
+    "id": "harvestfall:mossy_caliche_brick_slab",
+    "count": 2
+  }
+}

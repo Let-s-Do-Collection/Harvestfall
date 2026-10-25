@@ -1,0 +1,28 @@
+{
+  "parent": "harvestfall:harvestfall/root",
+  "display": {
+    "icon": {
+      "id": "harvestfall:harvestfall_stew"
+    },
+    "title": {
+      "translate": "advancements.harvestfall.stew.title"
+    },
+    "description": {
+      "translate": "advancements.harvestfall.stew.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "harvestfall:harvestfall_stew"
+        }
+      }
+    }
+  }
+}

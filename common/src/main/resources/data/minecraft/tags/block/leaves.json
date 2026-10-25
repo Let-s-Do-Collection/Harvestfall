@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "harvestfall:mesquite_leaves"
+    "harvestfall:mesquite_leaves",
+    "harvestfall:sagebrush"
   ]
 }

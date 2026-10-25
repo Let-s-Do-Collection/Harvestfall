@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.core.block;
 
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -88,10 +90,30 @@ public class HarvestBellBlock extends BaseEntityBlock {
 
     @Override
     protected @NotNull InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.getBlockEntity(pos) instanceof HarvestBellBlockEntity bell && bell.ring(level, pos)) {
+        Direction face = hit.getDirection();
+        Direction push = face.getAxis().isHorizontal() ? face.getOpposite() : player.getDirection();
+        if (level.getBlockEntity(pos) instanceof HarvestBellBlockEntity bell && bell.ring(level, pos, push)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof HarvestBellBlockEntity bell) {
+            bell.updatePower(level, pos, level.hasNeighborSignal(pos), state.getValue(FACING).getOpposite());
+        }
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof HarvestBellBlockEntity bell ? bell.getComparatorSignal() : 0;
     }
 
     @Override
@@ -113,5 +135,15 @@ public class HarvestBellBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return createTickerHelper(type, EntityTypeRegistry.HARVEST_BELL.get(), HarvestBellBlockEntity::tick);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 }

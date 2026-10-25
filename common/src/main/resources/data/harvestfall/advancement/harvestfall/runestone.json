@@ -1,0 +1,57 @@
+{
+  "parent": "harvestfall:harvestfall/kill_cinderraider",
+  "display": {
+    "icon": {
+      "id": "harvestfall:raidbreaker_runestone"
+    },
+    "title": {
+      "translate": "advancements.harvestfall.runestone.title"
+    },
+    "description": {
+      "translate": "advancements.harvestfall.runestone.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sundering": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:sundering_runestone"
+          }
+        ]
+      }
+    },
+    "gearbreaker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:gearbreaker_runestone"
+          }
+        ]
+      }
+    },
+    "raidbreaker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:raidbreaker_runestone"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sundering",
+      "gearbreaker",
+      "raidbreaker"
+    ]
+  ]
+}

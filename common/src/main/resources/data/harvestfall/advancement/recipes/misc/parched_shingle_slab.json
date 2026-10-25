@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:parched_shingle_slab"
+      }
+    },
+    "has_parched_shingles": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:parched_shingles"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_parched_shingles"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:parched_shingle_slab"
+    ]
+  }
+}

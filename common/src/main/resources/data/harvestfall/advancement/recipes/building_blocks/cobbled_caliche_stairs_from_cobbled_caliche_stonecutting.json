@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:cobbled_caliche_stairs_from_cobbled_caliche_stonecutting"
+      }
+    },
+    "has_cobbled_caliche": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:cobbled_caliche"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cobbled_caliche"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:cobbled_caliche_stairs_from_cobbled_caliche_stonecutting"
+    ]
+  }
+}

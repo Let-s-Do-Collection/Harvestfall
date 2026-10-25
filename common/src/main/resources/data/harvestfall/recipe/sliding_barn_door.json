@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_door",
+  "pattern": [
+    "##",
+    "#N",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:mesquite_planks"
+    },
+    "N": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "harvestfall:sliding_barn_door"
+  }
+}

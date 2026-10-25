@@ -9,6 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
+import net.satisfy.harvestfall.core.item.ChampagneBottleItem;
 import net.satisfy.harvestfall.core.item.FlareGunItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,7 +31,25 @@ public class ItemInHandRendererMixin {
         float side = right ? 1.0F : -1.0F;
 
         poseStack.translate(-0.12F * side * strength, 0.3F * strength - 0.06F * recoil, 0.1F * recoil);
-        poseStack.mulPose(Axis.XP.rotationDegrees(65.0F * strength - 15.0F * recoil));
+        poseStack.mulPose(Axis.XP.rotationDegrees(15.0F * strength - 15.0F * recoil));
         poseStack.mulPose(Axis.ZP.rotationDegrees(-8.0F * side * strength));
+    }
+
+    @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
+    private void harvestfall_champagneShake(AbstractClientPlayer player, float partialTick, float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress, PoseStack poseStack, MultiBufferSource buffer, int light, CallbackInfo ci) {
+        if (!(stack.getItem() instanceof ChampagneBottleItem) || !player.isUsingItem() || player.getUsedItemHand() != hand) {
+            return;
+        }
+        float ticks = player.getTicksUsingItem() + partialTick;
+        float raise = Mth.clamp(ticks / 6.0F, 0.0F, 1.0F);
+        float shake = ChampagneBottleItem.shake(player, partialTick);
+        boolean right = (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
+        float side = right ? 1.0F : -1.0F;
+        float speed = 1.2F + 1.4F * shake;
+        float jitter = 0.03F + 0.05F * shake;
+
+        poseStack.translate(-0.1F * side * raise + Mth.sin(ticks * speed * 1.3F) * jitter * 0.5F, 0.15F * raise + Mth.sin(ticks * speed) * jitter, 0.0F);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-10.0F * side * raise + Mth.sin(ticks * speed) * (6.0F + 10.0F * shake)));
+        poseStack.mulPose(Axis.XP.rotationDegrees(Mth.cos(ticks * speed * 0.9F) * 4.0F * shake));
     }
 }

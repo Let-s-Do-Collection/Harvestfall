@@ -24,9 +24,9 @@
 		},
 		{
 			"name": "North",
-			"from": [0, 0, -4],
-			"to": [16, 0, 0],
-			"rotation": {"angle": 0, "axis": "y", "origin": [0, 0, -4]},
+			"from": [0, 0.1, -4],
+			"to": [16, 0.1, 0],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 0.1, -4]},
 			"faces": {
 				"north": {"uv": [0, 8, 8, 10], "texture": "#1"},
 				"east": {"uv": [0, 10, 8, 8], "texture": "#1"},
@@ -38,9 +38,9 @@
 		},
 		{
 			"name": "East",
-			"from": [16, 0, 0],
-			"to": [20, 0, 16],
-			"rotation": {"angle": 0, "axis": "y", "origin": [20, 0, 0]},
+			"from": [16, 0.1, 0],
+			"to": [20, 0.1, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [20, 0.1, 0]},
 			"faces": {
 				"north": {"uv": [0, 10, 8, 8], "texture": "#1"},
 				"east": {"uv": [0, 8, 8, 10], "texture": "#1"},
@@ -52,9 +52,9 @@
 		},
 		{
 			"name": "South",
-			"from": [0, 0, 16],
-			"to": [16, 0, 20],
-			"rotation": {"angle": 0, "axis": "y", "origin": [16, 0, 20]},
+			"from": [0, 0.1, 16],
+			"to": [16, 0.1, 20],
+			"rotation": {"angle": 0, "axis": "y", "origin": [16, 0.1, 20]},
 			"faces": {
 				"north": {"uv": [0, 8, 8, 10], "texture": "#1"},
 				"east": {"uv": [0, 10, 8, 8], "texture": "#1"},
@@ -66,25 +66,58 @@
 		},
 		{
 			"name": "West",
-			"from": [-4, 0, 0],
-			"to": [0, 0, 16],
-			"rotation": {"angle": 0, "axis": "y", "origin": [-4, 0, 16]},
+			"from": [-4, 0.1, 0],
+			"to": [0, 0.1, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [-4, 0.1, 16]},
 			"faces": {
 				"up": {"uv": [0, 11, 16, 7], "rotation": 270, "texture": "#3"},
 				"down": {"uv": [0, 11, 16, 7], "rotation": 270, "texture": "#3"}
 			}
 		}
 	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [75, 45, 0],
+			"translation": [0, 2.5, 0],
+			"scale": [0.375, 0.375, 0.375]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [75, 45, 0],
+			"translation": [0, 2.5, 0],
+			"scale": [0.375, 0.375, 0.375]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 45, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, -135, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"ground": {
+			"translation": [0, 3, 0],
+			"scale": [0.25, 0.25, 0.25]
+		},
+		"gui": {
+			"rotation": [30, -135, 0],
+			"scale": [0.625, 0.625, 0.625]
+		},
+		"fixed": {
+			"scale": [0.5, 0.5, 0.5]
+		}
+	},
 	"groups": [
 		{
 			"name": "hay_pile",
 			"origin": [8, 8, 8],
+			"scope": 0,
 			"color": 0,
 			"children": [
 				0,
 				{
 					"name": "Floor",
 					"origin": [8, 8, 8],
+					"scope": 0,
 					"color": 0,
 					"children": [1, 2, 3, 4]
 				}

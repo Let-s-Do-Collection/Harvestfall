@@ -44,8 +44,16 @@ public class TransformerRenderer implements BlockEntityRenderer<TransformerBlock
         }
 
         poseStack.pushPose();
-        if (active) {
-            poseStack.translate(Mth.sin(time * 2.9F) * SHAKE, Math.abs(Mth.sin(time * 4.3F)) * SHAKE * 0.5F, Mth.cos(time * 3.7F) * SHAKE);
+        float shake = transformer.getShake(partialTick) * SHAKE;
+        poseStack.translate(Mth.sin(time * 2.9F) * shake + transformer.getJoltX(partialTick) * SHAKE, Math.abs(Mth.sin(time * 4.3F)) * shake * 0.5F, Mth.cos(time * 3.7F) * shake + transformer.getJoltZ(partialTick) * SHAKE);
+        float danger = transformer.getDanger(partialTick);
+        if (danger > 0.01F) {
+            float beat = transformer.getHeartbeat(partialTick) % 1.0F;
+            float thump = bump(beat, 0.0F) + 0.6F * bump(beat, 0.22F) + bump(beat, 1.0F);
+            float scale = 1.0F + 0.07F * danger * thump;
+            poseStack.translate(0.5F, 0.0F, 0.5F);
+            poseStack.scale(scale, scale, scale);
+            poseStack.translate(-0.5F, 0.0F, -0.5F);
         }
         BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
         dispatcher.getModelRenderer().renderModel(poseStack.last(), buffer.getBuffer(RenderType.cutout()), state, dispatcher.getBlockModel(state), 1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
@@ -54,9 +62,14 @@ public class TransformerRenderer implements BlockEntityRenderer<TransformerBlock
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.getValue(TransformerBlock.FACING).toYRot()));
         poseStack.translate(-0.5D, 0.0D, -0.5D);
         poseStack.translate(9.0D / 16.0D, 6.5D / 16.0D, 0.94D / 16.0D);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-(NEEDLE_REST + NEEDLE_SWING * transformer.getNeedle(gameTime, partialTick))));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-(NEEDLE_REST + NEEDLE_SWING * transformer.getNeedle(partialTick))));
         renderNeedle(poseStack, buffer, packedLight);
         poseStack.popPose();
+    }
+
+    private static float bump(float value, float center) {
+        float d = (value - center) / 0.06F;
+        return (float) Math.exp(-d * d);
     }
 
     private static void renderNeedle(PoseStack poseStack, MultiBufferSource buffer, int light) {

@@ -1,0 +1,30 @@
+{
+  "parent": "harvestfall:harvestfall/torn_clues",
+  "display": {
+    "icon": {
+      "id": "harvestfall:cellar_key"
+    },
+    "title": {
+      "translate": "advancements.harvestfall.cellar_key.title"
+    },
+    "description": {
+      "translate": "advancements.harvestfall.cellar_key.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "h": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:cellar_key"
+          }
+        ]
+      }
+    }
+  }
+}

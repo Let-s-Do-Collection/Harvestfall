@@ -101,8 +101,7 @@ public class BigCheeseAnimation {
             new Keyframe(0.3106F, KeyframeAnimations.degreeVec(-8.9705F, -18.742F, -9.6458F), AnimationChannel.Interpolations.CATMULLROM),
             new Keyframe(0.6211F, KeyframeAnimations.degreeVec(-27.1423F, -4.599F, -8.8893F), AnimationChannel.Interpolations.CATMULLROM),
             new Keyframe(0.9317F, KeyframeAnimations.degreeVec(-5.8639F, 0.4801F, -12.579F), AnimationChannel.Interpolations.CATMULLROM),
-            new Keyframe(1.2422F, KeyframeAnimations.degreeVec(15.2528F, -14.3353F, -14.2078F), AnimationChannel.Interpolations.CATMULLROM),
-            new Keyframe(2.4845F, KeyframeAnimations.degreeVec(0.0F, 0.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM)
+            new Keyframe(1.2422F, KeyframeAnimations.degreeVec(15.2528F, -14.3353F, -14.2078F), AnimationChannel.Interpolations.CATMULLROM)
         ))
         .build();
 

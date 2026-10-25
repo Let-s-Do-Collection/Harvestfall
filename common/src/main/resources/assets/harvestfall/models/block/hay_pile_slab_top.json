@@ -1,4 +1,6 @@
 {
+	"format_version": "26.3",
+	"credit": "Made by Satisfy",
 	"textures": {
 		"0": "harvestfall:block/hay_pile_side",
 		"1": "harvestfall:block/hay_pile_top",
@@ -10,7 +12,7 @@
 			"name": "block",
 			"from": [0, 8, 0],
 			"to": [16, 16, 16],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [0, 8, 0]},
 			"faces": {
 				"north": {"uv": [0, 0, 16, 8], "texture": "#0"},
@@ -22,10 +24,10 @@
 			}
 		},
 		{
-			"name": "layer 1",
-			"from": [0, 14.82843, -1.17157],
-			"to": [16, 14.82843, 2.82843],
-			"rotation": {"angle": -45, "axis": "x", "origin": [8, 12, 0]},
+			"name": "layer 2",
+			"from": [0, 9, -4],
+			"to": [16, 9, 0],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 12, 3]},
 			"faces": {
 				"up": {"uv": [0, 11, 16, 7], "texture": "#2"},
 				"down": {"uv": [0, 7, 16, 11], "texture": "#2"}
@@ -33,19 +35,19 @@
 		},
 		{
 			"name": "layer 2",
-			"from": [0, 10.5, -7],
-			"to": [16, 10.5, -3],
-			"rotation": {"angle": -45, "axis": "x", "origin": [8, 13.5, 0]},
+			"from": [0, 15, -4],
+			"to": [16, 15, 0],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 18, 3]},
 			"faces": {
 				"up": {"uv": [0, 11, 16, 7], "texture": "#2"},
 				"down": {"uv": [0, 7, 16, 11], "texture": "#2"}
 			}
 		},
 		{
-			"name": "layer 1",
-			"from": [13.17157, 14.82843, 0],
-			"to": [17.17157, 14.82843, 16],
-			"rotation": {"angle": -45, "axis": "z", "origin": [16, 12, 8]},
+			"name": "layer 2",
+			"from": [16, 9, 0],
+			"to": [20, 9, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [13, 12, 8]},
 			"faces": {
 				"up": {"uv": [0, 7, 16, 11], "rotation": 270, "texture": "#2"},
 				"down": {"uv": [0, 7, 16, 11], "rotation": 270, "texture": "#2"}
@@ -53,9 +55,9 @@
 		},
 		{
 			"name": "layer 2",
-			"from": [19, 10.5, 0],
-			"to": [23, 10.5, 16],
-			"rotation": {"angle": -45, "axis": "z", "origin": [16, 13.5, 8]},
+			"from": [16, 15, 0],
+			"to": [20, 15, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [13, 18, 8]},
 			"faces": {
 				"up": {"uv": [0, 7, 16, 11], "rotation": 270, "texture": "#2"},
 				"down": {"uv": [0, 7, 16, 11], "rotation": 270, "texture": "#2"}
@@ -63,19 +65,9 @@
 		},
 		{
 			"name": "layer 1",
-			"from": [0, 14.82843, 13.17157],
-			"to": [16, 14.82843, 17.17157],
-			"rotation": {"angle": 45, "axis": "x", "origin": [8, 12, 16]},
-			"faces": {
-				"up": {"uv": [0, 7, 16, 11], "texture": "#2"},
-				"down": {"uv": [0, 11, 16, 7], "texture": "#2"}
-			}
-		},
-		{
-			"name": "layer 2",
-			"from": [0, 10.5, 19],
-			"to": [16, 10.5, 23],
-			"rotation": {"angle": 45, "axis": "x", "origin": [8, 13.5, 16]},
+			"from": [0, 9, 16],
+			"to": [16, 9, 20],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 6.17157, 18.82843]},
 			"faces": {
 				"up": {"uv": [0, 7, 16, 11], "texture": "#2"},
 				"down": {"uv": [0, 11, 16, 7], "texture": "#2"}
@@ -83,19 +75,29 @@
 		},
 		{
 			"name": "layer 1",
-			"from": [-1.17157, 14.82843, 0],
-			"to": [2.82843, 14.82843, 16],
-			"rotation": {"angle": 45, "axis": "z", "origin": [0, 12, 8]},
+			"from": [0, 15, 16],
+			"to": [16, 15, 20],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 12.17157, 18.82843]},
+			"faces": {
+				"up": {"uv": [0, 7, 16, 11], "texture": "#2"},
+				"down": {"uv": [0, 11, 16, 7], "texture": "#2"}
+			}
+		},
+		{
+			"name": "layer 1",
+			"from": [-4, 15, 0],
+			"to": [0, 15, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [-2.82843, 12.17157, 8]},
 			"faces": {
 				"up": {"uv": [0, 11, 16, 7], "rotation": 270, "texture": "#2"},
 				"down": {"uv": [0, 11, 16, 7], "rotation": 270, "texture": "#2"}
 			}
 		},
 		{
-			"name": "layer 2",
-			"from": [-7, 10.5, 0],
-			"to": [-3, 10.5, 16],
-			"rotation": {"angle": 45, "axis": "z", "origin": [0, 13.5, 8]},
+			"name": "layer 1",
+			"from": [-4, 9, 0],
+			"to": [0, 9, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [-2.82843, 6.17157, 8]},
 			"faces": {
 				"up": {"uv": [0, 11, 16, 7], "rotation": 270, "texture": "#2"},
 				"down": {"uv": [0, 11, 16, 7], "rotation": 270, "texture": "#2"}
@@ -106,34 +108,37 @@
 		{
 			"name": "hay_pile",
 			"origin": [8, 8, 8],
+			"scope": 0,
 			"color": 0,
-			"children": [
-				0,
-				{
-					"name": "north",
-					"origin": [8, 8, 8],
-					"color": 0,
-					"children": [1, 2]
-				},
-				{
-					"name": "east",
-					"origin": [8, 8, 8],
-					"color": 0,
-					"children": [3, 4]
-				},
-				{
-					"name": "south",
-					"origin": [8, 8, 8],
-					"color": 0,
-					"children": [5, 6]
-				},
-				{
-					"name": "west",
-					"origin": [8, 8, 8],
-					"color": 0,
-					"children": [7, 8]
-				}
-			]
+			"children": [0]
+		},
+		{
+			"name": "north",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [1, 2]
+		},
+		{
+			"name": "east",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [3, 4]
+		},
+		{
+			"name": "south",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [5, 6]
+		},
+		{
+			"name": "west",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [7, 8]
 		}
 	]
 }

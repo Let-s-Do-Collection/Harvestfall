@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "chest_boat",
+  "ingredients": [
+    {
+      "item": "minecraft:chest"
+    },
+    {
+      "item": "harvestfall:mesquite_boat"
+    }
+  ],
+  "result": {
+    "id": "harvestfall:mesquite_chest_boat",
+    "count": 1
+  }
+}

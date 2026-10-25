@@ -19,16 +19,34 @@ public class TabRegistry {
             .displayItems((parameters, output) -> {
                 acceptWorld(output);
                 acceptHomestead(output);
+                acceptSpoils(output);
                 acceptRunestones(parameters.holders(), output);
                 acceptSpawnEggs(output);
             })
             .build());
 
+    public static void acceptFurniture(CreativeModeTab.Output output) {
+        output.accept(ObjectRegistry.MESQUITE_CHAIR.get());
+        output.accept(ObjectRegistry.MESQUITE_TABLE.get());
+        output.accept(ObjectRegistry.MESQUITE_SIDEBOARD.get());
+        output.accept(ObjectRegistry.WEATHERED_SMOKEHOUSE.get());
+        output.accept(ObjectRegistry.MESQUITE_CABINET.get());
+        output.accept(ObjectRegistry.MESQUITE_BAR.get());
+        output.accept(ObjectRegistry.MESQUITE_PILLAR.get());
+        output.accept(ObjectRegistry.MESQUITE_SUPPORT.get());
+        output.accept(ObjectRegistry.MESQUITE_RAILING.get());
+        output.accept(ObjectRegistry.MESQUITE_WINDOW_PANE.get());
+        output.accept(ObjectRegistry.MESQUITE_BEAM.get());
+        output.accept(ObjectRegistry.MESQUITE_BOARD.get());
+    }
+
     public static void acceptWorld(CreativeModeTab.Output output) {
         output.accept(ObjectRegistry.HAY_PILE.get());
+        output.accept(ObjectRegistry.HAY_PILE_CARPET.get());
+        output.accept(ObjectRegistry.HAY_PILE_BLOCK.get());
         output.accept(ObjectRegistry.PARCHED_DIRT.get());
         output.accept(ObjectRegistry.COARSE_PARCHED_DIRT.get());
-        output.accept(ObjectRegistry.ROOTED_PARCHED_DIRT.get());
+        output.accept(ObjectRegistry.PARCHED_LOAM.get());
         output.accept(ObjectRegistry.PARCHED_DIRT_SLAB.get());
         output.accept(ObjectRegistry.PARCHED_DIRT_PATH.get());
         output.accept(ObjectRegistry.PARCHED_DIRT_PATH_SLAB.get());
@@ -43,6 +61,7 @@ public class TabRegistry {
         output.accept(ObjectRegistry.DUSTBLOOM.get());
         output.accept(ObjectRegistry.MESQUITE_SAPLING.get());
         output.accept(ObjectRegistry.MESQUITE_LEAVES.get());
+        output.accept(ObjectRegistry.SAGEBRUSH.get());
         output.accept(ObjectRegistry.CALICHE.get());
         output.accept(ObjectRegistry.CALICHE_STAIRS.get());
         output.accept(ObjectRegistry.CALICHE_SLAB.get());
@@ -91,19 +110,19 @@ public class TabRegistry {
         output.accept(ObjectRegistry.MESQUITE_FENCE_GATE.get());
         output.accept(ObjectRegistry.MESQUITE_DOOR.get());
         output.accept(ObjectRegistry.CELLAR_DOOR.get());
+        output.accept(ObjectRegistry.SLIDING_BARN_DOOR.get());
         output.accept(ObjectRegistry.SLIDING_GLASS_DOOR.get());
         output.accept(ObjectRegistry.MESQUITE_TRAPDOOR.get());
         output.accept(ObjectRegistry.MESQUITE_PRESSURE_PLATE.get());
         output.accept(ObjectRegistry.MESQUITE_BUTTON.get());
-        output.accept(ObjectRegistry.MESQUITE_BEAM.get());
-        output.accept(ObjectRegistry.MESQUITE_BOARD.get());
-        output.accept(ObjectRegistry.MESQUITE_PILLAR.get());
-        output.accept(ObjectRegistry.MESQUITE_RAILING.get());
-        output.accept(ObjectRegistry.MESQUITE_SUPPORT.get());
-        output.accept(ObjectRegistry.MESQUITE_WINDOW_PANE.get());
+        output.accept(ObjectRegistry.MESQUITE_SIGN_ITEM.get());
+        output.accept(ObjectRegistry.MESQUITE_HANGING_SIGN_ITEM.get());
+        output.accept(ObjectRegistry.MESQUITE_BOAT.get());
+        output.accept(ObjectRegistry.MESQUITE_CHEST_BOAT.get());
     }
 
     public static void acceptHomestead(CreativeModeTab.Output output) {
+        acceptFurniture(output);
         output.accept(ObjectRegistry.MESQUITE_WARDROBE.get());
         output.accept(ObjectRegistry.MAILBOX.get());
         output.accept(ObjectRegistry.PAPER_STACK.get());
@@ -124,6 +143,9 @@ public class TabRegistry {
         output.accept(ObjectRegistry.WINDMILL_SAIL.get());
         output.accept(ObjectRegistry.SETTLERS_BOWL.get());
         output.accept(ObjectRegistry.HARVESTFALL_STEW.get());
+    }
+
+    public static void acceptSpoils(CreativeModeTab.Output output) {
         output.accept(ObjectRegistry.CHAMPAGNE_BOTTLE.get());
         output.accept(ObjectRegistry.WEATHERED_CLUE.get());
         output.accept(ObjectRegistry.TORN_CLUE_LEFT.get());
@@ -133,29 +155,30 @@ public class TabRegistry {
         output.accept(TornJournalPageItem.withPage(ObjectRegistry.TORN_JOURNAL_PAGE.get(), 1));
         output.accept(ObjectRegistry.MYSTERIOUS_TICKET.get());
         output.accept(ObjectRegistry.CELLAR_KEY.get());
+        output.accept(ObjectRegistry.PARCHED_LOAM_BALL.get());
         output.accept(ObjectRegistry.CELLAR_BRICK.get());
         output.accept(ObjectRegistry.HOMESTONE.get());
+        output.accept(ObjectRegistry.HARVESTFALL_COMPASS.get());
         output.accept(ObjectRegistry.REAVERS_MARK.get());
         output.accept(ObjectRegistry.RUSTY_PLATES.get());
         output.accept(ObjectRegistry.BATTERED_HELMET.get());
         output.accept(ObjectRegistry.BATTERED_CHESTPLATE.get());
         output.accept(ObjectRegistry.BATTERED_LEGGINGS.get());
         output.accept(ObjectRegistry.BATTERED_BOOTS.get());
+        output.accept(ObjectRegistry.BATTERED_HORSE_ARMOR.get());
         output.accept(ObjectRegistry.RAIDER_MASK.get());
+        output.accept(ObjectRegistry.TRUESIGHT_GOGGLES.get());
         output.accept(ObjectRegistry.BATTERED_AXE.get());
         output.accept(ObjectRegistry.FLARE_GUN.get());
+        output.accept(ObjectRegistry.DUST_CHARGE.get());
         output.accept(ObjectRegistry.TORCH.get());
-        output.accept(ObjectRegistry.MESQUITE_CHAIR.get());
-        output.accept(ObjectRegistry.MESQUITE_TABLE.get());
-        output.accept(ObjectRegistry.MESQUITE_SIDEBOARD.get());
-        output.accept(ObjectRegistry.WEATHERED_SMOKEHOUSE.get());
-        output.accept(ObjectRegistry.MESQUITE_CABINET.get());
         output.accept(ObjectRegistry.BATTERED_BANNER.get());
     }
 
     public static void acceptRunestones(HolderLookup.Provider registries, CreativeModeTab.Output output) {
         output.accept(ObjectRegistry.SUNDERING_RUNESTONE.get().create(registries, 3));
         output.accept(ObjectRegistry.GEARBREAKER_RUNESTONE.get().create(registries, 5));
+        output.accept(ObjectRegistry.RAIDBREAKER_RUNESTONE.get().create(registries, 5));
     }
 
     public static void acceptSpawnEggs(CreativeModeTab.Output output) {
@@ -169,6 +192,7 @@ public class TabRegistry {
         output.accept(ObjectRegistry.BIG_CHEESE_SPAWN_EGG.get());
         output.accept(ObjectRegistry.RAVER_SPAWN_EGG.get());
         output.accept(ObjectRegistry.SPEAKER_SPAWN_EGG.get());
+        output.accept(ObjectRegistry.DUST_DEVIL_SPAWN_EGG.get());
     }
 
     public static void init() {

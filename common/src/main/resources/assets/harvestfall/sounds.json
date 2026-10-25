@@ -1,4 +1,11 @@
 {
+  "ambient.harvestfall.loop": {
+    "sounds": [
+      {
+        "name": "harvestfall:ambient/harvestfall_loop"
+      }
+    ]
+  },
   "music.harvestfall": {
     "sounds": [
       {

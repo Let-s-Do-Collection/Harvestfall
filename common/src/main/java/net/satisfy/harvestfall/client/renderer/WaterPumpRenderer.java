@@ -21,8 +21,9 @@ public class WaterPumpRenderer implements BlockEntityRenderer<WaterPumpBlockEnti
         BlockState wheel = pump.getBlockState().setValue(WaterPumpBlock.WHEEL, true);
         BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
         poseStack.pushPose();
-        poseStack.translate(0.5F, 0.0F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-pump.getAngle(partialTick)));
+        float recoil = pump.getRecoil(partialTick);
+        poseStack.translate(0.5F, Math.max(0.0F, -recoil) * 0.03F, 0.5F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(-pump.getAngle(partialTick) - recoil * 12.0F));
         poseStack.translate(-0.5F, 0.0F, -0.5F);
         dispatcher.getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(RenderType.cutout()), wheel, dispatcher.getBlockModel(wheel), 1.0F, 1.0F, 1.0F, light, overlay);
         poseStack.popPose();

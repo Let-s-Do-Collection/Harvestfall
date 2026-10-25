@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "style=plain": {
+      "model": "harvestfall:block/hay_pile_carpet"
+    },
+    "style=strands": {
+      "model": "harvestfall:block/hay_pile_carpet_strands"
+    },
+    "style=flat": {
+      "model": "harvestfall:block/hay_pile_carpet_flat"
+    }
+  }
+}

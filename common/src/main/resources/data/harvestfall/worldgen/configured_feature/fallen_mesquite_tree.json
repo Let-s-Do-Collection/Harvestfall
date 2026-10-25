@@ -33,7 +33,7 @@
               {
                 "height": {
                   "type": "minecraft:uniform",
-                  "min_inclusive": 4,
+                  "min_inclusive": 5,
                   "max_inclusive": 8
                 },
                 "provider": {
@@ -99,7 +99,7 @@
               {
                 "height": {
                   "type": "minecraft:uniform",
-                  "min_inclusive": 4,
+                  "min_inclusive": 5,
                   "max_inclusive": 8
                 },
                 "provider": {
@@ -165,7 +165,7 @@
               {
                 "height": {
                   "type": "minecraft:uniform",
-                  "min_inclusive": 4,
+                  "min_inclusive": 5,
                   "max_inclusive": 8
                 },
                 "provider": {
@@ -231,7 +231,7 @@
               {
                 "height": {
                   "type": "minecraft:uniform",
-                  "min_inclusive": 4,
+                  "min_inclusive": 5,
                   "max_inclusive": 8
                 },
                 "provider": {

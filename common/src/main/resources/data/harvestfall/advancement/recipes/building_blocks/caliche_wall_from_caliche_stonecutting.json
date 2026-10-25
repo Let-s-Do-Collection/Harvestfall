@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:caliche_wall_from_caliche_stonecutting"
+      }
+    },
+    "has_caliche": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:caliche"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_caliche"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:caliche_wall_from_caliche_stonecutting"
+    ]
+  }
+}

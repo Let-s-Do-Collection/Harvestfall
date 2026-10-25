@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.satisfy.harvestfall.client.ShockedClientState;
 import net.satisfy.harvestfall.client.StaggeredClientState;
+import net.satisfy.harvestfall.core.item.ChampagneBottleItem;
 import net.satisfy.harvestfall.core.item.FlareGunItem;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -147,5 +148,25 @@ public class HumanoidModelMixin {
 
         braceLeg.xRot = Mth.lerp(strength, braceLeg.xRot, 0.55F);
         braceLeg.zRot = Mth.lerp(strength, braceLeg.zRot, -0.08F * side);
+    }
+
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
+    private void harvestfall_champagneAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+        if (!entity.isUsingItem() || !(entity.getUseItem().getItem() instanceof ChampagneBottleItem)) {
+            return;
+        }
+        float partial = Mth.frac(ageInTicks);
+        float ticks = entity.getTicksUsingItem() + partial;
+        float raise = Mth.clamp(ticks / 6.0F, 0.0F, 1.0F);
+        float shake = ChampagneBottleItem.shake(entity, partial);
+        float speed = 1.2F + 1.4F * shake;
+
+        boolean right = (entity.getUsedItemHand() == InteractionHand.MAIN_HAND) == (entity.getMainArm() == HumanoidArm.RIGHT);
+        ModelPart arm = right ? this.rightArm : this.leftArm;
+        float side = right ? 1.0F : -1.0F;
+
+        arm.xRot = Mth.lerp(raise, arm.xRot, -1.3F + Mth.sin(ticks * speed) * (0.2F + 0.35F * shake));
+        arm.yRot = Mth.lerp(raise, arm.yRot, -0.3F * side);
+        arm.zRot = Mth.lerp(raise, arm.zRot, Mth.sin(ticks * speed * 1.3F) * 0.15F * shake * side);
     }
 }

@@ -8,7 +8,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.client.model.entity.HarvesterModel;
 import net.satisfy.harvestfall.core.entity.Harvester;
@@ -24,9 +27,15 @@ public class HarvesterRenderer extends MobRenderer<Harvester, HarvesterModel<Har
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull Harvester harvester, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-                if (!harvester.isRemains() && !harvester.isInvisible()) {
-                    super.render(poseStack, buffer, packedLight, harvester, limbSwing, limbSwingAmount, partialTick, ageInTicks, netHeadYaw, headPitch);
+                if (harvester.isInvisible()) {
+                    return;
                 }
+                float glow = harvester.getEyeGlow(partialTick);
+                if (glow < 0.02F) {
+                    return;
+                }
+                int level = Mth.clamp((int) (glow * 255.0F), 0, 255);
+                this.getParentModel().renderToBuffer(poseStack, buffer.getBuffer(EYES), 15728640, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color(level, level, level, level));
             }
 
             @Override

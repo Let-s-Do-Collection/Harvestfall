@@ -1,7 +1,8 @@
 package net.satisfy.harvestfall.core.entity;
 
 import net.satisfy.harvestfall.platform.PlatformHelper;
-import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.registry.EnchantmentRegistry;
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -67,8 +68,6 @@ public class Cinderraider extends Monster {
     private static final EntityDataAccessor<Boolean> HEALER = SynchedEntityData.defineId(Cinderraider.class, EntityDataSerializers.BOOLEAN);
 
     public final AnimationState idleAnimationState = new AnimationState();
-    public final AnimationState castAnimationState = new AnimationState();
-    public final AnimationState ringAnimationState = new AnimationState();
 
     private int actionTicks;
     private int vanishCooldown;
@@ -221,8 +220,6 @@ public class Cinderraider extends Monster {
         if (this.level().isClientSide()) {
             byte action = getAction();
             this.idleAnimationState.animateWhen(action == ACTION_NONE && !this.walkAnimation.isMoving(), this.tickCount);
-            this.castAnimationState.animateWhen(action == ACTION_CAST, this.tickCount);
-            this.ringAnimationState.animateWhen(action == ACTION_RING, this.tickCount);
             if (action == ACTION_CAST && isHealer()) {
                 healParticles();
             } else if (action == ACTION_CAST) {
@@ -289,7 +286,7 @@ public class Cinderraider extends Monster {
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
-        if (NightSkirmish.isPillager(source.getEntity())) {
+        if (HarvestBrawlStars.isPillager(source.getEntity())) {
             return false;
         }
         boolean hurt = super.hurt(source, amount);
@@ -325,6 +322,14 @@ public class Cinderraider extends Monster {
         serverLevel.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + 1.0D, this.getZ(), 20, 0.3D, 0.6D, 0.3D, 0.02D);
         serverLevel.playSound(null, BlockPos.containing(fromX, fromY, fromZ), SoundEvents.FIRE_EXTINGUISH, this.getSoundSource(), 1.0F, 0.8F);
         this.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 50, 0, false, false));
+    }
+
+@Override
+    public boolean isInvisibleTo(Player player) {
+        if (EnchantmentRegistry.hasTruesight(player)) {
+            return false;
+        }
+        return super.isInvisibleTo(player);
     }
 
     private void healParticles() {
@@ -426,6 +431,6 @@ public class Cinderraider extends Monster {
 
     @Override
     public boolean isAlliedTo(@NotNull Entity entity) {
-        return NightSkirmish.isPillager(entity) || super.isAlliedTo(entity);
+        return HarvestBrawlStars.isPillager(entity) || super.isAlliedTo(entity);
     }
 }

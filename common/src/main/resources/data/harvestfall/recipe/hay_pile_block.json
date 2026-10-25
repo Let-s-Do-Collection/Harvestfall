@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:hay_pile"
+    }
+  },
+  "result": {
+    "id": "harvestfall:hay_pile_block",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:parched_loam_ball"
+    }
+  },
+  "result": {
+    "id": "harvestfall:parched_loam",
+    "count": 1
+  }
+}

@@ -15,6 +15,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.satisfy.harvestfall.core.block.WindmillBearingBlock;
@@ -37,6 +38,9 @@ public class WindmillBearingBlockEntity extends BlockEntity {
     public static final int MIN_SAILS = 8;
     public static final int MAX_SAILS = 64;
     public static final int MAX_RADIUS = 7;
+    private static final float SPIN_UP = 0.015F;
+    private static final float BRAKE = 0.04F;
+    private static final float CRAWL = 0.4F;
 
     private final List<BlockPos> sails = new ArrayList<>();
     private boolean running;
@@ -45,6 +49,7 @@ public class WindmillBearingBlockEntity extends BlockEntity {
     private float previousAngle;
     private boolean settled;
     private float baseSpeed;
+    private float speed = -1.0F;
 
     public WindmillBearingBlockEntity(BlockPos pos, BlockState state) {
         super(EntityTypeRegistry.WINDMILL_BEARING.get(), pos, state);
@@ -58,8 +63,13 @@ public class WindmillBearingBlockEntity extends BlockEntity {
         if (!level.isClientSide && level.getGameTime() % 40L == 0L) {
             bearing.updateSpeed();
         }
-        float next = bearing.angle + bearing.getSpeed();
-        if (bearing.stopping && Math.floor(next / 90.0F) > Math.floor(bearing.angle / 90.0F)) {
+        if (bearing.speed < 0.0F) {
+            bearing.speed = bearing.stopping ? CRAWL : bearing.targetSpeed();
+        }
+        float target = bearing.stopping ? CRAWL : bearing.targetSpeed();
+        bearing.speed += (target - bearing.speed) * (bearing.stopping ? BRAKE : SPIN_UP);
+        float next = bearing.angle + bearing.speed;
+        if (bearing.stopping && bearing.speed < CRAWL + 0.05F && Math.floor(next / 90.0F) > Math.floor(bearing.angle / 90.0F)) {
             bearing.angle = (float) (Math.floor(next / 90.0F) * 90.0F);
             bearing.settled = true;
             if (!level.isClientSide) {
@@ -129,6 +139,7 @@ public class WindmillBearingBlockEntity extends BlockEntity {
         settled = false;
         angle = 0.0F;
         previousAngle = 0.0F;
+        speed = 0.0F;
         baseSpeed = sailFactor(sails.size()) * windFactor(level, worldPosition, getFacing(), sails) * (float) PlatformHelper.getWindmillSpeedMultiplier();
         level.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
         sync();
@@ -153,7 +164,16 @@ public class WindmillBearingBlockEntity extends BlockEntity {
         settled = false;
         angle = 0.0F;
         previousAngle = 0.0F;
+        speed = 0.0F;
         sync();
+    }
+
+    public void rotateSails(Rotation rotation) {
+        if (rotation == Rotation.NONE || sails.isEmpty()) {
+            return;
+        }
+        sails.replaceAll(offset -> offset.rotate(rotation));
+        setChanged();
     }
 
     public void dropSails() {
@@ -189,6 +209,10 @@ public class WindmillBearingBlockEntity extends BlockEntity {
     }
 
     public float getSpeed() {
+        return Math.max(0.0F, speed);
+    }
+
+    private float targetSpeed() {
         float gust = level == null ? 1.0F : 1.0F + 0.15F * (float) Math.sin(level.getGameTime() * 0.013) * (float) Math.sin(level.getGameTime() * 0.0047 + 1.3);
         return Math.min(6.0F, Math.max(0.15F, baseSpeed * gust));
     }

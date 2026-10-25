@@ -1,78 +1,24 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "grate": "harvestfall:block/steam_grate",
-    "particle": "harvestfall:block/steam_grate"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        2,
-        16
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#grate"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#grate",
-          "cullface": "down"
-        },
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#grate"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#grate"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#grate"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#grate"
-        }
-      }
-    }
-  ]
+	"format_version": "26.3",
+	"credit": "Made by Satisfy",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"2": "harvestfall:block/steam_grate_back",
+		"particle": "harvestfall:block/steam_grate",
+		"grate": "harvestfall:block/steam_grate"
+	},
+	"elements": [
+		{
+			"from": [0, 0, 0],
+			"to": [16, 2, 16],
+			"faces": {
+				"north": {"uv": [0, 0, 16, 2], "texture": "#grate"},
+				"east": {"uv": [0, 0, 16, 2], "texture": "#grate"},
+				"south": {"uv": [0, 0, 16, 2], "texture": "#grate"},
+				"west": {"uv": [0, 0, 16, 2], "texture": "#grate"},
+				"up": {"uv": [0, 0, 16, 16], "texture": "#grate"},
+				"down": {"uv": [0, 0, 16, 16], "texture": "#2", "cullface": "down"}
+			}
+		}
+	]
 }

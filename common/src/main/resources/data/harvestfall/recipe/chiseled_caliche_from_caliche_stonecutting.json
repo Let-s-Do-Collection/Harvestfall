@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "harvestfall:caliche"
+  },
+  "result": {
+    "id": "harvestfall:chiseled_caliche",
+    "count": 1
+  }
+}

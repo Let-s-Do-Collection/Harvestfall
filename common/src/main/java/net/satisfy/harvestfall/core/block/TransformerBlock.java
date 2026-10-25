@@ -112,7 +112,7 @@ public class TransformerBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, EntityTypeRegistry.TRANSFORMER.get(), TransformerBlockEntity::serverTick);
+        return createTickerHelper(type, EntityTypeRegistry.TRANSFORMER.get(), level.isClientSide ? TransformerBlockEntity::clientTick : TransformerBlockEntity::serverTick);
     }
 
     @Override
@@ -138,6 +138,9 @@ public class TransformerBlock extends BaseEntityBlock {
             }
             if (random.nextInt(6) == 0) {
                 level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.getX() + random.nextDouble(), pos.getY() + 0.3D + random.nextDouble() * 0.5D, pos.getZ() + random.nextDouble(), 0.0D, 0.0D, 0.0D);
+                if (level.getBlockEntity(pos) instanceof TransformerBlockEntity transformer) {
+                    transformer.jolt(random, 1.4F);
+                }
             }
             return;
         }

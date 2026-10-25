@@ -31,34 +31,24 @@ public class MailBoxModel<T extends Entity> extends EntityModel<T> {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        partdefinition.addOrReplaceChild("base", CubeListBuilder.create()
-                        .texOffs(36, 0).addBox(-8.0F, -8.0F, 2.0F, 6.0F, 5.0F, 6.0F, new CubeDeformation(0.0F))
-                        .texOffs(0, 0).addBox(-11.0F, -3.0F, -1.0F, 12.0F, 3.0F, 12.0F, new CubeDeformation(0.0F)),
-                PartPose.offset(5.0F, 24.0F, -5.0F));
+        PartDefinition base = partdefinition.addOrReplaceChild("base", CubeListBuilder.create().texOffs(36, 0).addBox(-8.0F, -8.0F, 2.0F, 6.0F, 5.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 0).addBox(-11.0F, -3.0F, -1.0F, 12.0F, 3.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offset(5.0F, 24.0F, -5.0F));
 
-        partdefinition.addOrReplaceChild("box", CubeListBuilder.create()
-                        .texOffs(0, 15).addBox(-14.0F, 1.0F, -2.0F, 16.0F, 2.0F, 16.0F, new CubeDeformation(0.0F))
-                        .texOffs(0, 39).addBox(-14.0F, -8.0F, -2.0F, 16.0F, 3.0F, 16.0F, new CubeDeformation(0.0F))
-                        .texOffs(0, 19).addBox(0.0F, -5.0F, -1.0F, 1.0F, 6.0F, 14.0F, new CubeDeformation(0.0F))
-                        .texOffs(29, 32).addBox(-12.0F, -5.0F, 12.0F, 12.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
-                        .texOffs(0, 19).addBox(-13.0F, -5.0F, -1.0F, 1.0F, 6.0F, 14.0F, new CubeDeformation(0.0F)),
-                PartPose.offset(6.0F, 13.0F, -6.0F));
+        PartDefinition box = partdefinition.addOrReplaceChild("box", CubeListBuilder.create().texOffs(0, 15).addBox(-14.0F, 1.0F, -2.0F, 16.0F, 2.0F, 16.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 39).addBox(-14.0F, -8.0F, -2.0F, 16.0F, 3.0F, 16.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 19).addBox(0.0F, -5.0F, -1.0F, 1.0F, 6.0F, 14.0F, new CubeDeformation(0.0F))
+                .texOffs(29, 32).addBox(-12.0F, -5.0F, 12.0F, 12.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 19).addBox(-13.0F, -5.0F, -1.0F, 1.0F, 6.0F, 14.0F, new CubeDeformation(0.0F)), PartPose.offset(6.0F, 13.0F, -6.0F));
 
-        PartDefinition bannerStand = partdefinition.addOrReplaceChild("banner_stand", CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(6.0F, -1.0F, -1.0F, 2.0F, 10.0F, 2.0F, new CubeDeformation(0.0F))
-                        .texOffs(0, 60).addBox(0.0F, -3.0F, -1.0F, 14.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)),
-                PartPose.offset(-7.0F, -4.0F, 0.0F));
+        PartDefinition banner_stand = partdefinition.addOrReplaceChild("banner_stand", CubeListBuilder.create().texOffs(0, 0).addBox(6.0F, -1.0F, -1.0F, 2.0F, 10.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 60).addBox(0.0F, -3.0F, -1.0F, 14.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(-7.0F, -4.0F, 0.0F));
 
-        bannerStand.addOrReplaceChild("banner_anim", CubeListBuilder.create()
-                        .texOffs(0, 15).addBox(1.0F, -1.0F, 0.0F, 4.0F, 9.0F, 0.0F, new CubeDeformation(0.0F))
-                        .texOffs(0, 15).addBox(9.0F, -1.0F, 0.0F, 4.0F, 9.0F, 0.0F, new CubeDeformation(0.0F)),
-                PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition banner_anim = banner_stand.addOrReplaceChild("banner_anim", CubeListBuilder.create().texOffs(0, 15).addBox(1.0F, -1.0F, 0.0F, 4.0F, 9.0F, 0.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 15).addBox(9.0F, -1.0F, 0.0F, 4.0F, 9.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        partdefinition.addOrReplaceChild("opening", CubeListBuilder.create()
-                        .texOffs(29, 32).addBox(-6.0F, -6.0F, -0.5F, 12.0F, 6.0F, 1.0F, new CubeDeformation(0.0F)),
-                PartPose.offset(0.0F, 14.0F, -6.5F));
+        PartDefinition opening = partdefinition.addOrReplaceChild("opening", CubeListBuilder.create().texOffs(0, 65).addBox(-6.0F, -6.0F, -0.5F, 12.0F, 6.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 14.0F, -6.5F));
 
-        return LayerDefinition.create(meshdefinition, 64, 64);
+        return LayerDefinition.create(meshdefinition, 80, 80);
     }
 
     @Override

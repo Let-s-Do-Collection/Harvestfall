@@ -8,6 +8,7 @@
     "water_fog_color": 9333605,
     "grass_color": 15067781,
     "foliage_color": 9940541,
+    "ambient_sound": "harvestfall:ambient.harvestfall.loop",
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -58,40 +59,10 @@
     ],
     "monster": [
       {
-        "type": "minecraft:zombie",
-        "weight": 19,
-        "minCount": 4,
-        "maxCount": 4
-      },
-      {
-        "type": "minecraft:zombie_villager",
-        "weight": 1,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
         "type": "minecraft:husk",
-        "weight": 80,
-        "minCount": 4,
-        "maxCount": 4
-      },
-      {
-        "type": "minecraft:skeleton",
-        "weight": 100,
-        "minCount": 4,
-        "maxCount": 4
-      },
-      {
-        "type": "minecraft:slime",
-        "weight": 100,
-        "minCount": 4,
-        "maxCount": 4
-      },
-      {
-        "type": "minecraft:enderman",
         "weight": 10,
         "minCount": 1,
-        "maxCount": 4
+        "maxCount": 2
       }
     ],
     "underground_water_creature": [
@@ -107,7 +78,12 @@
     "axolotls": [],
     "misc": []
   },
-  "spawn_costs": {},
+  "spawn_costs": {
+    "minecraft:husk": {
+      "energy_budget": 0.15,
+      "charge": 1.0
+    }
+  },
   "carvers": {
     "air": [
       "minecraft:cave_extra_underground"
@@ -164,12 +140,15 @@
       "minecraft:spring_lava"
     ],
     [
+      "harvestfall:farm_building_placed",
       "harvestfall:farm_mailbox_placed",
       "harvestfall:road_wall_placed",
       "harvestfall:field_hay_pile_placed",
+      "harvestfall:caliche_cairn_placed",
+      "harvestfall:windbreak_placed",
       "harvestfall:mesquite_tree_placed",
       "harvestfall:mesquite_tree_stumps_placed",
-      "harvestfall:mesquite_bush_placed",
+      "harvestfall:sagebrush_placed",
       "harvestfall:fallen_mesquite_tree_placed",
       "harvestfall:grama_grass_cover_placed",
       "harvestfall:buffalo_grass_patch_placed",

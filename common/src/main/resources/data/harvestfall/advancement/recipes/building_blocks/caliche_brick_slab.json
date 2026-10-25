@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:caliche_brick_slab"
+      }
+    },
+    "has_caliche_bricks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:caliche_bricks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_caliche_bricks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:caliche_brick_slab"
+    ]
+  }
+}

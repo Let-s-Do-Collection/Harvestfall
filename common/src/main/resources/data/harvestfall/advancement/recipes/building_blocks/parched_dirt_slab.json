@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:parched_dirt_slab"
+      }
+    },
+    "has_parched_dirt": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:parched_dirt"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_parched_dirt"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:parched_dirt_slab"
+    ]
+  }
+}

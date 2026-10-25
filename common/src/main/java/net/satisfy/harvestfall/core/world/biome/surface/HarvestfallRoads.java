@@ -14,9 +14,12 @@ import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallRegions;
 
 public final class HarvestfallRoads {
-    private static final double EDGE_START = 0.55D;
-    private static final double EDGE_FULL = 0.85D;
     private static final double DRY_START = 0.3D;
+    private static final float LOAM_SCALE = 0.02F;
+    private static final float LOAM_WARP_SCALE = 0.015F;
+    private static final double LOAM_WARP = 6.0D;
+    private static final double LOAM_BLUR = 2.5D;
+    private static final float LOAM_THRESHOLD = 0.86F;
 
     private HarvestfallRoads() {
     }
@@ -42,24 +45,37 @@ public final class HarvestfallRoads {
                 }
                 int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ);
                 pos.set(x, y, z);
-                if (chunk.getBlockState(pos).getFluidState().isSource() && !isOcean(chunk, x, y, z)) {
+                double river = HarvestfallRegions.riverFactor(x, z);
+                if (river >= 1.0D && chunk.getBlockState(pos).getFluidState().isSource() && !isOcean(chunk, x, y, z)) {
                     y = fillWater(chunk, pos, x, y, z);
-                }
-                if (influence <= EDGE_START) {
-                    continue;
                 }
                 pos.set(x, y, z);
                 BlockState top = chunk.getBlockState(pos);
-                if (!top.is(Blocks.GRASS_BLOCK) && !top.is(Blocks.DIRT) && !top.is(Blocks.COARSE_DIRT)) {
+                boolean bareStone = top.is(Blocks.STONE);
+                if (!top.is(Blocks.GRASS_BLOCK) && !top.is(Blocks.DIRT) && !top.is(Blocks.COARSE_DIRT) && !bareStone) {
                     continue;
                 }
                 if (!chunk.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)).is(HarvestfallBiomeKeys.HARVESTFALL)) {
                     continue;
                 }
+                int rise = HarvestfallSlopes.rise(heights, localX, localZ, x, z);
+                // vanilla leaves bare stone on steep faces, in harvestfall that becomes caliche too
+                if (HarvestfallSlopes.paint(chunk, heights, pos, localX, localZ, x, y, z, bareStone ? Math.max(rise, HarvestfallSlopes.STEEP) : rise) || bareStone) {
+                    continue;
+                }
+                pos.set(x, y, z);
+                // everything below asks HarvestfallRegions where building is allowed, no own rules here.
+                // roads just end near rivers and on the ramp, no bridges (yet)
+                double presence = HarvestfallRegions.roadPresence(x, z);
+                if (presence <= 0.0D || rise >= HarvestfallSlopes.GENTLE) {
+                    paintLoam(chunk, pos, top, x, y, z, rise);
+                    continue;
+                }
+                boolean buildable = HarvestfallRegions.isBuildable(x, z);
                 HarvestfallRoadLayer.GroundSample sample = HarvestfallRoadLayer.sample(x, z);
                 HarvestfallRoadLayer.Ground ground = sample.ground();
                 if (ground.isField()) {
-                    if (isFlat(heights, localX, localZ, y) && y < chunk.getMaxBuildHeight() - 1 && chunk.getBlockState(pos.above()).isAir()) {
+                    if (buildable && isFlat(heights, localX, localZ, y) && y < chunk.getMaxBuildHeight() - 1 && chunk.getBlockState(pos.above()).isAir()) {
                         chunk.setBlockState(pos, fieldStateFor(ground), false);
                         if (ground == HarvestfallRoadLayer.Ground.FIELD_WHEAT) {
                             int age = ((HarvestfallRoadLayer.hash2D(x, z) >>> 7) & 7) < 6 ? CropBlock.MAX_AGE : 5 + (int) ((HarvestfallRoadLayer.hash2D(x, z) >>> 13) & 1);
@@ -69,18 +85,18 @@ public final class HarvestfallRoads {
                     continue;
                 }
                 if (!ground.isRoad()) {
+                    paintLoam(chunk, pos, top, x, y, z, rise);
+                    continue;
+                }
+                if (presence < 1.0D && ((HarvestfallRoadLayer.hash2D(x, z) >>> 11) * 0x1.0p-53) > presence) {
                     continue;
                 }
                 BlockState marker = markerFor(sample.marker());
-                if (marker != null) {
+                if (marker != null && buildable) {
                     chunk.setBlockState(pos, ObjectRegistry.PARCHED_DIRT.get().defaultBlockState(), false);
                     for (int markerY = y + 1; markerY <= Math.min(y + 3, chunk.getMaxBuildHeight() - 1); markerY++) {
                         chunk.setBlockState(pos.set(x, markerY, z), marker, false);
                     }
-                    continue;
-                }
-                double presence = Mth.clamp((influence - EDGE_START) / (EDGE_FULL - EDGE_START), 0.0D, 1.0D);
-                if (presence < 1.0D && ((HarvestfallRoadLayer.hash2D(x, z) >>> 11) * 0x1.0p-53) > presence) {
                     continue;
                 }
                 BlockState slab = slabFor(ground);
@@ -92,6 +108,28 @@ public final class HarvestfallRoads {
                 chunk.setBlockState(pos, stateFor(ground), false);
             }
         }
+    }
+
+    private static void paintLoam(ChunkAccess chunk, BlockPos.MutableBlockPos pos, BlockState top, int x, int y, int z, int rise) {
+        if (!top.is(Blocks.GRASS_BLOCK) || rise >= HarvestfallSlopes.GENTLE || !isLoamPatch(x, z)) {
+            return;
+        }
+        BlockState state = HarvestfallSurfaceNoise.patchIndex(x, y, z) < 85 ? ObjectRegistry.PARCHED_LOAM.get().defaultBlockState() : ObjectRegistry.COARSE_PARCHED_DIRT.get().defaultBlockState();
+        chunk.setBlockState(pos.set(x, y, z), state, false);
+    }
+
+    private static boolean isLoamPatch(int x, int z) {
+        double warpX = HarvestfallSurfaceNoise.smooth(x - 113, z + 271, LOAM_WARP_SCALE) * LOAM_WARP * 2.0D - LOAM_WARP;
+        double warpZ = HarvestfallSurfaceNoise.smooth(x + 47, z - 31, LOAM_WARP_SCALE) * LOAM_WARP * 2.0D - LOAM_WARP;
+        double sampleX = x + warpX;
+        double sampleZ = z + warpZ;
+        float sum = 0.0F;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                sum += HarvestfallSurfaceNoise.smooth(sampleX + dx * LOAM_BLUR, sampleZ + dz * LOAM_BLUR, LOAM_SCALE);
+            }
+        }
+        return sum / 9.0F > LOAM_THRESHOLD;
     }
 
     private static boolean isOcean(ChunkAccess chunk, int x, int y, int z) {

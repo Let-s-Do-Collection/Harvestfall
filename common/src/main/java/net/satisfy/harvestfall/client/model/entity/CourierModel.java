@@ -77,12 +77,42 @@ public class CourierModel<T extends Courier> extends HierarchicalModel<T> implem
     @Override
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
-        if (!entity.isCowering()) {
+        if (!entity.isCowering() && !entity.isPassenger()) {
             this.animateWalk(RaiderAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 2.5F);
         }
         this.animate(entity.idleAnimationState, RaiderAnimation.idle, ageInTicks, 1.0F);
+        if (!entity.isCowering() && !entity.isPassenger()) {
+            Gait.run(limbSwing, limbSwingAmount, 2.5F, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+            Gait.turn(entity, limbSwingAmount, this.body);
+        }
         this.head.yRot += netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot += headPitch * Mth.DEG_TO_RAD;
+        if (entity.isPassenger()) {
+            this.waist.xRot = 0.0F;
+            this.waist.yRot = 0.0F;
+            this.waist.zRot = 0.0F;
+            this.waist.y = 16.0F;
+            this.rightLeg.y += 6.0F;
+            this.leftLeg.y += 6.0F;
+            this.rightLeg.xRot = -1.4137F;
+            this.rightLeg.yRot = 0.3142F;
+            this.rightLeg.zRot = 0.0785F;
+            this.leftLeg.xRot = -1.4137F;
+            this.leftLeg.yRot = -0.3142F;
+            this.leftLeg.zRot = -0.0785F;
+            this.rightArm.xRot = -0.6F;
+            this.leftArm.xRot = -0.6F;
+            if (entity.isCowering()) {
+                float amount = CowerPose.amount(entity.getCowerTicks(), Courier.COWER_LENGTH, ageInTicks - entity.tickCount);
+                this.body.xRot = Mth.lerp(amount, 0.0F, 0.5F);
+                this.head.xRot = Mth.lerp(amount, this.head.xRot, 0.6F);
+                this.rightArm.xRot = Mth.lerp(amount, -0.6F, -2.5F);
+                this.rightArm.zRot = Mth.lerp(amount, 0.0F, 0.35F);
+                this.leftArm.xRot = Mth.lerp(amount, -0.6F, -2.5F);
+                this.leftArm.zRot = Mth.lerp(amount, 0.0F, -0.35F);
+            }
+            return;
+        }
         CowerPose.apply(CowerPose.amount(entity.getCowerTicks(), Courier.COWER_LENGTH, ageInTicks - entity.tickCount), ageInTicks, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
     }
 

@@ -91,6 +91,11 @@ public abstract class ChunkMapMixin {
                         || biome.is(BiomeTags.IS_JUNGLE);
             }
 
+            @Override
+            public boolean isRiver(int blockX, int blockZ) {
+                return sample(blockX, blockZ).is(BiomeTags.IS_RIVER);
+            }
+
             private Holder<Biome> sample(int blockX, int blockZ) {
                 int quartX = QuartPos.fromBlock(blockX);
                 int quartZ = QuartPos.fromBlock(blockZ);

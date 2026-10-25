@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:mossy_caliche_bricks_from_moss_block"
+      }
+    },
+    "has_caliche_bricks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:caliche_bricks"
+          }
+        ]
+      }
+    },
+    "has_moss_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:moss_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_caliche_bricks",
+      "has_moss_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:mossy_caliche_bricks_from_moss_block"
+    ]
+  }
+}

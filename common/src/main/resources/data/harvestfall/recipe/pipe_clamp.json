@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "harvestfall:pipe"
+    },
+    {
+      "item": "harvestfall:rusty_plates"
+    }
+  ],
+  "result": {
+    "id": "harvestfall:pipe_clamp",
+    "count": 2
+  }
+}

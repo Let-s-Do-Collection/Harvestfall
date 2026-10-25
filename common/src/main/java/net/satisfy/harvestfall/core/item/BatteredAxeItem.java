@@ -11,9 +11,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.tags.TagKey;
 import net.satisfy.harvestfall.core.effect.BleedingEffect;
@@ -52,7 +52,7 @@ public class BatteredAxeItem extends AxeItem {
 
         @Override
         public @NotNull Ingredient getRepairIngredient() {
-            return Ingredient.of(Items.IRON_INGOT);
+            return Ingredient.of(ObjectRegistry.RUSTY_PLATES.get());
         }
     };
 

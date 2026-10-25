@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:mossy_cobbled_caliche"
+    }
+  },
+  "result": {
+    "id": "harvestfall:mossy_cobbled_caliche_stairs",
+    "count": 4
+  }
+}

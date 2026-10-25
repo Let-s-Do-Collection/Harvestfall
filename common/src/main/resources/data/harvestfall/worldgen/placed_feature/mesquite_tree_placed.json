@@ -2,8 +2,11 @@
   "feature": "harvestfall:mesquite_trees",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 12
+      "type": "harvestfall:grove_noise",
+      "scale": 0.012,
+      "threshold": 0.25,
+      "grove_chance": 0.154,
+      "sparse_chance": 0.0105
     },
     {
       "type": "minecraft:in_square"
@@ -27,9 +30,7 @@
         ],
         "blocks": [
           "minecraft:grass_block",
-          "minecraft:rooted_dirt",
-          "harvestfall:parched_dirt",
-          "harvestfall:coarse_parched_dirt"
+          "minecraft:rooted_dirt"
         ]
       }
     },

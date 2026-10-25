@@ -1,7 +1,8 @@
 package net.satisfy.harvestfall.core.entity;
 
 import net.satisfy.harvestfall.platform.PlatformHelper;
-import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.registry.EnchantmentRegistry;
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -322,7 +323,7 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
-        if (NightSkirmish.isPillager(source.getEntity())) {
+        if (HarvestBrawlStars.isPillager(source.getEntity())) {
             return false;
         }
         boolean hurt = super.hurt(source, amount);
@@ -330,6 +331,14 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
             vanish(source.getEntity() instanceof LivingEntity attacker ? attacker : getTarget());
         }
         return hurt;
+    }
+
+@Override
+    public boolean isInvisibleTo(Player player) {
+        if (EnchantmentRegistry.hasTruesight(player)) {
+            return false;
+        }
+        return super.isInvisibleTo(player);
     }
 
     public boolean isVanished() {
@@ -372,6 +381,6 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
 
     @Override
     public boolean isAlliedTo(@NotNull Entity entity) {
-        return NightSkirmish.isPillager(entity) || super.isAlliedTo(entity);
+        return HarvestBrawlStars.isPillager(entity) || super.isAlliedTo(entity);
     }
 }

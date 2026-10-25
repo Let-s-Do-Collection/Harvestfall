@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:cobbled_caliche"
+    }
+  },
+  "result": {
+    "id": "harvestfall:caliche_rubble",
+    "count": 4
+  }
+}

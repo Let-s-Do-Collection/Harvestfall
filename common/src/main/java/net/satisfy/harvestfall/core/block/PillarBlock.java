@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.core.block;
 
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -124,5 +126,32 @@ public class PillarBlock extends Block {
         if (state.getValue(WEST_CONNECTED)) shape = Shapes.join(shape, CONNECT_W, BooleanOp.OR);
         if (state.getValue(EAST_CONNECTED)) shape = Shapes.join(shape, CONNECT_E, BooleanOp.OR);
         return shape;
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        BlockState rotated = state;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            rotated = rotated.setValue(connection(rotation.rotate(direction)), state.getValue(connection(direction)));
+        }
+        return rotated;
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        BlockState mirrored = state;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            mirrored = mirrored.setValue(connection(mirror.mirror(direction)), state.getValue(connection(direction)));
+        }
+        return mirrored;
+    }
+
+    private static BooleanProperty connection(Direction direction) {
+        return switch (direction) {
+            case SOUTH -> SOUTH_CONNECTED;
+            case WEST -> WEST_CONNECTED;
+            case EAST -> EAST_CONNECTED;
+            default -> NORTH_CONNECTED;
+        };
     }
 }

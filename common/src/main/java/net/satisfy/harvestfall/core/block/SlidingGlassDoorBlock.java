@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.core.block;
 
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.satisfy.foundation.overlay.BlockNotice;
 import net.minecraft.server.level.ServerPlayer;
 import com.mojang.serialization.MapCodec;
@@ -218,5 +220,15 @@ public class SlidingGlassDoorBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? createTickerHelper(type, EntityTypeRegistry.SLIDING_GLASS_DOOR.get(), SlidingGlassDoorBlockEntity::clientTick) : null;
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:mossy_caliche_bricks"
+    }
+  },
+  "result": {
+    "id": "harvestfall:mossy_caliche_brick_wall",
+    "count": 6
+  }
+}

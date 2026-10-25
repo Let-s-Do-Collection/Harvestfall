@@ -47,6 +47,9 @@ public class WaterPumpBlockEntity extends BlockEntity {
     private int flowTicks;
     private int crankTicks;
     private float angle;
+    private float recoil;
+    private float previousRecoil;
+    private float recoilVelocity;
     private float previousAngle;
 
     public WaterPumpBlockEntity(BlockPos pos, BlockState state) {
@@ -55,6 +58,9 @@ public class WaterPumpBlockEntity extends BlockEntity {
 
     public static void tick(Level level, BlockPos pos, BlockState state, WaterPumpBlockEntity pump) {
         pump.previousAngle = pump.angle;
+        pump.previousRecoil = pump.recoil;
+        pump.recoilVelocity = (pump.recoilVelocity - pump.recoil * 0.35F) * 0.7F;
+        pump.recoil += pump.recoilVelocity;
         if (level instanceof ServerLevel serverLevel && pump.flowTicks > 0) {
             pump.flowTicks--;
             pump.spray(serverLevel);
@@ -70,6 +76,7 @@ public class WaterPumpBlockEntity extends BlockEntity {
         if (pump.crankTicks == 0) {
             pump.angle = 0.0F;
             pump.previousAngle = 0.0F;
+            pump.recoilVelocity = -1.0F;
             if (!level.isClientSide) {
                 pump.pump();
             }
@@ -82,6 +89,10 @@ public class WaterPumpBlockEntity extends BlockEntity {
 
     public float getAngle(float partialTick) {
         return previousAngle + (angle - previousAngle) * partialTick;
+    }
+
+    public float getRecoil(float partialTick) {
+        return previousRecoil + (recoil - previousRecoil) * partialTick;
     }
 
     public void crank() {

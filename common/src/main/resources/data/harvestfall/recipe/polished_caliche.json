@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:caliche"
+    }
+  },
+  "result": {
+    "id": "harvestfall:polished_caliche",
+    "count": 4
+  }
+}

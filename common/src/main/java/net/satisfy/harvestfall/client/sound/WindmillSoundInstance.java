@@ -42,6 +42,10 @@ public class WindmillSoundInstance extends AbstractTickableSoundInstance {
         if (bearing.isRemoved() || !bearing.isRunning()) {
             PLAYING.remove(bearing.getBlockPos(), this);
             stop();
+            return;
         }
+        float speed = bearing.getSpeed();
+        this.volume = 0.3F + 0.7F * Math.min(1.0F, speed / 3.0F);
+        this.pitch = 0.8F + 0.3F * Math.min(1.0F, speed / 6.0F);
     }
 }

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "UUU",
+    "#B#",
+    "# #"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "B": {
+      "item": "minecraft:chest"
+    },
+    "U": {
+      "item": "harvestfall:mesquite_slab"
+    }
+  },
+  "result": {
+    "id": "harvestfall:mesquite_bar",
+    "count": 2
+  }
+}

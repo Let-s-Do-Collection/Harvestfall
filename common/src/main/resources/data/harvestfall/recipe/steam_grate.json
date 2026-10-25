@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " P ",
+    "P#P",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "harvestfall:rusty_plates"
+    },
+    "#": {
+      "item": "harvestfall:pipe"
+    }
+  },
+  "result": {
+    "id": "harvestfall:steam_grate",
+    "count": 1
+  }
+}

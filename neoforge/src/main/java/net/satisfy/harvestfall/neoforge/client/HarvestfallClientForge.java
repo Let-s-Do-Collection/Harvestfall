@@ -13,6 +13,7 @@ import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.client.HarvestfallClient;
 import net.satisfy.harvestfall.client.particle.GoldenSparkParticle;
 import net.satisfy.harvestfall.client.particle.DustStormParticle;
+import net.satisfy.harvestfall.client.particle.DustSwirlParticle;
 import net.satisfy.harvestfall.client.particle.StrawParticle;
 import net.satisfy.harvestfall.client.particle.WaterSprayParticle;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
@@ -36,7 +37,7 @@ public class HarvestfallClientForge {
 
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(FoundationArmorExtensions.INSTANCE, ObjectRegistry.BATTERED_HELMET.get(), ObjectRegistry.BATTERED_CHESTPLATE.get(), ObjectRegistry.BATTERED_LEGGINGS.get(), ObjectRegistry.BATTERED_BOOTS.get(), ObjectRegistry.RAIDER_MASK.get());
+        event.registerItem(FoundationArmorExtensions.INSTANCE, ObjectRegistry.BATTERED_HELMET.get(), ObjectRegistry.BATTERED_CHESTPLATE.get(), ObjectRegistry.BATTERED_LEGGINGS.get(), ObjectRegistry.BATTERED_BOOTS.get(), ObjectRegistry.RAIDER_MASK.get(), ObjectRegistry.TRUESIGHT_GOGGLES.get());
     }
 
     @SubscribeEvent
@@ -44,6 +45,7 @@ public class HarvestfallClientForge {
         event.registerSpriteSet(ParticleTypeRegistry.GOLDEN_SPARK.get(), GoldenSparkParticle.Provider::new);
         event.registerSpriteSet(ParticleTypeRegistry.STRAW.get(), StrawParticle.Provider::new);
         event.registerSpriteSet(ParticleTypeRegistry.DUST_STORM.get(), DustStormParticle.Provider::new);
+        event.registerSpriteSet(ParticleTypeRegistry.DUST_SWIRL.get(), DustSwirlParticle.Provider::new);
         event.registerSpecial(ParticleTypeRegistry.WATER_SPRAY.get(), new WaterSprayParticle.Provider());
     }
 }

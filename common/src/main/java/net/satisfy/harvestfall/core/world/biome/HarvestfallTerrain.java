@@ -21,6 +21,14 @@ public final class HarvestfallTerrain implements DensityFunction {
     public static final int SCAN_STEP = 4;
     public static final int CACHE_SIZE = 1024;
     public static final int GRID = 4;
+    // terraces on the ramp: instead of one long slope the target height goes in steps, flat for TERRACE_FLAT of each step
+    // and then a short riser. step height wobbles with noise. strongest in the middle of the ramp, 0 at both ends so
+    // it still meets vanilla at the biome edge and the flat part inside
+    public static final double TERRACE_STEP = 7.0D;
+    public static final double TERRACE_STEP_WOBBLE = 2.5D;
+    public static final double TERRACE_FLAT = 0.45D;
+    public static final double TERRACE_STRENGTH = 1.0D;
+    public static final double TERRACE_MIN_DROP = 12.0D;
 
     private final DensityFunction original;
     private final DensityFunction continents;
@@ -121,7 +129,7 @@ public final class HarvestfallTerrain implements DensityFunction {
             double land = 0.0D;
             if (influence > 0.0D) {
                 land = influence >= 1.0D ? 1.0D : Mth.smoothstep(Mth.clamp((continents.compute(new SinglePointContext(blockX, 0, blockZ)) - OCEAN_EDGE) / OCEAN_FADE, 0.0D, 1.0D));
-                sample.weight = Mth.smoothstep(influence) * land;
+                sample.weight = Mth.smoothstep(influence) * land * Mth.smoothstep(HarvestfallRegions.riverFactor(blockX, blockZ));
             } else {
                 sample.weight = 0.0D;
             }
@@ -129,7 +137,12 @@ public final class HarvestfallTerrain implements DensityFunction {
             if (sample.weight <= 0.0D) {
                 sample.height = Double.NaN;
             } else {
-                sample.height = sample.weight >= 1.0D ? flat : Mth.lerp(sample.weight, originalHeight(blockX, blockZ, flat), flat);
+                if (sample.weight >= 1.0D) {
+                    sample.height = flat;
+                } else {
+                    double vanilla = originalHeight(blockX, blockZ, flat);
+                    sample.height = terrace(Mth.lerp(sample.weight, vanilla, flat), sample.weight, Math.abs(flat - vanilla), blockX, blockZ);
+                }
             }
         }
         return sample;
@@ -154,6 +167,26 @@ public final class HarvestfallTerrain implements DensityFunction {
             }
         }
         return fallback;
+    }
+
+    private static double terrace(double height, double weight, double drop, int blockX, int blockZ) {
+        // only some patches of the ramp get plateaus, the rest stays a normal slope. otherwise every hill gets the same
+        // contour rings and it looks man made
+        double patch = Mth.smoothstep(Mth.clamp(valueNoise(blockX / 140.0D, blockZ / 140.0D, 0x3E91L) * 1.5D + 0.25D, 0.0D, 1.0D));
+        // only where a real mountain gets blended down. on coasts and low land the ramp only climbs a few blocks,
+        // terraces there turned the shore into dirt steps right at the water
+        double tall = Mth.clamp((drop - TERRACE_MIN_DROP) / TERRACE_MIN_DROP, 0.0D, 1.0D);
+        double amount = Mth.clamp(4.0D * weight * (1.0D - weight) * TERRACE_STRENGTH, 0.0D, 1.0D) * patch * tall;
+        if (amount <= 0.0D) {
+            return height;
+        }
+        double step = TERRACE_STEP + valueNoise(blockX / 96.0D, blockZ / 96.0D, 0x7A3DL) * TERRACE_STEP_WOBBLE;
+        // shift the step boundaries around so the plateau edges dont follow the contour lines all the way round
+        double scaled = height / step + valueNoise(blockX / 36.0D, blockZ / 36.0D, 0x58C7L) * 0.45D;
+        double floor = Math.floor(scaled);
+        double rise = Mth.smoothstep(Mth.clamp((scaled - floor - TERRACE_FLAT) / (1.0D - TERRACE_FLAT), 0.0D, 1.0D));
+        double offset = valueNoise(blockX / 36.0D, blockZ / 36.0D, 0x58C7L) * 0.45D;
+        return Mth.lerp(amount, height, (floor + rise - offset) * step);
     }
 
     private static double undulation(int blockX, int blockZ) {

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "harvestfall:cobbled_caliche"
+  },
+  "result": {
+    "id": "harvestfall:caliche",
+    "count": 1
+  }
+}

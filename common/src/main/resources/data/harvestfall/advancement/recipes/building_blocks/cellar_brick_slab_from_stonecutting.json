@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:cellar_brick_slab_from_stonecutting"
+      }
+    },
+    "has_cellar_bricks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:cellar_bricks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cellar_bricks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:cellar_brick_slab_from_stonecutting"
+    ]
+  }
+}

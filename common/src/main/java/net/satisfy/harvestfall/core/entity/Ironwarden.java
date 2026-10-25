@@ -31,13 +31,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.satisfy.harvestfall.core.entity.ai.AnimationAttackGoal;
+import net.satisfy.harvestfall.core.entity.ai.IronwardenChargeGoal;
 import net.satisfy.harvestfall.core.entity.ai.RaiderPatrolGoal;
-import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
 
 public class Ironwarden extends Raider {
     public static final byte ACTION_BLOCK = 4;
+    public static final byte ACTION_CHARGE = 5;
     private static final int BLOCK_LENGTH = 10;
     private static final int SHIELD_DISABLED_TICKS = 100;
     private static final double BLOCK_DOT = 0.3D;
@@ -66,6 +68,7 @@ public class Ironwarden extends Raider {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new IronwardenChargeGoal(this));
         this.goalSelector.addGoal(3, new AnimationAttackGoal(this, 1.0D, true, ATTACK_LENGTH, ATTACK_HIT_TICK));
         this.goalSelector.addGoal(4, new RaiderPatrolGoal(this));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7D));
@@ -140,9 +143,13 @@ public class Ironwarden extends Raider {
         return getAction() == ACTION_BLOCK;
     }
 
+    public boolean isCharging() {
+        return getAction() == ACTION_CHARGE;
+    }
+
     @Override
     public void setAttacking(boolean attacking) {
-        if (isBlocking()) {
+        if (isBlocking() || isCharging()) {
             return;
         }
         super.setAttacking(attacking);
@@ -162,11 +169,11 @@ public class Ironwarden extends Raider {
     }
 
     private boolean canBlock(DamageSource source) {
-        if (this.shieldDisabledTicks > 0 || NightSkirmish.isPillager(source.getEntity()) || source.is(DamageTypeTags.BYPASSES_SHIELD) || !this.getOffhandItem().is(Items.SHIELD)) {
+        if (this.shieldDisabledTicks > 0 || HarvestBrawlStars.isPillager(source.getEntity()) || source.is(DamageTypeTags.BYPASSES_SHIELD) || !this.getOffhandItem().is(Items.SHIELD)) {
             return false;
         }
         int action = getAction();
-        if (action == ACTION_ATTACK || action == ACTION_CRITICAL) {
+        if (action == ACTION_ATTACK || action == ACTION_CRITICAL || action == ACTION_CHARGE) {
             return false;
         }
         Vec3 from = source.getSourcePosition();

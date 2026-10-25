@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
@@ -25,11 +26,15 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.satisfy.harvestfall.core.entity.ai.CourierFollowEscortGoal;
-import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,6 +49,8 @@ public class Courier extends PathfinderMob {
     private static final EntityDataAccessor<Integer> COWER = SynchedEntityData.defineId(Courier.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SHIELDED = SynchedEntityData.defineId(Courier.class, EntityDataSerializers.BOOLEAN);
     private static final int SHIELD_CHECK_INTERVAL = 10;
+    private static final float MAX_RIDING_HEAD_TURN = 75.0F;
+    private static final String HORSE_TAG = "harvestfall_courier_horse";
     private static final int ESCORT_MISSING_LIMIT = 20 * 30;
 
     public final AnimationState idleAnimationState = new AnimationState();
@@ -88,6 +95,21 @@ public class Courier extends PathfinderMob {
 
     public boolean isCowering() {
         return getCowerTicks() > 0;
+    }
+
+    public static void equipHorse(Horse horse) {
+        horse.setTamed(true);
+        horse.equipSaddle(new ItemStack(Items.SADDLE), null);
+        horse.setBodyArmorItem(new ItemStack(ObjectRegistry.BATTERED_HORSE_ARMOR.get()));
+        horse.addTag(HORSE_TAG);
+    }
+
+    @Override
+    public void remove(@NotNull RemovalReason reason) {
+        if (reason == RemovalReason.DISCARDED && this.getVehicle() instanceof Horse horse && horse.getTags().contains(HORSE_TAG)) {
+            horse.discard();
+        }
+        super.remove(reason);
     }
 
     public boolean isShielded() {
@@ -153,13 +175,24 @@ public class Courier extends PathfinderMob {
     }
 
     @Override
+    public void rideTick() {
+        super.rideTick();
+        if (this.getVehicle() instanceof LivingEntity mount) {
+            this.yBodyRot = mount.yBodyRot;
+            this.yBodyRotO = mount.yBodyRotO;
+            this.yHeadRot = this.yBodyRot + Mth.clamp(Mth.wrapDegrees(this.yHeadRot - this.yBodyRot), -MAX_RIDING_HEAD_TURN, MAX_RIDING_HEAD_TURN);
+            this.setYRot(this.yHeadRot);
+        }
+    }
+
+    @Override
     public void travel(@NotNull Vec3 movement) {
         super.travel(isCowering() ? new Vec3(0.0D, movement.y, 0.0D) : movement);
     }
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
-        if (NightSkirmish.isPillager(source.getEntity())) {
+        if (HarvestBrawlStars.isPillager(source.getEntity())) {
             return false;
         }
         if (isShielded() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
@@ -262,6 +295,6 @@ public class Courier extends PathfinderMob {
 
     @Override
     public boolean isAlliedTo(@NotNull Entity entity) {
-        return NightSkirmish.isPillager(entity) || super.isAlliedTo(entity);
+        return HarvestBrawlStars.isPillager(entity) || super.isAlliedTo(entity);
     }
 }

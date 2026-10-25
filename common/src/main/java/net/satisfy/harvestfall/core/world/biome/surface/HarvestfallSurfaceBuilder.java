@@ -82,7 +82,7 @@ public class HarvestfallSurfaceBuilder {
                     column.setBlock(y, Blocks.GRASS_BLOCK.defaultBlockState());
                 }
 
-                if (ground == HarvestfallRoadLayer.Ground.FIELD_WHEAT && y < chunk.getMaxBuildHeight() - 1 && column.getBlock(y + 1).isAir()) {
+                if (ground ==HarvestfallRoadLayer.Ground.FIELD_WHEAT && y < chunk.getMaxBuildHeight() - 1 && column.getBlock(y + 1).isAir()) {
                     column.setBlock(y + 1, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, localRandom.nextInt(100) < 80 ? CropBlock.MAX_AGE : 5 + localRandom.nextInt(2)));
                 }
 
@@ -96,7 +96,7 @@ public class HarvestfallSurfaceBuilder {
 
             if (y >= soilStartY) {
                 if (ground.isRoad()) {
-                    column.setBlock(y, localRandom.nextInt(100) < (ground == HarvestfallRoadLayer.Ground.PATH ? 8 : 14) ? ObjectRegistry.ROOTED_PARCHED_DIRT.get().defaultBlockState() : ObjectRegistry.COARSE_PARCHED_DIRT.get().defaultBlockState());
+                    column.setBlock(y, ObjectRegistry.COARSE_PARCHED_DIRT.get().defaultBlockState());
                     continue;
                 }
 

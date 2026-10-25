@@ -5,6 +5,8 @@
   "minVersion": "0.8",
   "client": [
     "client.BiomeGrassColorMixin",
+    "client.HorseModelAccessor",
+    "client.HorseRendererMixin",
     "client.FogRendererMixin",
     "client.HumanoidModelMixin",
     "client.ItemInHandRendererMixin"
@@ -16,6 +18,7 @@
     "worldgen.NoiseBasedChunkGeneratorMixin",
     "worldgen.ChunkMapMixin",
     "MobAccessor",
+    "PlayerMixin",
     "EnchantmentHelperMixin",
     "CombatRulesMixin",
     "ServerPlayerMixin",

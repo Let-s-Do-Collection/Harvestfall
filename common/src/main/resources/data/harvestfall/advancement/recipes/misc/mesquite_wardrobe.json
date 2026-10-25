@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:mesquite_wardrobe"
+      }
+    },
+    "has_mesquite_cabinet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:mesquite_cabinet"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mesquite_cabinet"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:mesquite_wardrobe"
+    ]
+  }
+}

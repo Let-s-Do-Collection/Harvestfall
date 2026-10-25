@@ -1,0 +1,33 @@
+{
+  "parent": "harvestfall:harvestfall/clue",
+  "display": {
+    "icon": {
+      "id": "harvestfall:torn_clue_left"
+    },
+    "title": {
+      "translate": "advancements.harvestfall.torn_clues.title"
+    },
+    "description": {
+      "translate": "advancements.harvestfall.torn_clues.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "h": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:torn_clue_left"
+          },
+          {
+            "items": "harvestfall:torn_clue_right"
+          }
+        ]
+      }
+    }
+  }
+}

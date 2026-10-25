@@ -152,7 +152,7 @@ public class RoadWallFeature extends Feature<NoneFeatureConfiguration> {
 
     private static boolean isTrack(BlockState state) {
         return state.is(ObjectRegistry.PARCHED_DIRT_PATH.get()) || state.is(ObjectRegistry.PARCHED_DIRT_PATH_SLAB.get())
-                || state.is(ObjectRegistry.PARCHED_DIRT_SLAB.get()) || state.is(ObjectRegistry.ROOTED_PARCHED_DIRT.get())
+                || state.is(ObjectRegistry.PARCHED_DIRT_SLAB.get())
                 || state.is(Blocks.FARMLAND) || state.is(ObjectRegistry.PARCHED_FARMLAND.get()) || state.is(ObjectRegistry.SPENT_FARMLAND.get())
                 || state.is(Blocks.GREEN_WOOL) || state.is(Blocks.PURPLE_WOOL);
     }
@@ -164,7 +164,7 @@ public class RoadWallFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockState wallBlock(RandomSource random) {
         if (random.nextInt(100) < 4) {
-            return Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, random.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z);
+            return ObjectRegistry.MESQUITE_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, random.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z);
         }
         return pick(FULL_BLOCKS, random).defaultBlockState();
     }

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "harvestfall:cobbled_caliche"
+  },
+  "result": {
+    "id": "harvestfall:cobbled_caliche_wall",
+    "count": 1
+  }
+}

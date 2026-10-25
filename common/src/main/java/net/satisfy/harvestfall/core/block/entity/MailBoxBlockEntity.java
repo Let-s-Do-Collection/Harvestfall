@@ -30,7 +30,10 @@ import java.util.List;
 
 public class MailBoxBlockEntity extends BlockEntity {
     public static final ResourceKey<LootTable> FARM_LOOT = ResourceKey.create(Registries.LOOT_TABLE, Harvestfall.identifier("mailbox/farm"));
-    private static final float OPEN_SPEED = 0.12F;
+    private static final float SPRING = 0.09F;
+    private static final float DAMPING = 0.78F;
+    private static final float BOUNCE = 0.35F;
+    private static final float SHAKE_DECAY = 0.82F;
 
     private boolean open;
     private ItemStack item = ItemStack.EMPTY;
@@ -41,23 +44,64 @@ public class MailBoxBlockEntity extends BlockEntity {
     private boolean looted;
     private float openness;
     private float prevOpenness;
+    private float openVelocity;
+    private float shake;
+    private float prevShake;
+    private float hop;
+    private float prevHop;
+    private boolean hadItem;
+    private boolean animated;
 
     public MailBoxBlockEntity(BlockPos pos, BlockState state) {
         super(EntityTypeRegistry.MAILBOX.get(), pos, state);
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, MailBoxBlockEntity mailbox) {
-        mailbox.prevOpenness = mailbox.openness;
-        float goal = mailbox.open ? 1.0F : 0.0F;
-        if (mailbox.openness < goal) {
-            mailbox.openness = Math.min(goal, mailbox.openness + OPEN_SPEED);
-        } else if (mailbox.openness > goal) {
-            mailbox.openness = Math.max(goal, mailbox.openness - OPEN_SPEED);
+        if (!mailbox.animated) {
+            mailbox.animated = true;
+            mailbox.openness = mailbox.open ? 1.0F : 0.0F;
+            mailbox.hadItem = !mailbox.item.isEmpty();
         }
+        mailbox.prevOpenness = mailbox.openness;
+        mailbox.prevShake = mailbox.shake;
+        mailbox.prevHop = mailbox.hop;
+
+        float goal = mailbox.open ? 1.0F : 0.0F;
+        mailbox.openVelocity = (mailbox.openVelocity + (goal - mailbox.openness) * SPRING) * DAMPING;
+        mailbox.openness += mailbox.openVelocity;
+        if (mailbox.openness < 0.0F) {
+            if (mailbox.openVelocity < -0.05F) {
+                mailbox.shake = Math.max(mailbox.shake, Math.min(1.0F, -mailbox.openVelocity * 4.0F));
+            }
+            mailbox.openness = 0.0F;
+            mailbox.openVelocity = -mailbox.openVelocity * BOUNCE;
+        }
+
+        boolean hasItem = !mailbox.item.isEmpty();
+        if (hasItem && !mailbox.hadItem) {
+            mailbox.shake = Math.max(mailbox.shake, 0.6F);
+            mailbox.hop = 1.0F;
+        }
+        mailbox.hadItem = hasItem;
+
+        mailbox.shake = mailbox.shake < 0.01F ? 0.0F : mailbox.shake * SHAKE_DECAY;
+        mailbox.hop = mailbox.hop < 0.01F ? 0.0F : mailbox.hop * 0.75F;
     }
 
     public float getOpenness(float partialTick) {
         return this.prevOpenness + (this.openness - this.prevOpenness) * partialTick;
+    }
+
+    public float getOpenVelocity() {
+        return this.openVelocity;
+    }
+
+    public float getShake(float partialTick) {
+        return this.prevShake + (this.shake - this.prevShake) * partialTick;
+    }
+
+    public float getHop(float partialTick) {
+        return this.prevHop + (this.hop - this.prevHop) * partialTick;
     }
 
     public boolean isOpen() {

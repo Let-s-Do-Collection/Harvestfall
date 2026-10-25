@@ -1,6 +1,7 @@
 package net.satisfy.harvestfall.core.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -17,6 +18,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
@@ -34,7 +36,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,10 +52,13 @@ import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
 import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
 import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 import net.satisfy.harvestfall.platform.PlatformHelper;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -73,11 +77,14 @@ public class Harvester extends Monster {
     private static final EntityDataAccessor<Integer> REPAIR = SynchedEntityData.defineId(Harvester.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> COMPANION_TICKS = SynchedEntityData.defineId(Harvester.class, EntityDataSerializers.INT);
     private static final int OWNER_ASSIST_WINDOW = 100;
+    public static final int WAKE_TICKS = 40;
+    public static final float RISE_BACK = 0.35F;
+    private static final int TWITCH_TICKS = 10;
     public static final List<RepairStep> REPAIR_STEPS = List.of(
             new RepairStep(ObjectRegistry.RUSTY_PLATES::get, 4),
-            new RepairStep(() -> Items.REDSTONE, 4),
+            new RepairStep(() -> ObjectRegistry.REDSTONE_CABLE.get().asItem(), 4),
             new RepairStep(ObjectRegistry.RUSTY_PLATES::get, 4),
-            new RepairStep(() -> Items.COMPARATOR, 1));
+            new RepairStep(() -> ObjectRegistry.TRANSFORMER.get().asItem(), 1));
 
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState harvestAnimationState = new AnimationState();
@@ -86,6 +93,16 @@ public class Harvester extends Monster {
     public final AnimationState kickAnimationState = new AnimationState();
     public final AnimationState deathAnimationState = new AnimationState();
 
+    private int wakeTicks;
+    private boolean wasRemains;
+    private float wakeFrom;
+    private float rise;
+    private float prevRise;
+    private float eyeGlow = 1.0F;
+    private float prevEyeGlow = 1.0F;
+    private int twitchStart = Integer.MIN_VALUE / 2;
+    private int twitchPart;
+    private float twitchSign = 1.0F;
     private boolean aggressive = true;
     private boolean fieldBound;
     @Nullable
@@ -156,6 +173,12 @@ public class Harvester extends Monster {
         super.onSyncedDataUpdated(key);
         if (REMAINS.equals(key)) {
             this.refreshDimensions();
+            boolean remains = isRemains();
+            if (this.level().isClientSide() && this.wasRemains && !remains) {
+                this.wakeFrom = this.rise;
+                this.wakeTicks = WAKE_TICKS;
+            }
+            this.wasRemains = remains;
         }
     }
 
@@ -262,7 +285,7 @@ public class Harvester extends Monster {
             stack.consume(1, player);
             this.entityData.set(REPAIR, getRepair() + 1);
             serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 1.0F, 0.8F + this.random.nextFloat() * 0.3F);
-            hitBurst(serverLevel);
+            hitBurst(serverLevel, this.position().add(0.0D, this.getBbHeight() * 0.5D, 0.0D));
             if (getRepairStep() == null) {
                 awaken(serverLevel, player);
             }
@@ -272,6 +295,8 @@ public class Harvester extends Monster {
 
     private void awaken(ServerLevel level, Player player) {
         setRemains(false);
+        this.setNoAi(true);
+        this.wakeTicks = WAKE_TICKS;
         this.ownerId = player.getUUID();
         this.aggressive = false;
         this.fieldBound = false;
@@ -313,18 +338,30 @@ public class Harvester extends Monster {
     public void tick() {
         super.tick();
         if (!this.level().isClientSide()) {
+            if (this.wakeTicks > 0 && --this.wakeTicks == 0 && !isRemains()) {
+                this.setNoAi(false);
+            }
             if (isCompanion() && this.isAlive()) {
                 tickCompanion();
             }
             return;
         }
+        this.prevRise = this.rise;
+        this.prevEyeGlow = this.eyeGlow;
         if (isRemains()) {
-            if (this.random.nextInt(50) == 0) {
-                sparks(3 + this.random.nextInt(6), 0.35D);
-            }
+            tickRemains();
             smoke();
             return;
         }
+        if (this.wakeTicks > 0) {
+            this.wakeTicks--;
+            this.eyeGlow = Math.min(1.0F, this.eyeGlow + 0.05F);
+            if (this.random.nextInt(3) == 0) {
+                sparks(1 + this.random.nextInt(3), 0.4D + this.random.nextDouble() * 1.2D);
+            }
+            return;
+        }
+        this.eyeGlow = 1.0F;
         if (this.isDeadOrDying()) {
             this.deathAnimationState.startIfStopped(this.tickCount);
             this.idleAnimationState.stop();
@@ -336,6 +373,65 @@ public class Harvester extends Monster {
         this.attackAnimationState.animateWhen(action == ACTION_ATTACK, this.tickCount);
         this.criticalAnimationState.animateWhen(action == ACTION_CRITICAL, this.tickCount);
         this.kickAnimationState.animateWhen(action == ACTION_KICK, this.tickCount);
+    }
+
+    private void tickRemains() {
+        float total = Math.max(1, getRepairTotal());
+        this.rise += (getRepair() / total - this.rise) * 0.08F;
+        float chance = Mth.lerp(this.rise, 1.0F / 90.0F, 1.0F / 12.0F);
+        boolean twitched = false;
+        if (this.random.nextFloat() < chance) {
+            this.twitchStart = this.tickCount;
+            this.twitchPart = this.random.nextInt(5);
+            this.twitchSign = this.random.nextBoolean() ? 1.0F : -1.0F;
+            sparks(3 + this.random.nextInt(6), 0.35D);
+            this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.NEUTRAL, 0.3F, 1.6F + this.random.nextFloat() * 0.4F, false);
+            twitched = true;
+        }
+        float base = 0.08F + 0.55F * this.rise;
+        float target;
+        if (twitched) {
+            target = Math.min(1.0F, base + 0.6F);
+        } else if (this.random.nextInt(30) == 0) {
+            target = 0.0F;
+        } else if (this.random.nextInt(8) == 0) {
+            target = base * this.random.nextFloat() * 1.5F;
+        } else {
+            target = base * (0.85F + this.random.nextFloat() * 0.15F);
+        }
+        this.eyeGlow += (target - this.eyeGlow) * (twitched ? 1.0F : 0.5F);
+    }
+
+    public float getRise(float partialTick) {
+        return Mth.lerp(partialTick, this.prevRise, this.rise);
+    }
+
+    public float getEyeGlow(float partialTick) {
+        return Mth.lerp(partialTick, this.prevEyeGlow, this.eyeGlow);
+    }
+
+    public boolean isWaking() {
+        return this.wakeTicks > 0;
+    }
+
+    public float getWakeProgress(float partialTick) {
+        return Mth.clamp((WAKE_TICKS - this.wakeTicks + partialTick) / WAKE_TICKS, 0.0F, 1.0F);
+    }
+
+    public float getWakeFrom() {
+        return this.wakeFrom;
+    }
+
+    public int getTwitchPart() {
+        return this.twitchPart;
+    }
+
+    public float getTwitch(float ageInTicks) {
+        float elapsed = ageInTicks - this.twitchStart;
+        if (elapsed < 0.0F || elapsed > TWITCH_TICKS) {
+            return 0.0F;
+        }
+        return this.twitchSign * Mth.sin(elapsed * 1.6F) * (1.0F - elapsed / TWITCH_TICKS);
     }
 
     private void sparks(int count, double height) {
@@ -359,11 +455,29 @@ public class Harvester extends Monster {
         }
     }
 
-    private void hitBurst(ServerLevel level) {
-        double y = this.getY() + this.getBbHeight() * 0.5D;
-        level.sendParticles(ParticleTypeRegistry.GOLDEN_SPARK.get(), this.getX(), y, this.getZ(), 10 + this.random.nextInt(6), this.getBbWidth() * 0.3D, 0.3D, this.getBbWidth() * 0.3D, 0.15D);
-        level.sendParticles(ParticleTypes.SMOKE, this.getX(), y, this.getZ(), 8, this.getBbWidth() * 0.3D, 0.3D, this.getBbWidth() * 0.3D, 0.02D);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), y, this.getZ(), 2, 0.2D, 0.2D, 0.2D, 0.01D);
+    private Vec3 hitPoint(DamageSource source) {
+        AABB box = this.getBoundingBox();
+        Entity direct = source.getDirectEntity();
+        if (direct != null && direct != source.getEntity()) {
+            Vec3 at = direct.position().add(0.0D, direct.getBbHeight() * 0.5D, 0.0D);
+            return new Vec3(Mth.clamp(at.x, box.minX, box.maxX), Mth.clamp(at.y, box.minY, box.maxY), Mth.clamp(at.z, box.minZ, box.maxZ));
+        }
+        if (source.getEntity() instanceof LivingEntity attacker) {
+            Vec3 eye = attacker.getEyePosition();
+            Vec3 reach = eye.add(attacker.getViewVector(1.0F).scale(8.0D));
+            Optional<Vec3> clip = box.inflate(0.1D).clip(eye, reach);
+            if (clip.isPresent()) {
+                return clip.get();
+            }
+            return new Vec3(Mth.clamp(eye.x, box.minX, box.maxX), Mth.clamp(eye.y, box.minY, box.maxY), Mth.clamp(eye.z, box.minZ, box.maxZ));
+        }
+        return box.getCenter();
+    }
+
+    private void hitBurst(ServerLevel level, Vec3 at) {
+        level.sendParticles(ParticleTypeRegistry.GOLDEN_SPARK.get(), at.x, at.y, at.z, 10 + this.random.nextInt(6), 0.12D, 0.12D, 0.12D, 0.15D);
+        level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 8, 0.12D, 0.12D, 0.12D, 0.02D);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 2, 0.08D, 0.08D, 0.08D, 0.01D);
     }
 
     @Override
@@ -417,7 +531,7 @@ public class Harvester extends Monster {
     public boolean hurt(@NotNull DamageSource source, float amount) {
         if (isRemains() && !source.isCreativePlayer()) {
             if (this.level() instanceof ServerLevel serverLevel && source.getEntity() != null) {
-                hitBurst(serverLevel);
+                hitBurst(serverLevel, hitPoint(source));
                 this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.IRON_GOLEM_DAMAGE, this.getSoundSource(), 0.6F, 1.4F);
             }
             return false;
@@ -427,7 +541,7 @@ public class Harvester extends Monster {
         }
         boolean hurt = super.hurt(source, amount);
         if (hurt && this.level() instanceof ServerLevel serverLevel) {
-            hitBurst(serverLevel);
+            hitBurst(serverLevel, hitPoint(source));
         }
         return hurt;
     }
@@ -461,6 +575,11 @@ public class Harvester extends Monster {
     @Override
     protected void playStepSound(@NotNull BlockPos pos, @NotNull BlockState state) {
         this.playSound(SoundEvents.IRON_GOLEM_STEP, 0.8F, 1.3F + Mth.clamp(this.random.nextFloat() * 0.2F, 0.0F, 0.2F));
+        this.playSound(SoundEvents.RAVAGER_STEP, 0.4F, 0.6F + this.random.nextFloat() * 0.1F);
+        BlockState ground = state.isAir() ? this.level().getBlockState(pos.below()) : state;
+        if (this.level() instanceof ServerLevel serverLevel && !ground.isAir()) {
+            serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), this.getX(), this.getY() + 0.05D, this.getZ(), 10, 0.4D, 0.02D, 0.4D, 0.05D);
+        }
     }
 
     @Override

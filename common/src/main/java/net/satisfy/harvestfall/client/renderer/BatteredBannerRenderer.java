@@ -25,8 +25,8 @@ public class BatteredBannerRenderer implements BlockEntityRenderer<Completionist
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Harvestfall.MOD_ID, "banner"), "main");
 
     public static final String FLAG = "flag";
-    private static final String POLE = "pole";
-    private static final String BAR = "bar";
+    public static final String POLE = "pole";
+    public static final String BAR = "bar";
     private final ModelPart flag;
     private final ModelPart pole;
     private final ModelPart bar;

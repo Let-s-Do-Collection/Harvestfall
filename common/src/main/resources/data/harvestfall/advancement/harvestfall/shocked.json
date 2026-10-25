@@ -1,0 +1,28 @@
+{
+  "parent": "harvestfall:harvestfall/mysterious_ticket",
+  "display": {
+    "icon": {
+      "id": "harvestfall:redstone_cable"
+    },
+    "title": {
+      "translate": "advancements.harvestfall.shocked.title"
+    },
+    "description": {
+      "translate": "advancements.harvestfall.shocked.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "e": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "harvestfall:shocked": {}
+        }
+      }
+    }
+  }
+}

@@ -50,24 +50,25 @@ public final class HarvestfallRoadLayer {
     private static final double YARD_RADIUS = 5.5D;
     private static final double YARD_CLEARANCE = 6.0D;
     private static final double HOUSE_YARD_RADIUS = 7.5D;
+    private static final double WINDMILL_PAD = 7.5D;
     private static final double HOUSE_YARD_CLEARANCE = 4.0D;
     private static final double TOWN_SETBACK = 48.0D;
-    private static final double STREET_TAIL = 44.0D;
-    private static final double STREET_LOT_STEP = 11.0D;
-    private static final double STREET_LOT_START = 12.0D;
-    private static final double STREET_FRONT_GAP = 4.0D;
-    private static final double ALLEY_GAP = 12.0D;
-    private static final double ALLEY_LOT_START = 34.0D;
-    private static final double ALLEY_LOT_STEP = 8.0D;
-    private static final double ALLEY_END = 10.0D;
-    private static final double ALLEY_TURN = Math.toRadians(12.0D);
-    private static final int ALLEY_LOTS = 2;
+    private static final double STREET_TAIL = 130.0D;
+    private static final double STREET_END = 12.0D;
+    private static final double STREET_TAPER = 14.0D;
+    private static final double STREET_MIN_WIDTH = 0.3D;
+    private static final double STREET_MIN_KEEP = 0.25D;
+    private static final double STREET_LOT_STEP = 15.0D;
+    private static final double STREET_LOT_START = 22.0D;
+    private static final double STREET_FRONT_GAP = 7.0D;
     private static final double LOT_RADIUS = 8.0D;
     private static final double MINE_LOT_RADIUS = 11.0D;
+    private static final double LOT_PUSH = 2.0D;
+    private static final int LOT_PUSH_STEPS = 10;
     private static final double LANE_HALF_WIDTH = 1.5D;
-    private static final double TOWN_CLEARANCE = 4.0D;
-    private static final int TOWN_MIN_LOTS = 4;
-    private static final int TOWN_MAX_LOTS = 6;
+    private static final double TOWN_CLEARANCE = 6.0D;
+    private static final int TOWN_MIN_LOTS = 6;
+    private static final int TOWN_MAX_LOTS = 8;
     private static final double DRIVE_HALF_WIDTH = 2.0D;
     private static final double DRIVE_FADE = 1.5D;
     private static final double DRIVE_CLEARANCE = 4.0D;
@@ -469,7 +470,8 @@ public final class HarvestfallRoadLayer {
                     break;
                 }
             }
-            if (overlaps || HarvestfallRegions.edgeDistance((int) Math.floor(worldX), (int) Math.floor(worldZ)) < bound + PLOT_REGION_MARGIN) {
+            if (overlaps || HarvestfallRegions.edgeDistance((int) Math.floor(worldX), (int) Math.floor(worldZ)) < bound + PLOT_REGION_MARGIN
+                    || !HarvestfallRegions.isBuildable((int) Math.floor(worldX), (int) Math.floor(worldZ))) {
                 continue;
             }
             double rotation = unitDouble(plotSeed ^ 0xBE5466CF34E90C6CL) * Math.PI;
@@ -521,11 +523,15 @@ public final class HarvestfallRoadLayer {
         double setback = town ? TOWN_SETBACK : FARM_SETBACK;
         double yardX = roadX - (normalX * setback);
         double yardZ = roadZ - (normalZ * setback);
+        double[] yardWorld = unwarp(yardX, yardZ);
+        if (!HarvestfallRegions.isBuildable((int) Math.floor(yardWorld[0]), (int) Math.floor(yardWorld[1]))) {
+            return Farm.NONE;
+        }
         double bend = (unitDouble(home.seed() ^ 0xA0761D6478BD642FL) * 2.0D - 1.0D) * 5.0D;
         if (town) {
             Alley[] alley = new Alley[1];
             Lot[] lots = computeLots(home.seed(), yardX, yardZ, normalX, normalZ, bend, setback, alley);
-            return new Farm(true, yardX, yardZ, normalX, normalZ, bend, home.seed(), BranchType.NONE, 0, 0, new Plot[0], setback, lots, alley[0]);
+            return new Farm(true, yardX, yardZ, normalX, normalZ, bend, home.seed(), BranchType.NONE, 0, 0, new Plot[0], setback, lots, alley[0], streetTail(lots));
         }
         BranchType type = unitDouble(home.seed() ^ 0x94D049BB133111EBL) < 0.5D ? BranchType.WINDMILL : BranchType.HOUSE;
 
@@ -535,8 +541,30 @@ public final class HarvestfallRoadLayer {
             markerX += yardX - warpedX(markerX, markerZ);
             markerZ += yardZ - warpedZ(markerX, markerZ);
         }
+        Plot[] plots = computePlots(home, sites, yardX, yardZ, normalX, normalZ);
+        if (type == BranchType.WINDMILL) {
+            Plot field = windmillField(plots);
+            if (field != null) {
+                markerX = field.x();
+                markerZ = field.z();
+            }
+        }
 
-        return new Farm(true, yardX, yardZ, normalX, normalZ, bend, home.seed(), type, (int) Math.floor(markerX), (int) Math.floor(markerZ), computePlots(home, sites, yardX, yardZ, normalX, normalZ), setback, new Lot[0], Alley.NONE);
+        return new Farm(true, yardX, yardZ, normalX, normalZ, bend, home.seed(), type, (int) Math.floor(markerX), (int) Math.floor(markerZ), plots, setback, new Lot[0], Alley.NONE, -STREET_TAIL);
+    }
+
+    private static Plot windmillField(Plot[] plots) {
+        Plot best = null;
+        double bestArea = 0.0D;
+        for (Plot plot : plots) {
+            double area = plot.radiusA() * plot.radiusB();
+            if (area > bestArea && plotInside(plot, plot.x(), plot.z()) > WINDMILL_PAD + HEDGE_HALF_WIDTH * 2.0D
+                    && HarvestfallRegions.isBuildable((int) Math.floor(plot.x()), (int) Math.floor(plot.z()))) {
+                best = plot;
+                bestArea = area;
+            }
+        }
+        return best;
     }
 
     private static boolean isTownSite(Site home) {
@@ -577,40 +605,29 @@ public final class HarvestfallRoadLayer {
 
         Lot[] lots = new Lot[extras.size()];
         int firstSide = unitDouble(seed ^ 0x3F84D5B5B5470917L) < 0.5D ? 1 : -1;
-        int mainCount = lots.length - ALLEY_LOTS;
-        int branch = Math.max(1, mainCount / 2);
         double start = setback - STREET_LOT_START;
-        int alleySide = branch % 2 == 0 ? firstSide : -firstSide;
-        double alleyForward = start - ((branch - 1) * STREET_LOT_STEP) - (ALLEY_GAP * 0.5D);
-        double alleyLateral = streetCurve(alleyForward, bend, setback, seed);
-        double turn = centeredUnitDouble(seed ^ 0x452821E638D01377L) * ALLEY_TURN;
-        double alleyDirForward = Math.sin(turn);
-        double alleyDirLateral = alleySide * Math.cos(turn);
-        Alley alley = new Alley(alleyForward, alleyLateral, alleyDirForward, alleyDirLateral, ALLEY_LOT_START + ((ALLEY_LOTS - 1) * ALLEY_LOT_STEP) + ALLEY_END);
+        Alley alley = Alley.NONE;
         alleyOut[0] = alley;
         for (int index = 0; index < lots.length; index++) {
             BranchType type = extras.get(index);
             double radius = type == BranchType.MINE ? MINE_LOT_RADIUS : LOT_RADIUS;
             double offset = DRIVE_HALF_WIDTH + STREET_FRONT_GAP + radius + (unitDouble(seed ^ (0x9216D5D98979FB1BL * (index + 3))) * 3.0D);
             double jitter = centeredUnitDouble(seed ^ (0x3C6EF372FE94F82BL * (index + 7))) * 2.0D;
-            double anchorForward;
-            double anchorLateral;
-            double forward;
-            double lateral;
-            if (index < mainCount) {
+            double anchorForward = 0.0D;
+            double anchorLateral = 0.0D;
+            double forward = 0.0D;
+            double lateral = 0.0D;
+            double need = radius + DRIVE_HALF_WIDTH + STREET_FRONT_GAP;
+            for (int push = 0; push < LOT_PUSH_STEPS; push++) {
                 int side = index % 2 == 0 ? firstSide : -firstSide;
-                forward = start - (index * STREET_LOT_STEP) - (index >= branch ? ALLEY_GAP : 0.0D) + jitter;
+                forward = start - (index * STREET_LOT_STEP) + jitter;
                 anchorForward = forward;
                 anchorLateral = streetCurve(forward, bend, setback, seed);
                 lateral = anchorLateral + (side * offset);
-            } else {
-                int alleyIndex = index - mainCount;
-                int side = alleyIndex % 2 == 0 ? 1 : -1;
-                double along = ALLEY_LOT_START + (alleyIndex * ALLEY_LOT_STEP) + jitter;
-                anchorForward = alley.forward() + (alley.dirForward() * along);
-                anchorLateral = alley.lateral() + (alley.dirLateral() * along);
-                forward = anchorForward + (alley.dirLateral() * side * offset);
-                lateral = anchorLateral - (alley.dirForward() * side * offset);
+                if (!lotBlocked(forward, lateral, radius, need, lots, index, alley, bend, setback, seed)) {
+                    break;
+                }
+                offset += LOT_PUSH;
             }
             double lotX = yardX + (normalX * forward) - (normalZ * lateral);
             double lotZ = yardZ + (normalZ * forward) + (normalX * lateral);
@@ -618,6 +635,22 @@ public final class HarvestfallRoadLayer {
             lots[index] = new Lot(lotX, lotZ, radius, (int) Math.floor(world[0]), (int) Math.floor(world[1]), type, anchorForward, anchorLateral, forward, lateral);
         }
         return lots;
+    }
+
+    private static boolean lotBlocked(double forward, double lateral, double radius, double need, Lot[] lots, int count, Alley alley, double bend, double setback, long seed) {
+        if (setback - forward < need + ROAD_MAX_HALF_WIDTH) {
+            return true;
+        }
+        if (streetDistance(alley, bend, setback, -STREET_TAIL, seed, forward, lateral) < need) {
+            return true;
+        }
+        for (int other = 0; other < count; other++) {
+            Lot lot = lots[other];
+            if (Math.sqrt(squaredDistance(forward, lateral, lot.forward(), lot.lateral())) < radius + lot.radius() + TOWN_CLEARANCE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static double[] unwarp(double px, double pz) {
@@ -639,6 +672,21 @@ public final class HarvestfallRoadLayer {
             }
         }
         return gates;
+    }
+
+    public static List<FarmMarker> farmMarkers(int minX, int minZ) {
+        List<FarmMarker> markers = new ArrayList<>();
+        for (Site site : nearbySites(minX + 8.0D, minZ + 8.0D)) {
+            Farm farm = farmFor(site);
+            if (!farm.present() || farm.town() || farm.type() == BranchType.NONE) {
+                continue;
+            }
+            if (farm.markerX() >= minX && farm.markerX() < minX + 16 && farm.markerZ() >= minZ && farm.markerZ() < minZ + 16) {
+                double[] yard = unwarp(farm.yardX(), farm.yardZ());
+                markers.add(new FarmMarker(farm.markerX(), farm.markerZ(), farm.type(), (int) Math.floor(yard[0]), (int) Math.floor(yard[1]), farm.seed()));
+            }
+        }
+        return markers;
     }
 
     private static FarmGate gateFor(Site home) {
@@ -699,13 +747,23 @@ public final class HarvestfallRoadLayer {
         if (farm.town()) {
             return sampleTown(x, z, px, pz, farm, relativeX, relativeZ);
         }
+        boolean house = farm.type() == BranchType.HOUSE;
+        boolean marker = x == farm.markerX() && z == farm.markerZ();
+        BranchType markerType = marker ? farm.type() : BranchType.NONE;
+        if (farm.type() == BranchType.WINDMILL) {
+            double padX = x + 0.5D - (farm.markerX() + 0.5D);
+            double padZ = z + 0.5D - (farm.markerZ() + 0.5D);
+            double padDistance = Math.sqrt((padX * padX) + (padZ * padZ));
+            double padRadius = WINDMILL_PAD + ((sampleValueNoise2D(x, z, 2.0D, farm.seed() ^ 0x243F6A8885A308D3L) - 0.5D) * 1.5D);
+            if (marker || padDistance <= padRadius) {
+                double roll = unitDouble(hash2D(x, z) ^ 0x2127599BF4325C37L);
+                return new FarmSample(roll < 0.75D ? Ground.PATH_DIRT : Ground.PATH_COARSE, markerType, FarmZone.CLEAR);
+            }
+        }
         if (yardDistance > FARM_SETBACK + DRIVE_CLEARANCE + 8.0D) {
             return FarmSample.NONE;
         }
 
-        boolean house = farm.type() == BranchType.HOUSE;
-        boolean marker = x == farm.markerX() && z == farm.markerZ();
-        BranchType markerType = marker ? farm.type() : BranchType.NONE;
         double clearance = house ? HOUSE_YARD_CLEARANCE : YARD_CLEARANCE;
         double radius = (house ? HOUSE_YARD_RADIUS : YARD_RADIUS) + ((sampleValueNoise2D(x, z, 3.0D, farm.seed() ^ 0x5BE0CD19137E2179L) - 0.5D) * 2.0D);
         if (yardDistance <= radius) {
@@ -767,9 +825,12 @@ public final class HarvestfallRoadLayer {
         }
 
         double streetDistance = streetDistance(farm, forward, lateral);
-        if (streetDistance <= DRIVE_HALF_WIDTH + BORDER_WIDTH + DRIVE_FADE) {
-            Ground ground = sampleTrackGround(x, z, streetDistance, DRIVE_HALF_WIDTH, DRIVE_FADE, 0.16D);
-            if (ground != Ground.NONE) {
+        double taper = streetTaper(farm, forward, lateral);
+        double halfWidth = DRIVE_HALF_WIDTH * (STREET_MIN_WIDTH + (1.0D - STREET_MIN_WIDTH) * taper);
+        if (streetDistance <= halfWidth + BORDER_WIDTH + DRIVE_FADE) {
+            Ground ground = sampleTrackGround(x, z, streetDistance, halfWidth, DRIVE_FADE, 0.16D);
+            boolean worn = taper < 1.0D && unitDouble(hash2D(x, z) ^ 0x2545F4914F6CDD1DL) > STREET_MIN_KEEP + (1.0D - STREET_MIN_KEEP) * taper;
+            if (ground != Ground.NONE && !worn) {
                 return new FarmSample(ground, BranchType.NONE, FarmZone.CLEAR);
             }
         }
@@ -780,14 +841,39 @@ public final class HarvestfallRoadLayer {
     }
 
     private static double streetDistance(Farm farm, double forward, double lateral) {
-        Alley alley = farm.alley();
+        return streetDistance(farm.alley(), farm.bend(), farm.setback(), farm.tail(), farm.seed(), forward, lateral);
+    }
+
+    private static double streetDistance(Alley alley, double bend, double setback, double tail, long seed, double forward, double lateral) {
         double nearest = alley.length() > 0.0D
                 ? segmentDistance(forward, lateral, alley.forward(), alley.lateral(), alley.forward() + (alley.dirForward() * alley.length()), alley.lateral() + (alley.dirLateral() * alley.length()))
                 : Double.MAX_VALUE;
-        if (forward < -STREET_TAIL || forward > farm.setback()) {
+        if (forward < tail || forward > setback) {
             return nearest;
         }
-        return Math.min(nearest, Math.abs(lateral - streetCurve(forward, farm.bend(), farm.setback(), farm.seed())));
+        return Math.min(nearest, Math.abs(lateral - streetCurve(forward, bend, setback, seed)));
+    }
+
+    private static double streetTaper(Farm farm, double forward, double lateral) {
+        Alley alley = farm.alley();
+        double main = forward < farm.tail() || forward > farm.setback() ? Double.MAX_VALUE : Math.abs(lateral - streetCurve(forward, farm.bend(), farm.setback(), farm.seed()));
+        if (alley.length() > 0.0D) {
+            double alleyEndForward = alley.forward() + (alley.dirForward() * alley.length());
+            double alleyEndLateral = alley.lateral() + (alley.dirLateral() * alley.length());
+            if (segmentDistance(forward, lateral, alley.forward(), alley.lateral(), alleyEndForward, alleyEndLateral) < main) {
+                double along = ((forward - alley.forward()) * alley.dirForward()) + ((lateral - alley.lateral()) * alley.dirLateral());
+                return clamp01((alley.length() - along) / STREET_TAPER);
+            }
+        }
+        return clamp01((forward - farm.tail()) / STREET_TAPER);
+    }
+
+    private static double streetTail(Lot[] lots) {
+        double last = 0.0D;
+        for (int index = 0; index < lots.length; index++) {
+            last = Math.min(last, lots[index].anchorForward() - lots[index].radius());
+        }
+        return Math.max(-STREET_TAIL, last - STREET_END);
     }
 
     private static double segmentDistance(double px, double pz, double ax, double az, double bx, double bz) {
@@ -988,8 +1074,8 @@ public final class HarvestfallRoadLayer {
         }
     }
 
-    private record Farm(boolean present, double yardX, double yardZ, double normalX, double normalZ, double bend, long seed, BranchType type, int markerX, int markerZ, Plot[] plots, double setback, Lot[] lots, Alley alley) {
-        private static final Farm NONE = new Farm(false, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0L, BranchType.NONE, 0, 0, new Plot[0], FARM_SETBACK, new Lot[0], Alley.NONE);
+    private record Farm(boolean present, double yardX, double yardZ, double normalX, double normalZ, double bend, long seed, BranchType type, int markerX, int markerZ, Plot[] plots, double setback, Lot[] lots, Alley alley, double tail) {
+        private static final Farm NONE = new Farm(false, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0L, BranchType.NONE, 0, 0, new Plot[0], FARM_SETBACK, new Lot[0], Alley.NONE, -STREET_TAIL);
 
         private boolean town() {
             return lots.length > 0;
@@ -1004,6 +1090,9 @@ public final class HarvestfallRoadLayer {
     }
 
     private record Plot(double x, double z, double radiusA, double radiusB, double bound, double cos, double sin, long seed, FieldType type) {
+    }
+
+    public record FarmMarker(int x, int z, BranchType type, int yardX, int yardZ, long seed) {
     }
 
     public record FarmGate(boolean present, int x, int z, int roadX, int roadZ, int sideX, int sideZ, long seed) {

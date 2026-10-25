@@ -30,6 +30,8 @@ public class IronwardenModel<T extends Ironwarden> extends HierarchicalModel<T> 
     private final ModelPart helmetBand;
     private final ModelPart rightArm;
     private final ModelPart leftArm;
+    private final ModelPart rightLeg;
+    private final ModelPart leftLeg;
 
     public IronwardenModel(ModelPart root) {
         this.root = root;
@@ -39,6 +41,8 @@ public class IronwardenModel<T extends Ironwarden> extends HierarchicalModel<T> 
         this.helmetBand = this.head.getChild("helmet_band");
         this.rightArm = this.body.getChild("RightArm");
         this.leftArm = this.body.getChild("LeftArm");
+        this.rightLeg = this.body.getChild("RightLeg");
+        this.leftLeg = this.body.getChild("LeftLeg");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -85,15 +89,25 @@ public class IronwardenModel<T extends Ironwarden> extends HierarchicalModel<T> 
     @Override
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
-        if (entity.getAction() == Ironwarden.ACTION_NONE || entity.isBlocking()) {
-            this.animateWalk(RaiderAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 2.5F);
+        if (entity.getAction() == Ironwarden.ACTION_NONE || entity.isBlocking() || entity.isCharging()) {
+            this.animateWalk(RaiderAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 1.8F);
         }
         this.animate(entity.idleAnimationState, RaiderAnimation.idle, ageInTicks, 1.0F);
         this.animate(entity.attackAnimationState, RaiderAnimation.attack, ageInTicks, 1.0F);
         this.animate(entity.criticalAnimationState, RaiderAnimation.critical_attack, ageInTicks, 1.0F);
+        if (entity.getAction() == Ironwarden.ACTION_NONE || entity.isBlocking() || entity.isCharging()) {
+            Gait.heavy(limbSwing, limbSwingAmount, 1.8F, this.waist, this.body, this.rightArm, this.leftArm);
+            Gait.run(limbSwing, limbSwingAmount, 1.8F, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+            Gait.turn(entity, limbSwingAmount, this.body);
+        }
         this.head.yRot += netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot += headPitch * Mth.DEG_TO_RAD;
-        if (entity.isBlocking()) {
+        if (entity.isCharging()) {
+            this.waist.xRot += 0.35F;
+            this.head.xRot -= 0.3F;
+            this.rightArm.xRot = 0.6F;
+        }
+        if (entity.isBlocking() || entity.isCharging()) {
             this.leftArm.xRot = -1.3F;
             this.leftArm.yRot = 0.6F;
             this.leftArm.zRot = 0.0F;
@@ -101,6 +115,8 @@ public class IronwardenModel<T extends Ironwarden> extends HierarchicalModel<T> 
         float walk = Math.min(limbSwingAmount, 1.0F);
         this.helmetBand.xRot += walk * 0.45F + Mth.sin(limbSwing * 1.3324F) * 0.12F * walk + Mth.sin(ageInTicks * 0.08F) * 0.03F;
         this.helmetBand.zRot += Mth.cos(limbSwing * 0.6662F) * 0.06F * walk;
+        StormPose.hunch(StormPose.amount(entity, ageInTicks - entity.tickCount), this.body, this.head);
+        HitFlinch.apply(entity, ageInTicks - entity.tickCount, this.body, this.head, this.rightArm, this.leftArm);
     }
 
     @Override

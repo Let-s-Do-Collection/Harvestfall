@@ -4,7 +4,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import net.satisfy.harvestfall.core.entity.Cinderraider;
-import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
@@ -106,7 +106,7 @@ public class CinderraiderHealGoal extends Goal {
         if (this.mob.getHealth() < this.mob.getMaxHealth() * INJURED) {
             return this.mob;
         }
-        return this.mob.level().getEntitiesOfClass(LivingEntity.class, this.mob.getBoundingBox().inflate(SEARCH_RANGE), entity -> entity != this.mob && entity.isAlive() && NightSkirmish.isPillager(entity) && entity.getHealth() < entity.getMaxHealth() * INJURED)
+        return this.mob.level().getEntitiesOfClass(LivingEntity.class, this.mob.getBoundingBox().inflate(SEARCH_RANGE), entity -> entity != this.mob && entity.isAlive() && HarvestBrawlStars.isPillager(entity) && entity.getHealth() < entity.getMaxHealth() * INJURED)
                 .stream().min(Comparator.comparingDouble(entity -> entity.getHealth() / entity.getMaxHealth())).orElse(null);
     }
 }

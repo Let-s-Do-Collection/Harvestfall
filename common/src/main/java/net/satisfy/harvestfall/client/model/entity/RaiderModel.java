@@ -28,6 +28,8 @@ public class RaiderModel<T extends Raider> extends HierarchicalModel<T> implemen
     private final ModelPart head;
     private final ModelPart rightArm;
     private final ModelPart leftArm;
+    private final ModelPart rightLeg;
+    private final ModelPart leftLeg;
 
     public RaiderModel(ModelPart root) {
         this.root = root;
@@ -36,6 +38,8 @@ public class RaiderModel<T extends Raider> extends HierarchicalModel<T> implemen
         this.head = this.body.getChild("head");
         this.rightArm = this.body.getChild("RightArm");
         this.leftArm = this.body.getChild("LeftArm");
+        this.rightLeg = this.body.getChild("RightLeg");
+        this.leftLeg = this.body.getChild("LeftLeg");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -80,9 +84,21 @@ public class RaiderModel<T extends Raider> extends HierarchicalModel<T> implemen
         this.animate(entity.attackAnimationState, RaiderAnimation.attack, ageInTicks, 1.0F);
         this.animate(entity.criticalAnimationState, RaiderAnimation.critical_attack, ageInTicks, 1.0F);
         this.animate(entity.rangedAnimationState, RaiderAnimation.ranged_attack, ageInTicks, 1.0F);
-        this.animate(entity.sneakAnimationState, RaiderAnimation.sneak, ageInTicks, 1.0F);
+        Gait.sneak(entity.getSneak(ageInTicks - entity.tickCount), limbSwing, limbSwingAmount, ageInTicks, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        if (!entity.isHidden() && entity.getAction() == Raider.ACTION_NONE) {
+            Gait.run(limbSwing, limbSwingAmount, 2.5F, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+            Gait.turn(entity, limbSwingAmount, this.body);
+        }
         this.head.yRot += netHeadYaw * ((float) Math.PI / 180.0F);
         this.head.xRot += headPitch * ((float) Math.PI / 180.0F);
+        HitFlinch.apply(entity, ageInTicks - entity.tickCount, this.body, this.head, this.rightArm, this.leftArm);
+        if (!entity.isHidden()) {
+            float storm = StormPose.amount(entity, ageInTicks - entity.tickCount);
+            StormPose.hunch(storm, this.body, this.head);
+            if (entity.getAction() == Raider.ACTION_NONE) {
+                StormPose.shieldEyes(storm, ageInTicks, this.leftArm);
+            }
+        }
     }
 
     @Override

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:rusty_plates"
+    }
+  },
+  "result": {
+    "id": "harvestfall:rusty_metal_fence",
+    "count": 16
+  }
+}

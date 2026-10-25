@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "harvestfall:parched_loam_ball"
+  },
+  "result": {
+    "id": "harvestfall:cellar_brick"
+  },
+  "experience": 0.3,
+  "cookingtime": 200
+}

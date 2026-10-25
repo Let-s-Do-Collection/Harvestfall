@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:riddle_clue"
+      }
+    },
+    "has_torn_clue_left": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:torn_clue_left"
+          }
+        ]
+      }
+    },
+    "has_torn_clue_right": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:torn_clue_right"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_torn_clue_left",
+      "has_torn_clue_right"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:riddle_clue"
+    ]
+  }
+}

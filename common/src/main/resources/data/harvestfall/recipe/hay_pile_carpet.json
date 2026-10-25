@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:hay_pile"
+    }
+  },
+  "result": {
+    "id": "harvestfall:hay_pile_carpet",
+    "count": 3
+  }
+}

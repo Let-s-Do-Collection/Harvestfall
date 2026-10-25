@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:stripped_mesquite_log"
+    }
+  },
+  "result": {
+    "id": "harvestfall:stripped_mesquite_wood",
+    "count": 3
+  }
+}

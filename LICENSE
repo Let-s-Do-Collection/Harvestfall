@@ -3,7 +3,7 @@ the license below.
 
 /common/src/main/resources/assets
 /fabric/src/main/resources/assets
-/forge/src/main/resources/assets
+/neoforge/src/main/resources/assets
 
 All Rights Reserved
 Copyright (c) 2023-2024 Cursee Development
@@ -49,3 +49,17 @@ This project includes third-party content under separate license terms:
   http://creativecommons.org/licenses/by/4.0/
   File: /common/src/main/resources/assets/harvestfall/sounds/music/dark_times.ogg
   This file is not covered by the "All Rights Reserved" notice above.
+
+- **Sound effects from itch.io**:
+  Sound effects in /common/src/main/resources/assets/harvestfall/sounds/ambient,
+  /common/src/main/resources/assets/harvestfall/sounds/block and
+  /common/src/main/resources/assets/harvestfall/sounds/entity were sourced from
+  sound effect asset packs published on itch.io (https://itch.io) and are used
+  under the license terms of their respective packs. All rights to these files
+  remain with their original creators. These files are not covered by the
+  "All Rights Reserved" notice above.
+
+If you are the creator of any third-party file in this project and believe it is
+used incorrectly or without proper credit, please open an issue at
+https://github.com/Let-s-Do-Collection/Harvestfall/issues and it will be
+credited or removed.

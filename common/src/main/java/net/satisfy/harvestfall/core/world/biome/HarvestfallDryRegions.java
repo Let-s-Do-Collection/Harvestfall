@@ -19,6 +19,9 @@ public final class HarvestfallDryRegions implements DensityFunction {
     public double compute(FunctionContext context) {
         double base = original.compute(context);
         double influence = HarvestfallRegions.influence(context.blockX(), context.blockZ());
+        if (influence > 0.0D) {
+            influence *= HarvestfallRegions.riverFactor(context.blockX(), context.blockZ());
+        }
         return influence <= 0.0D ? base : Mth.lerp(Mth.smoothstep(influence), base, DRY_VALUE);
     }
 

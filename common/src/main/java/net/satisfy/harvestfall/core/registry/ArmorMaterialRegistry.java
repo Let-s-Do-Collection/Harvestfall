@@ -7,7 +7,6 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.block.Blocks;
 import net.satisfy.harvestfall.Harvestfall;
 
 import java.util.EnumMap;
@@ -21,11 +20,16 @@ public class ArmorMaterialRegistry {
     private static final float TOUGHNESS = 0.2F;
     private static final float KNOCKBACK_RESISTANCE = 0.1F;
 
-    public static final ArmorMaterial BATTERED = createMaterial("battered", EQUIP_SOUND, () -> Ingredient.of(Blocks.CAKE));
-    public static final ArmorMaterial RAIDER = createMaterial("raider", SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER));
+    public static final ArmorMaterial BATTERED = createMaterial("battered", EQUIP_SOUND, () -> Ingredient.of(ObjectRegistry.RUSTY_PLATES.get()));
+    public static final ArmorMaterial RAIDER = createLightMaterial("raider", SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER));
+    public static final ArmorMaterial TRUESIGHT_GOGGLES = createLightMaterial("truesight_goggles", SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER));
 
     private static ArmorMaterial createMaterial(String name, Holder<SoundEvent> equipSound, Supplier<Ingredient> repairSupplier) {
         return register(slots(2, 4, 4, 3, 5), ENCHANTMENT_VALUE, equipSound, TOUGHNESS, KNOCKBACK_RESISTANCE, repairSupplier, List.of(new ArmorMaterial.Layer(Harvestfall.identifier(name), "", false)));
+    }
+
+    private static ArmorMaterial createLightMaterial(String name, Holder<SoundEvent> equipSound, Supplier<Ingredient> repairSupplier) {
+        return register(slots(1, 1, 1, 1, 1), ENCHANTMENT_VALUE, equipSound, 0.0F, 0.0F, repairSupplier, List.of(new ArmorMaterial.Layer(Harvestfall.identifier(name), "", false)));
     }
 
     private static ArmorMaterial register(EnumMap<ArmorItem.Type, Integer> health, int enchantValue, Holder<SoundEvent> equipSound, float toughness, float knockback, Supplier<Ingredient> repairSupplier, List<ArmorMaterial.Layer> layers) {

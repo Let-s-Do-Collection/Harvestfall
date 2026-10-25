@@ -6,31 +6,60 @@
     "y_spread": 3,
     "feature": {
       "feature": {
-        "type": "minecraft:simple_block",
+        "type": "minecraft:block_column",
         "config": {
-          "to_place": {
-            "type": "minecraft:weighted_state_provider",
-            "entries": [
-              {
-                "weight": 2,
-                "data": {
-                  "Name": "harvestfall:mesquite_log",
-                  "Properties": {
-                    "axis": "y"
-                  }
-                }
-              },
-              {
-                "weight": 2,
-                "data": {
-                  "Name": "harvestfall:stripped_mesquite_log",
-                  "Properties": {
-                    "axis": "y"
-                  }
-                }
-              }
+          "direction": "up",
+          "allowed_placement": {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "minecraft:air"
             ]
-          }
+          },
+          "prioritize_tip": false,
+          "layers": [
+            {
+              "height": {
+                "type": "minecraft:weighted_list",
+                "distribution": [
+                  {
+                    "weight": 3,
+                    "data": 1
+                  },
+                  {
+                    "weight": 4,
+                    "data": 2
+                  },
+                  {
+                    "weight": 2,
+                    "data": 3
+                  }
+                ]
+              },
+              "provider": {
+                "type": "minecraft:weighted_state_provider",
+                "entries": [
+                  {
+                    "weight": 2,
+                    "data": {
+                      "Name": "harvestfall:mesquite_log",
+                      "Properties": {
+                        "axis": "y"
+                      }
+                    }
+                  },
+                  {
+                    "weight": 2,
+                    "data": {
+                      "Name": "harvestfall:stripped_mesquite_log",
+                      "Properties": {
+                        "axis": "y"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       "placement": [

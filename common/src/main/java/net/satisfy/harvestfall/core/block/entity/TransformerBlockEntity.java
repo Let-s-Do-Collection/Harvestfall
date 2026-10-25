@@ -12,6 +12,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -50,9 +52,20 @@ public class TransformerBlockEntity extends BlockEntity {
     private int repair;
     private int fieldRange;
     private boolean alarm;
+    private static final float NEEDLE_STOP = 1.08F;
     private float needle;
     private float lastNeedle;
-    private long lastNeedleTime = Long.MIN_VALUE;
+    private float needleVelocity;
+    private float shake;
+    private float lastShake;
+    private float joltX;
+    private float joltZ;
+    private float lastJoltX;
+    private float lastJoltZ;
+    private float danger;
+    private float lastDanger;
+    private float heartbeat;
+    private float lastHeartbeat;
 
     public TransformerBlockEntity(BlockPos pos, BlockState state) {
         super(EntityTypeRegistry.TRANSFORMER.get(), pos, state);
@@ -60,6 +73,53 @@ public class TransformerBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TransformerBlockEntity transformer) {
         transformer.tickServer(level, state);
+    }
+
+    public static void clientTick(Level level, BlockPos pos, BlockState state, TransformerBlockEntity transformer) {
+        transformer.tickClient(level);
+    }
+
+    private void tickClient(Level level) {
+        RandomSource random = level.getRandom();
+        boolean straining = isActive() && (isOverloaded() || isOvercharged());
+
+        lastNeedle = needle;
+        needleVelocity = (needleVelocity + (needleTarget(level.getGameTime()) - needle) * 0.08F) * 0.8F;
+        if (straining && random.nextInt(4) == 0) {
+            needleVelocity += 0.03F + random.nextFloat() * 0.04F;
+        }
+        needle += needleVelocity;
+        if (needle > NEEDLE_STOP) {
+            needle = NEEDLE_STOP;
+            needleVelocity = -Math.abs(needleVelocity) * 0.45F;
+        } else if (needle < 0.0F) {
+            needle = 0.0F;
+            needleVelocity = Math.abs(needleVelocity) * 0.4F;
+        }
+
+        lastShake = shake;
+        float share = Math.min(1.0F, load / (float) Math.max(1, maxLoad));
+        float shakeTarget = !isActive() ? 0.0F : straining ? 1.6F : 0.2F + 0.8F * share;
+        shake += (shakeTarget - shake) * 0.1F;
+
+        lastJoltX = joltX;
+        lastJoltZ = joltZ;
+        joltX *= 0.55F;
+        joltZ *= 0.55F;
+        if (straining && random.nextInt(6) == 0) {
+            jolt(random, 0.6F);
+        }
+
+        lastDanger = danger;
+        float dangerTarget = isActive() && isOverloaded() && !isBroken() ? Mth.clamp(overloadTicks / (float) Math.max(1, PlatformHelper.getTransformerOverloadDuration()), 0.0F, 1.0F) : 0.0F;
+        danger += (dangerTarget - danger) * 0.05F;
+        lastHeartbeat = heartbeat;
+        heartbeat += 0.035F + 0.12F * danger;
+    }
+
+    public void jolt(RandomSource random, float strength) {
+        joltX += (random.nextFloat() - 0.5F) * strength;
+        joltZ += (random.nextFloat() - 0.5F) * strength;
     }
 
     private void tickServer(Level level, BlockState state) {
@@ -297,13 +357,28 @@ public class TransformerBlockEntity extends BlockEntity {
         return repair;
     }
 
-    public float getNeedle(long gameTime, float partialTick) {
-        if (gameTime != lastNeedleTime) {
-            lastNeedle = needle;
-            needle += (needleTarget(gameTime) - needle) * 0.15F;
-            lastNeedleTime = gameTime;
-        }
-        return lastNeedle + (needle - lastNeedle) * partialTick;
+    public float getNeedle(float partialTick) {
+        return Mth.lerp(partialTick, lastNeedle, needle);
+    }
+
+    public float getShake(float partialTick) {
+        return Mth.lerp(partialTick, lastShake, shake);
+    }
+
+    public float getJoltX(float partialTick) {
+        return Mth.lerp(partialTick, lastJoltX, joltX);
+    }
+
+    public float getJoltZ(float partialTick) {
+        return Mth.lerp(partialTick, lastJoltZ, joltZ);
+    }
+
+    public float getDanger(float partialTick) {
+        return Mth.lerp(partialTick, lastDanger, danger);
+    }
+
+    public float getHeartbeat(float partialTick) {
+        return Mth.lerp(partialTick, lastHeartbeat, heartbeat);
     }
 
     private float needleTarget(long gameTime) {
@@ -311,7 +386,7 @@ public class TransformerBlockEntity extends BlockEntity {
             return 0.0F;
         }
         if (isOvercharged() || isOverloaded()) {
-            return 1.0F + 0.06F * (float) Math.sin(gameTime * 2.3F) + 0.04F * (float) Math.sin(gameTime * 5.1F);
+            return 1.2F;
         }
         float share = Math.min(1.0F, load / (float) Math.max(1, maxLoad));
         return 0.08F + 0.82F * share + 0.03F * (float) Math.sin(gameTime * 0.35F);

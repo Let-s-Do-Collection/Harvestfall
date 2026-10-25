@@ -20,7 +20,7 @@ public class FlammableBlockRegistry {
         );
 
         addFlammable(30, 60,
-                MESQUITE_LEAVES.get()
+                MESQUITE_LEAVES.get(), SAGEBRUSH.get()
         );
     }
 

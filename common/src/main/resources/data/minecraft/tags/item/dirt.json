@@ -2,7 +2,6 @@
   "replace": false,
   "values": [
     "harvestfall:parched_dirt",
-    "harvestfall:coarse_parched_dirt",
-    "harvestfall:rooted_parched_dirt"
+    "harvestfall:coarse_parched_dirt"
   ]
 }

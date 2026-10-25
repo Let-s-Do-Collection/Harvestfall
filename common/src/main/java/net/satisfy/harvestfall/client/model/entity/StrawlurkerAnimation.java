@@ -383,8 +383,7 @@ public class StrawlurkerAnimation {
         .addAnimation("LeftArm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
             new Keyframe(0.0F, KeyframeAnimations.degreeVec(15.2528F, -14.3353F, -14.2078F), AnimationChannel.Interpolations.CATMULLROM),
             new Keyframe(0.5F, KeyframeAnimations.degreeVec(-27.1423F, -4.599F, -8.8893F), AnimationChannel.Interpolations.CATMULLROM),
-            new Keyframe(1.0F, KeyframeAnimations.degreeVec(15.2528F, -14.3353F, -14.2078F), AnimationChannel.Interpolations.CATMULLROM),
-            new Keyframe(2.0F, KeyframeAnimations.degreeVec(0.0F, 0.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM)
+            new Keyframe(1.0F, KeyframeAnimations.degreeVec(15.2528F, -14.3353F, -14.2078F), AnimationChannel.Interpolations.CATMULLROM)
         ))
         .build();
 }

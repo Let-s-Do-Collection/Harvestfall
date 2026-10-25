@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.core.block;
 
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -177,5 +179,15 @@ public class WoodenBoardBlock extends Block {
         tooltipList.add(Component.translatable("tooltip.harvestfall.board.info_0").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(beige))));
         tooltipList.add(Component.empty());
         tooltipList.add(Component.translatable("tooltip.harvestfall.board.info_1").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(beige))));
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 }

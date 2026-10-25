@@ -52,7 +52,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.satisfy.harvestfall.core.entity.ai.HarrowerAlarmGoal;
 import net.satisfy.harvestfall.core.entity.ai.HarrowerRoadWalkGoal;
-import net.satisfy.harvestfall.core.world.skirmish.NightSkirmish;
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.LivingEntity;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
@@ -106,7 +106,7 @@ public class Harrower extends AbstractVillager {
         this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
         this.goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
         this.goalSelector.addGoal(2, new HarrowerAlarmGoal(this));
-        this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 8.0F, 0.6D, 0.75D, NightSkirmish::isUndead));
+        this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 8.0F, 0.6D, 0.75D, HarvestBrawlStars::isUndead));
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 10.0F, 0.6D, 0.75D, entity -> !this.isTicketSeller() && entity instanceof Player player && !player.isCreative() && !player.isSpectator() && !isDisguised(player)));
         this.goalSelector.addGoal(4, new HarrowerRoadWalkGoal(this));
         this.goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 0.45D));
@@ -280,7 +280,7 @@ public class Harrower extends AbstractVillager {
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
-        if (NightSkirmish.isPillager(source.getEntity())) {
+        if (HarvestBrawlStars.isPillager(source.getEntity())) {
             return false;
         }
         boolean hurt = super.hurt(source, amount);
@@ -331,6 +331,8 @@ public class Harrower extends AbstractVillager {
                 offers.add(sell(ObjectRegistry.PARCHED_SHINGLES.get(), 1, 8, 16));
                 offers.add(sellRunestone(ObjectRegistry.SUNDERING_RUNESTONE.get(), 1 + this.random.nextInt(3), 12));
                 offers.add(sellRunestone(ObjectRegistry.GEARBREAKER_RUNESTONE.get(), 1 + this.random.nextInt(5), 6));
+                offers.add(new MerchantOffer(new ItemCost(ObjectRegistry.REAVERS_MARK.get(), 24), new ItemStack(ObjectRegistry.TRUESIGHT_GOGGLES.get()), 1, 15, 0.05F));
+                offers.add(sellRunestone(ObjectRegistry.RAIDBREAKER_RUNESTONE.get(), 1 + this.random.nextInt(5), 6));
             }
             case CARTOGRAPHER -> offers.add(sell(ObjectRegistry.MYSTERIOUS_TICKET.get(), 24, 1, 1));
         }
@@ -451,6 +453,6 @@ public class Harrower extends AbstractVillager {
 
     @Override
     public boolean isAlliedTo(@NotNull Entity entity) {
-        return NightSkirmish.isPillager(entity) || super.isAlliedTo(entity);
+        return HarvestBrawlStars.isPillager(entity) || super.isAlliedTo(entity);
     }
 }
