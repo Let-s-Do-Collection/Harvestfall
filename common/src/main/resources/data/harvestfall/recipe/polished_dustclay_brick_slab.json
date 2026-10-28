@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:polished_dustclay_bricks"
+    }
+  },
+  "result": {
+    "id": "harvestfall:polished_dustclay_brick_slab",
+    "count": 6
+  }
+}

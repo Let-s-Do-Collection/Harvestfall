@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "2": "harvestfall:block/big_blue_button",
+    "particle": "block/blue_concrete"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        5.5,
+        14
+      ],
+      "to": [
+        10.5,
+        10.5,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2.5,
+          5.5,
+          11
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            7,
+            10,
+            12
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            10,
+            7,
+            12,
+            12
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            5,
+            7,
+            10,
+            12
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            10,
+            7,
+            12,
+            12
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            5,
+            12,
+            10,
+            14
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            5,
+            12,
+            10,
+            14
+          ],
+          "texture": "#2"
+        }
+      }
+    }
+  ]
+}

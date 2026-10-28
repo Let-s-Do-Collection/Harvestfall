@@ -6,16 +6,34 @@ import dev.architectury.utils.Env;
 import net.minecraft.server.level.ServerLevel;
 import net.satisfy.harvestfall.client.ShockedClientState;
 import net.satisfy.harvestfall.client.StaggeredClientState;
+import net.satisfy.harvestfall.client.StatusClientState;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+import net.satisfy.harvestfall.client.TerminalScreens;
+import net.satisfy.harvestfall.core.block.TerminalBlock;
+import net.satisfy.harvestfall.core.registry.ObjectRegistry;
+import net.satisfy.harvestfall.core.ward.WardCode;
 
 public class HarvestfallNetwork {
+    private static final double TERMINAL_REACH = 8.0D;
+
     public static void init() {
+        NetworkManager.registerReceiver(NetworkManager.c2s(), TerminalCodePayload.TYPE, TerminalCodePayload.CODEC, (payload, context) -> context.queue(() -> handleTerminalCode(payload, context.getPlayer())));
         if (Platform.getEnvironment() == Env.CLIENT) {
             NetworkManager.registerReceiver(NetworkManager.s2c(), StaggeredSyncPayload.TYPE, StaggeredSyncPayload.CODEC, (payload, context) -> context.queue(() -> StaggeredClientState.handle(payload)));
             NetworkManager.registerReceiver(NetworkManager.s2c(), ShockedSyncPayload.TYPE, ShockedSyncPayload.CODEC, (payload, context) -> context.queue(() -> ShockedClientState.handle(payload)));
+            NetworkManager.registerReceiver(NetworkManager.s2c(), TerminalResultPayload.TYPE, TerminalResultPayload.CODEC, (payload, context) -> context.queue(() -> TerminalScreens.handle(payload)));
+            NetworkManager.registerReceiver(NetworkManager.s2c(), StatusSyncPayload.TYPE, StatusSyncPayload.CODEC, (payload, context) -> context.queue(() -> StatusClientState.handle(payload)));
         } else {
             NetworkManager.registerS2CPayloadType(StaggeredSyncPayload.TYPE, StaggeredSyncPayload.CODEC);
             NetworkManager.registerS2CPayloadType(ShockedSyncPayload.TYPE, ShockedSyncPayload.CODEC);
+            NetworkManager.registerS2CPayloadType(StatusSyncPayload.TYPE, StatusSyncPayload.CODEC);
+            NetworkManager.registerS2CPayloadType(TerminalResultPayload.TYPE, TerminalResultPayload.CODEC);
         }
     }
 
@@ -25,9 +43,33 @@ public class HarvestfallNetwork {
         }
     }
 
+    public static void syncStatus(LivingEntity entity, byte status, int duration) {
+        if (entity.level() instanceof ServerLevel level) {
+            level.getChunkSource().broadcastAndSend(entity, NetworkManager.toPacket(NetworkManager.s2c(), new StatusSyncPayload(entity.getId(), status, duration), level.registryAccess()));
+        }
+    }
+
     public static void syncShocked(ServerPlayer player, int duration) {
         if (player.level() instanceof ServerLevel level) {
             level.getChunkSource().broadcast(player, NetworkManager.toPacket(NetworkManager.s2c(), new ShockedSyncPayload(player.getId(), duration), level.registryAccess()));
         }
+    }
+
+    private static void handleTerminalCode(TerminalCodePayload payload, Player player) {
+        if (!(player instanceof ServerPlayer serverPlayer) || !(serverPlayer.level() instanceof ServerLevel level)) {
+            return;
+        }
+        BlockPos pos = payload.pos();
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(ObjectRegistry.TERMINAL.get()) || serverPlayer.distanceToSqr(pos.getCenter()) > TERMINAL_REACH * TERMINAL_REACH) {
+            return;
+        }
+        boolean granted = WardCode.matches(level, payload.code());
+        if (granted) {
+            TerminalBlock.power(level, pos, state);
+        } else {
+            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1.0F, 0.5F);
+        }
+        NetworkManager.sendToPlayer(serverPlayer, new TerminalResultPayload(granted));
     }
 }

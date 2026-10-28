@@ -2,6 +2,7 @@ package net.satisfy.harvestfall.core.entity;
 
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.satisfy.harvestfall.core.registry.EnchantmentRegistry;
+import net.satisfy.harvestfall.core.registry.MobEffectRegistry;
 import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -15,7 +16,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
@@ -58,6 +58,7 @@ public class Cinderraider extends Monster {
     public static final byte ACTION_RING = 2;
     public static final int CAST_LENGTH = 34;
     public static final int CAST_RELEASE_TICK = 24;
+    private static final int INTERRUPT_DAZE = 50;
     public static final int RING_LENGTH = 18;
     public static final int RING_IMPACT_TICK = 10;
     private static final double RING_RADIUS = 4.0D;
@@ -67,7 +68,6 @@ public class Cinderraider extends Monster {
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(Cinderraider.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> HEALER = SynchedEntityData.defineId(Cinderraider.class, EntityDataSerializers.BOOLEAN);
 
-    public final AnimationState idleAnimationState = new AnimationState();
 
     private int actionTicks;
     private int vanishCooldown;
@@ -99,8 +99,9 @@ public class Cinderraider extends Monster {
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class, Cinderraider.class).setAlertOthers(Raider.class, Cinderraider.class));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class, Cinderraider.class).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(HarvestBrawlStars.TARGET_PRIORITY, HarvestBrawlStars.brawlTargetGoal(this));
     }
 
     @Override
@@ -120,7 +121,7 @@ public class Cinderraider extends Monster {
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
-        this.entityData.set(HEALER, level.getRandom().nextFloat() < PlatformHelper.getCinderraiderHealerChance());
+        this.entityData.set(HEALER, level.getRandom().nextFloat() < DifficultyScale.chance(this.level(), PlatformHelper.getCinderraiderHealerChance()));
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
@@ -171,12 +172,22 @@ public class Cinderraider extends Monster {
         return this.actionTicks;
     }
 
+    public boolean isDazed() {
+        return this.hasEffect(MobEffectRegistry.holder(MobEffectRegistry.CONCUSSED));
+    }
+
     public void startCast() {
+        if (isDazed()) {
+            return;
+        }
         this.entityData.set(ACTION, ACTION_CAST);
         this.playSound(SoundEvents.EVOKER_PREPARE_ATTACK, 1.0F, 0.8F + this.random.nextFloat() * 0.2F);
     }
 
     public void startRing() {
+        if (isDazed()) {
+            return;
+        }
         this.entityData.set(ACTION, ACTION_RING);
         this.playSound(SoundEvents.BLAZE_AMBIENT, 1.0F, 0.6F);
     }
@@ -212,6 +223,21 @@ public class Cinderraider extends Monster {
     }
 
     @Override
+    public void travel(@NotNull Vec3 movement) {
+        super.travel(isBusy() ? new Vec3(0.0D, movement.y, 0.0D) : movement);
+    }
+
+    @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        return this.isDeadOrDying() ? animStep : super.tickHeadTurn(yRot, animStep);
+    }
+
+    @Override
+    protected void tickDeath() {
+        HumanoidDeath.tick(this);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (isBusy()) {
@@ -219,7 +245,6 @@ public class Cinderraider extends Monster {
         }
         if (this.level().isClientSide()) {
             byte action = getAction();
-            this.idleAnimationState.animateWhen(action == ACTION_NONE && !this.walkAnimation.isMoving(), this.tickCount);
             if (action == ACTION_CAST && isHealer()) {
                 healParticles();
             } else if (action == ACTION_CAST) {
@@ -229,6 +254,10 @@ public class Cinderraider extends Monster {
             }
             return;
         }
+        if (HarvestBrawlStars.hasLostTarget(this)) {
+            this.setTarget(null);
+        }
+        this.setAggressive(this.getTarget() != null);
         if (this.vanishCooldown > 0) {
             this.vanishCooldown--;
         }
@@ -290,6 +319,11 @@ public class Cinderraider extends Monster {
             return false;
         }
         boolean hurt = super.hurt(source, amount);
+        if (hurt && !this.level().isClientSide() && this.isAlive() && isCasting() && Weaknesses.isMeleeAxe(source)) {
+            stopAction();
+            this.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.CONCUSSED), INTERRUPT_DAZE), source.getEntity());
+            this.playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 0.5F);
+        }
         if (hurt && !this.level().isClientSide() && this.isAlive() && this.vanishCooldown <= 0 && getAction() != ACTION_RING && this.getHealth() <= this.getMaxHealth() * VANISH_HEALTH) {
             ashVeil();
         }
@@ -314,7 +348,7 @@ public class Cinderraider extends Monster {
         if (!moved) {
             return;
         }
-        this.vanishCooldown = VANISH_COOLDOWN;
+        this.vanishCooldown = DifficultyScale.duration(this.level(), VANISH_COOLDOWN, 1.5D, 0.7D);
         stopAction();
         serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, fromX, fromY + 1.0D, fromZ, 40, 0.5D, 0.8D, 0.5D, 0.03D);
         serverLevel.sendParticles(ParticleTypes.ASH, fromX, fromY + 1.0D, fromZ, 60, 0.8D, 1.0D, 0.8D, 0.02D);

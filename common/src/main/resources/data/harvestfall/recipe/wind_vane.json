@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " P ",
+    "NPN",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "harvestfall:rusty_plates"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "result": {
+    "id": "harvestfall:wind_vane",
+    "count": 1
+  }
+}

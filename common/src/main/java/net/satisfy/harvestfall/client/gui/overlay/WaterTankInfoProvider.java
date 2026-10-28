@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.satisfy.foundation.overlay.BlockInfoProvider;
 import net.satisfy.foundation.overlay.InfoSection;
+import net.satisfy.harvestfall.core.block.WaterTankBlock;
 import net.satisfy.harvestfall.core.block.entity.WaterTankBlockEntity;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.Nullable;
@@ -36,6 +37,11 @@ public class WaterTankInfoProvider implements BlockInfoProvider {
             sections.add(InfoSection.title(Component.translatable("hud.harvestfall.water_tank.hint_fill").withStyle(ChatFormatting.GRAY)));
         } else if (canDrain) {
             sections.add(InfoSection.title(Component.translatable("hud.harvestfall.water_tank.hint_drain").withStyle(ChatFormatting.GRAY)));
+        }
+        if (hit != null && WaterTankBlock.canAddGlass(level, pos, state, hit.getDirection())) {
+            sections.add(InfoSection.title(Component.translatable("hud.harvestfall.water_tank.hint_window").withStyle(ChatFormatting.GRAY)));
+        } else if (hit != null && WaterTankBlock.hasGlass(state, hit.getDirection())) {
+            sections.add(InfoSection.title(Component.translatable("hud.harvestfall.water_tank.hint_remove_window").withStyle(ChatFormatting.GRAY)));
         }
         return sections;
     }

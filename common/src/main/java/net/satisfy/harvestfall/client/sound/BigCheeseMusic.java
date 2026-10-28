@@ -36,6 +36,10 @@ public final class BigCheeseMusic {
     private BigCheeseMusic() {
     }
 
+    public static boolean playing() {
+        return full != null && !full.isStopped();
+    }
+
     public static void init() {
         ClientTickEvent.CLIENT_POST.register(BigCheeseMusic::tick);
     }
@@ -111,11 +115,16 @@ public final class BigCheeseMusic {
 
         @Override
         public void tick() {
-            if (!this.cheese.isAlive() || this.cheese.isRemoved()) {
+            if (this.cheese.isRemoved() || this.cheese.deathTime >= BigCheese.DEATH_POINT) {
                 this.stop();
                 return;
             }
             follow();
+            if (this.cheese.isDeadOrDying()) {
+                float stop = (float) this.cheese.deathTime / BigCheese.DEATH_POINT;
+                this.pitch = Math.max(0.5F, 1.0F - 0.5F * stop);
+                this.volume = Math.max(0.001F, this.volume * (1.0F - stop * stop));
+            }
         }
 
         private void follow() {

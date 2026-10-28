@@ -8,10 +8,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallRegions;
 
-// slope painting like bloomingnature's SurfaceSlope + CliffFace: measure how steep the heightmap is around a column,
-// gentle slopes get coarse dirt patches, steep ones a caliche/cobbled/mossy cobbled caliche + coarse dirt mix,
-// and exposed cliff sides get painted too. bare vanilla stone on the surface gets replaced the same way.
-// patches come from smooth noise so it looks like bands of rock and not salt and pepper
 public final class HarvestfallSlopes {
     public static final int GENTLE = 3;
     public static final int STEEP = 6;
@@ -41,8 +37,6 @@ public final class HarvestfallSlopes {
             return false;
         }
         boolean steep = rise >= STEEP;
-        // leave grass patches on slopes so trees and bushes can grow there, the features only place on grass.
-        // the steeper it is, the fewer patches survive
         double grassKeep = GRASS_PATCHES - Math.max(0, rise - STEEP) * 0.06D;
         if (steep && noise(x - 61, z + 37, 10.0D, 0x4D2FL) < grassKeep) {
             return false;
@@ -78,7 +72,6 @@ public final class HarvestfallSlopes {
     }
 
     private static BlockState steepBlock(int x, int y, int z) {
-        // patches instead of y bands, the old y offset drew long diagonal stripes over every slope
         double band = noise(x + 7, z - 13, 14.0D, 0x7E21L) * 0.7D + noise(x - y * 2, z + y * 2, 5.0D, 0x1B5DL) * 0.3D;
         if (band < 0.45D) {
             return ObjectRegistry.CALICHE.get().defaultBlockState();

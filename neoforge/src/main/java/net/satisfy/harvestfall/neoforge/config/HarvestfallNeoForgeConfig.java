@@ -13,6 +13,8 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.IntValue RAIDER_SPAWN_INTERVAL;
     public static final ModConfigSpec.IntValue RAIDER_MAX_NEARBY;
     public static final ModConfigSpec.IntValue RAIDER_CRITICAL_CHANCE;
+    public static final ModConfigSpec.IntValue RAIDER_REINFORCEMENT_RANGE;
+    public static final ModConfigSpec.IntValue RAIDER_REINFORCEMENT_MAX_NEARBY;
     public static final ModConfigSpec.IntValue CINDERRAIDER_CHANCE;
     public static final ModConfigSpec.IntValue CINDERRAIDER_HEALER_CHANCE;
     public static final ModConfigSpec.IntValue CINDERRAIDER_BOLT_DAMAGE;
@@ -37,6 +39,8 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.IntValue HARVESTER_CRITICAL_DAMAGE;
     public static final ModConfigSpec.IntValue HARVESTER_KICK_DAMAGE;
     public static final ModConfigSpec.IntValue HARVESTER_COMPANION_DURATION;
+    public static final ModConfigSpec.IntValue HARVESTER_ARROW_CHARGE_COST;
+    public static final ModConfigSpec.IntValue SHOCKED_ARROW_DURATION;
     public static final ModConfigSpec.BooleanValue ENABLE_HAY_PILE_AMBUSHES;
     public static final ModConfigSpec.IntValue STRAWLURKER_CRITICAL_CHANCE;
     public static final ModConfigSpec.IntValue STRAWLURKER_CRITICAL_DAMAGE;
@@ -61,6 +65,11 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.IntValue STRAWLURKER_ARMOR;
     public static final ModConfigSpec.IntValue BIG_CHEESE_HEALTH;
     public static final ModConfigSpec.IntValue BIG_CHEESE_ARMOR;
+    public static final ModConfigSpec.IntValue SPEAKER_HEALTH;
+    public static final ModConfigSpec.IntValue COURIER_HEALTH;
+    public static final ModConfigSpec.IntValue RAVER_HEALTH;
+    public static final ModConfigSpec.BooleanValue ENABLE_RAVER_DAMAGE;
+    public static final ModConfigSpec.IntValue DUST_DEVIL_HEALTH;
     public static final ModConfigSpec.IntValue TRANSFORMER_RANGE;
     public static final ModConfigSpec.BooleanValue ENABLE_TRANSFORMER_OVERLOAD;
     public static final ModConfigSpec.IntValue TRANSFORMER_MAX_LOAD;
@@ -70,19 +79,24 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.DoubleValue TRANSFORMER_OVERCHARGE_MULTIPLIER;
     public static final ModConfigSpec.BooleanValue SHOW_SETTLERS_BOWL_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_WINDMILL_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_WIND_VANE_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_RAID_DECK_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_WATER_PUMP_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_WATER_TANK_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_CELLAR_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_MAILBOX_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_SADDLE_RACK_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_HARVESTER_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_SPOTLIGHT_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_TRANSFORMER_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_WARNING_LIGHT_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_BIG_BUTTON_INFO;
     public static final ModConfigSpec.IntValue WARNING_LIGHT_RANGE;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_DURATION;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_INTERVAL;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_DAMAGE;
     public static final ModConfigSpec.BooleanValue ENABLE_FIREFLIES;
+    public static final ModConfigSpec.BooleanValue REDUCE_FLASHING_LIGHTS;
     public static final ModConfigSpec.IntValue HARVESTFALL_STEW_NUTRITION;
     public static final ModConfigSpec.DoubleValue HARVESTFALL_STEW_SATURATION;
 
@@ -94,6 +108,8 @@ public class HarvestfallNeoForgeConfig {
     public static int raiderSpawnInterval = 1200;
     public static int raiderMaxNearby = 8;
     public static int raiderCriticalChance = 20;
+    public static int raiderReinforcementRange = 32;
+    public static int raiderReinforcementMaxNearby = 4;
     public static int cinderraiderChance = 40;
     public static int cinderraiderHealerChance = 30;
     public static int cinderraiderBoltDamage = 5;
@@ -118,6 +134,8 @@ public class HarvestfallNeoForgeConfig {
     public static int harvesterCriticalDamage = 8;
     public static int harvesterKickDamage = 4;
     public static int harvesterCompanionDuration = 1800;
+    public static int harvesterArrowChargeCost = 320;
+    public static int shockedArrowDuration = 60;
     public static boolean enableHayPileAmbushes = true;
     public static int strawlurkerCriticalChance = 25;
     public static int strawlurkerCriticalDamage = 9;
@@ -127,14 +145,18 @@ public class HarvestfallNeoForgeConfig {
     public static int dustStormCropDamageChance = 10;
     public static boolean showSettlersBowlInfo = true;
     public static boolean showWindmillInfo = true;
+    public static boolean showWindVaneInfo = true;
+    public static boolean showRaidDeckInfo = true;
     public static boolean showWaterPumpInfo = true;
     public static boolean showWaterTankInfo = true;
     public static boolean showCellarInfo = true;
     public static boolean showMailboxInfo = true;
+    public static boolean showSaddleRackInfo = true;
     public static boolean showHarvesterInfo = true;
     public static boolean showSpotlightInfo = true;
     public static boolean showTransformerInfo = true;
     public static boolean showWarningLightInfo = true;
+    public static boolean showBigButtonInfo = true;
     public static int warningLightRange = 8;
     public static int transformerRange = 8;
     public static boolean enableTransformerOverload = true;
@@ -147,6 +169,7 @@ public class HarvestfallNeoForgeConfig {
     public static int bleedingEffectInterval = 30;
     public static int bleedingEffectDamage = 1;
     public static boolean enableFireflies = true;
+    public static boolean reduceFlashingLights = false;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -156,6 +179,8 @@ public class HarvestfallNeoForgeConfig {
         ENABLE_WEATHER_WIND = builder.comment("Windmills turn faster while it rains and fastest during thunderstorms.").define("enableWeatherWind", true);
         builder.pop();
 
+        builder.comment("Everything about the creatures roaming the Harvestfall biome.").push("Mobs");
+
         builder.comment("Raiders roaming the prairie and lurking around farmsteads.").push("Raiders");
         ENABLE_RAIDER_PATROLS = builder.comment("Raiders patrol the roads in groups of two or three.").define("enableRaiderPatrols", true);
         ENABLE_RAIDER_AMBUSHES = builder.comment("Invisible Raiders lie in wait around farmsteads and attack once they are spotted.").define("enableRaiderAmbushes", true);
@@ -163,6 +188,8 @@ public class HarvestfallNeoForgeConfig {
         RAIDER_SPAWN_INTERVAL = builder.comment("Every how many ticks Raiders may appear near players in the Harvestfall biome. 20 ticks = 1 second.").defineInRange("raiderSpawnInterval", 1200, 200, 24000);
         RAIDER_MAX_NEARBY = builder.comment("How many Raiders may be around a player before no more appear. Twice as many at night.").defineInRange("raiderMaxNearby", 8, 1, 64);
         RAIDER_CRITICAL_CHANCE = builder.comment("Chance in percent that a Raider attack is a critical hit that deals extra damage and causes Bleeding.").defineInRange("raiderCriticalChance", 20, 0, 100);
+        RAIDER_REINFORCEMENT_RANGE = builder.comment("Radius in blocks around a Harrower horn or signal flare in which Raiders are counted before reinforcements are called.").defineInRange("raiderReinforcementRange", 32, 8, 128);
+        RAIDER_REINFORCEMENT_MAX_NEARBY = builder.comment("A Harrower horn or signal flare only calls reinforcements while fewer than this many Raiders are nearby.").defineInRange("raiderReinforcementMaxNearby", 4, 1, 64);
         builder.pop();
 
         builder.comment("Cinderraiders that join Raider patrols and cast fire.").push("Cinderraiders");
@@ -198,10 +225,12 @@ public class HarvestfallNeoForgeConfig {
         builder.comment("Harvesters working the crop fields.").push("Harvesters");
         ENABLE_HARVESTERS = builder.comment("Harvesters roam the crop fields and never leave them.").define("enableHarvesters", true);
         ENABLE_HARVESTER_REMAINS = builder.comment("Broken Harvesters lie on the crop fields and never despawn.").define("enableHarvesterRemains", true);
-        HARVESTER_AGGRESSIVE_CHANCE = builder.comment("Chance in percent that a Harvester attacks on sight. The others only fight back when hit.").defineInRange("harvesterAggressiveChance", 80, 0, 100);
+        HARVESTER_AGGRESSIVE_CHANCE = builder.comment("Chance in percent that a Harvester attacks on sight. The rest only fight back when attacked.").defineInRange("harvesterAggressiveChance", 80, 0, 100);
         HARVESTER_CRITICAL_DAMAGE = builder.comment("Damage of a Harvester critical hit in health points. 2 points = 1 heart.").defineInRange("harvesterCriticalDamage", 8, 0, 100);
         HARVESTER_KICK_DAMAGE = builder.comment("Damage of a Harvester kick in health points. 2 points = 1 heart.").defineInRange("harvesterKickDamage", 4, 0, 100);
         HARVESTER_COMPANION_DURATION = builder.comment("How many ticks a repaired Harvester fights for you. 20 ticks = 1 second.").defineInRange("harvesterCompanionDuration", 1800, 200, 24000);
+        HARVESTER_ARROW_CHARGE_COST = builder.comment("How many ticks of fighting time a Harvester gives up to charge one arrow into a Shocked Arrow. 20 ticks = 1 second.").defineInRange("harvesterArrowChargeCost", 320, 20, 6000);
+        SHOCKED_ARROW_DURATION = builder.comment("How many ticks a mob hit by a Shocked Arrow cannot move. 20 ticks = 1 second.").defineInRange("shockedArrowDuration", 60, 10, 200);
         builder.pop();
 
         builder.comment("Strawlurkers hiding inside hay piles.").push("Strawlurkers");
@@ -209,6 +238,8 @@ public class HarvestfallNeoForgeConfig {
         STRAWLURKER_CRITICAL_CHANCE = builder.comment("Chance in percent that a Strawlurker attack is a critical hit that knocks you back.").defineInRange("strawlurkerCriticalChance", 25, 0, 100);
         STRAWLURKER_CRITICAL_DAMAGE = builder.comment("Damage of a Strawlurker critical hit in health points. 2 points = 1 heart.").defineInRange("strawlurkerCriticalDamage", 9, 0, 100);
         STRAWLURKER_SLAM_DAMAGE = builder.comment("Damage a Strawlurker deals when it lands on you after leaping out of a hay pile, in health points. 2 points = 1 heart.").defineInRange("strawlurkerSlamDamage", 6, 0, 100);
+        builder.pop();
+
         builder.pop();
 
         builder.comment("Dust storms that sweep over the Harvestfall biome instead of rain.").push("Dust Storms");
@@ -224,7 +255,7 @@ public class HarvestfallNeoForgeConfig {
         TRANSFORMER_OVERLOAD_DURATION = builder.comment("How many ticks a Transformer stays overloaded before it breaks. 20 ticks = 1 second.").defineInRange("transformerOverloadDuration", 200, 20, 6000);
         ENABLE_TRANSFORMER_LIGHTNING = builder.comment("Lightning striking near a Transformer overcharges it: it switches on by itself, reaches further and gets repaired if it was broken.").define("enableTransformerLightning", true);
         TRANSFORMER_OVERCHARGE_DURATION = builder.comment("How many ticks a Transformer stays overcharged after a lightning strike. 20 ticks = 1 second.").defineInRange("transformerOverchargeDuration", 1200, 20, 24000);
-        TRANSFORMER_OVERCHARGE_MULTIPLIER = builder.comment("How much further an overcharged Transformer reaches. 1.0 = normal range, 2.0 = twice the range.").defineInRange("transformerOverchargeMultiplier", 2.0, 1.0, 4.0);
+        TRANSFORMER_OVERCHARGE_MULTIPLIER = builder.comment("How much farther an overcharged Transformer can reach. 1.0 = normal range, 2.0 = twice the range.").defineInRange("transformerOverchargeMultiplier", 2.0, 1.0, 4.0);
         builder.pop();
 
         builder.comment("How Warning Lights notice what is going on around them.").push("Warning Light");
@@ -249,18 +280,27 @@ public class HarvestfallNeoForgeConfig {
         STRAWLURKER_ARMOR = startup.comment("Armor points of a Strawlurker. Changes need a game restart.").defineInRange("strawlurkerArmor", 2, 0, 30);
         BIG_CHEESE_HEALTH = startup.comment("Health points of the Big Cheese. 2 points = 1 heart. Changes need a game restart.").defineInRange("bigCheeseHealth", 300, 1, 1024);
         BIG_CHEESE_ARMOR = startup.comment("Armor points of the Big Cheese. Changes need a game restart.").defineInRange("bigCheeseArmor", 8, 0, 30);
+        SPEAKER_HEALTH = startup.comment("Health points of a Speaker at the Big Cheese fight. 2 points = 1 heart. Changes need a game restart.").defineInRange("speakerHealth", 12, 1, 1024);
+        COURIER_HEALTH = startup.comment("Health points of a Courier. 2 points = 1 heart. Changes need a game restart.").defineInRange("courierHealth", 20, 1, 1024);
+        RAVER_HEALTH = startup.comment("Health points of a Raver. 2 points = 1 heart. Changes need a game restart.").defineInRange("raverHealth", 24, 1, 1024);
+        ENABLE_RAVER_DAMAGE = startup.comment("Ravers can be hit and killed. When disabled, they ignore all attacks.").define("enableRaverDamage", false);
+        DUST_DEVIL_HEALTH = startup.comment("Health points of a Dust Devil. 2 points = 1 heart. Changes need a game restart.").defineInRange("dustDevilHealth", 30, 1, 1024);
         startup.pop();
 
         builder.comment("Info panels shown when looking at a block. Only affects your own screen.").push("Info Tooltips");
         SHOW_SETTLERS_BOWL_INFO = builder.comment("Shows the ingredients and stirring progress of the Settler's Bowl.").define("showSettlersBowlInfo", true);
         SHOW_WINDMILL_INFO = builder.comment("Shows how many sails are attached to a Windmill Bearing and whether it is turning.").define("showWindmillInfo", true);
+        SHOW_WIND_VANE_INFO = builder.comment("Shows where the wind comes from, how strong it blows and the redstone signal of a Wind Vane.").define("showWindVaneInfo", true);
+        SHOW_RAID_DECK_INFO = builder.comment("Shows the disc in a Raid Deck and how long until the party starts.").define("showRaidDeckInfo", true);
         SHOW_WATER_PUMP_INFO = builder.comment("Shows whether a Water Pump has pipes in water and an open pipe end to pump into.").define("showWaterPumpInfo", true);
         SHOW_WATER_TANK_INFO = builder.comment("Shows how much water is stored in a Water Tank.").define("showWaterTankInfo", true);
         SHOW_CELLAR_INFO = builder.comment("Shows whether a Cellar is locked and how to open it.").define("showCellarInfo", true);
         SHOW_MAILBOX_INFO = builder.comment("Shows what lies in an open Mailbox and how to open, empty or close it.").define("showMailboxInfo", true);
+        SHOW_SADDLE_RACK_INFO = builder.comment("Shows whether a Saddle Rack holds a Saddle and how to hang one up or take it.").define("showSaddleRackInfo", true);
         SHOW_HARVESTER_INFO = builder.comment("Shows what a broken Harvester needs to be repaired and how long a repaired one keeps fighting for you.").define("showHarvesterInfo", true);
         SHOW_TRANSFORMER_INFO = builder.comment("Shows whether a Transformer is running, how much it powers and what a broken one needs to be repaired.").define("showTransformerInfo", true);
         SHOW_WARNING_LIGHT_INFO = builder.comment("Shows the mode of a Warning Light, whether it is sounding the alarm and how to change the mode.").define("showWarningLightInfo", true);
+        SHOW_BIG_BUTTON_INFO = builder.comment("Shows whether the Big R.E.D. Button or the Big B.L.U.E. Button has been pressed and how to press it.").define("showBigButtonInfo", true);
         SHOW_SPOTLIGHT_INFO = builder.comment("Shows what a Spotlight is doing and how to change its mode or aim it.").define("showSpotlightInfo", true);
         builder.pop();
 
@@ -274,6 +314,7 @@ public class HarvestfallNeoForgeConfig {
 
         builder.comment("Everything that does not fit anywhere else.").push("Misc");
         ENABLE_FIREFLIES = builder.comment("Fireflies swirl around Sunthorn Blossoms at night when it is not raining.").define("enableFireflies", true);
+        REDUCE_FLASHING_LIGHTS = builder.comment("Calms the flashing and moving lights of Spotlights, Warning Lights, Disco Balls and the Hoedown Floor.").define("reduceFlashingLights", false);
         builder.pop();
 
         startup.comment("Hunger and saturation of the food items. Changes need a game restart.").push("Food");
@@ -294,6 +335,8 @@ public class HarvestfallNeoForgeConfig {
         raiderSpawnInterval = RAIDER_SPAWN_INTERVAL.get();
         raiderMaxNearby = RAIDER_MAX_NEARBY.get();
         raiderCriticalChance = RAIDER_CRITICAL_CHANCE.get();
+        raiderReinforcementRange = RAIDER_REINFORCEMENT_RANGE.get();
+        raiderReinforcementMaxNearby = RAIDER_REINFORCEMENT_MAX_NEARBY.get();
         cinderraiderChance = CINDERRAIDER_CHANCE.get();
         cinderraiderHealerChance = CINDERRAIDER_HEALER_CHANCE.get();
         cinderraiderBoltDamage = CINDERRAIDER_BOLT_DAMAGE.get();
@@ -318,6 +361,8 @@ public class HarvestfallNeoForgeConfig {
         harvesterCriticalDamage = HARVESTER_CRITICAL_DAMAGE.get();
         harvesterKickDamage = HARVESTER_KICK_DAMAGE.get();
         harvesterCompanionDuration = HARVESTER_COMPANION_DURATION.get();
+        harvesterArrowChargeCost = HARVESTER_ARROW_CHARGE_COST.get();
+        shockedArrowDuration = SHOCKED_ARROW_DURATION.get();
         enableHayPileAmbushes = ENABLE_HAY_PILE_AMBUSHES.get();
         strawlurkerCriticalChance = STRAWLURKER_CRITICAL_CHANCE.get();
         strawlurkerCriticalDamage = STRAWLURKER_CRITICAL_DAMAGE.get();
@@ -327,14 +372,18 @@ public class HarvestfallNeoForgeConfig {
         dustStormCropDamageChance = DUST_STORM_CROP_DAMAGE_CHANCE.get();
         showSettlersBowlInfo = SHOW_SETTLERS_BOWL_INFO.get();
         showWindmillInfo = SHOW_WINDMILL_INFO.get();
+        showWindVaneInfo = SHOW_WIND_VANE_INFO.get();
+        showRaidDeckInfo = SHOW_RAID_DECK_INFO.get();
         showWaterPumpInfo = SHOW_WATER_PUMP_INFO.get();
         showWaterTankInfo = SHOW_WATER_TANK_INFO.get();
         showCellarInfo = SHOW_CELLAR_INFO.get();
         showMailboxInfo = SHOW_MAILBOX_INFO.get();
+        showSaddleRackInfo = SHOW_SADDLE_RACK_INFO.get();
         showHarvesterInfo = SHOW_HARVESTER_INFO.get();
         showSpotlightInfo = SHOW_SPOTLIGHT_INFO.get();
         showTransformerInfo = SHOW_TRANSFORMER_INFO.get();
         showWarningLightInfo = SHOW_WARNING_LIGHT_INFO.get();
+        showBigButtonInfo = SHOW_BIG_BUTTON_INFO.get();
         warningLightRange = WARNING_LIGHT_RANGE.get();
         transformerRange = TRANSFORMER_RANGE.get();
         enableTransformerOverload = ENABLE_TRANSFORMER_OVERLOAD.get();
@@ -347,5 +396,6 @@ public class HarvestfallNeoForgeConfig {
         bleedingEffectInterval = BLEEDING_EFFECT_INTERVAL.get();
         bleedingEffectDamage = BLEEDING_EFFECT_DAMAGE.get();
         enableFireflies = ENABLE_FIREFLIES.get();
+        reduceFlashingLights = REDUCE_FLASHING_LIGHTS.get();
     }
 }

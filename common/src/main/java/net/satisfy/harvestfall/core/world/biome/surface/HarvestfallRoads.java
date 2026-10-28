@@ -24,7 +24,6 @@ public final class HarvestfallRoads {
     private HarvestfallRoads() {
     }
 
-    // called from NoiseBasedChunkGeneratorMixin after the surface is built. also fills up leftover inland water inside regions
     public static void apply(ChunkAccess chunk) {
         int minX = chunk.getPos().getMinBlockX();
         int minZ = chunk.getPos().getMinBlockZ();
@@ -49,23 +48,24 @@ public final class HarvestfallRoads {
                 if (river >= 1.0D && chunk.getBlockState(pos).getFluidState().isSource() && !isOcean(chunk, x, y, z)) {
                     y = fillWater(chunk, pos, x, y, z);
                 }
+                if (chunk.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)).is(HarvestfallBiomeKeys.HARVESTFALL_RIVER)) {
+                    paintRiverbed(chunk, pos, heights, localX, localZ, x, y, z);
+                    continue;
+                }
                 pos.set(x, y, z);
                 BlockState top = chunk.getBlockState(pos);
                 boolean bareStone = top.is(Blocks.STONE);
                 if (!top.is(Blocks.GRASS_BLOCK) && !top.is(Blocks.DIRT) && !top.is(Blocks.COARSE_DIRT) && !bareStone) {
                     continue;
                 }
-                if (!chunk.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)).is(HarvestfallBiomeKeys.HARVESTFALL)) {
+                if (!chunk.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)).is(HarvestfallBiomeKeys.IS_HARVESTFALL)) {
                     continue;
                 }
                 int rise = HarvestfallSlopes.rise(heights, localX, localZ, x, z);
-                // vanilla leaves bare stone on steep faces, in harvestfall that becomes caliche too
                 if (HarvestfallSlopes.paint(chunk, heights, pos, localX, localZ, x, y, z, bareStone ? Math.max(rise, HarvestfallSlopes.STEEP) : rise) || bareStone) {
                     continue;
                 }
                 pos.set(x, y, z);
-                // everything below asks HarvestfallRegions where building is allowed, no own rules here.
-                // roads just end near rivers and on the ramp, no bridges (yet)
                 double presence = HarvestfallRegions.roadPresence(x, z);
                 if (presence <= 0.0D || rise >= HarvestfallSlopes.GENTLE) {
                     paintLoam(chunk, pos, top, x, y, z, rise);
@@ -116,6 +116,40 @@ public final class HarvestfallRoads {
         }
         BlockState state = HarvestfallSurfaceNoise.patchIndex(x, y, z) < 85 ? ObjectRegistry.PARCHED_LOAM.get().defaultBlockState() : ObjectRegistry.COARSE_PARCHED_DIRT.get().defaultBlockState();
         chunk.setBlockState(pos.set(x, y, z), state, false);
+    }
+
+    private static void paintRiverbed(ChunkAccess chunk, BlockPos.MutableBlockPos pos, int[] heights, int localX, int localZ, int x, int y, int z) {
+        if (isWet(chunk, pos, x, y, z)) {
+            int floor = y;
+            while (floor > chunk.getMinBuildHeight() && !chunk.getBlockState(pos.set(x, floor, z)).getFluidState().isEmpty()) {
+                floor--;
+            }
+            if (isRiverbedSoil(chunk.getBlockState(pos.set(x, floor, z)))) {
+                chunk.setBlockState(pos, Blocks.COARSE_DIRT.defaultBlockState(), false);
+            }
+            return;
+        }
+        if (!isRiverbedSoil(chunk.getBlockState(pos.set(x, y, z)))) {
+            return;
+        }
+        boolean shore = false;
+        for (int[] offset : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            int nx = localX + offset[0];
+            int nz = localZ + offset[1];
+            if (nx >= 0 && nx < 16 && nz >= 0 && nz < 16 && isWet(chunk, pos, x + offset[0], heights[(nx << 4) | nz], z + offset[1])) {
+                shore = true;
+                break;
+            }
+        }
+        chunk.setBlockState(pos.set(x, y, z), shore ? ObjectRegistry.PARCHED_DIRT.get().defaultBlockState() : ObjectRegistry.PARCHED_LOAM.get().defaultBlockState(), false);
+    }
+
+    private static boolean isWet(ChunkAccess chunk, BlockPos.MutableBlockPos pos, int x, int y, int z) {
+        return !chunk.getBlockState(pos.set(x, y, z)).getFluidState().isEmpty();
+    }
+
+    private static boolean isRiverbedSoil(BlockState state) {
+        return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.MUD);
     }
 
     private static boolean isLoamPatch(int x, int z) {

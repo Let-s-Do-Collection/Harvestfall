@@ -5,9 +5,18 @@ import net.minecraft.world.level.block.Rotation;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
@@ -16,19 +25,25 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 public class WaterPipeBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final BooleanProperty STEAMING = BooleanProperty.create("steaming");
     public static final MapCodec<WaterPipeBlock> CODEC = simpleCodec(WaterPipeBlock::new);
     private static final VoxelShape CORE = Block.box(4, 4, 4, 12, 12, 12);
     private static final Map<Direction, VoxelShape> ARMS = new EnumMap<>(Direction.class);
@@ -65,7 +80,7 @@ public class WaterPipeBlock extends Block implements SimpleWaterloggedBlock {
 
     public WaterPipeBlock(Properties properties) {
         super(properties);
-        BlockState state = this.stateDefinition.any().setValue(WATERLOGGED, false);
+        BlockState state = this.stateDefinition.any().setValue(WATERLOGGED, false).setValue(STEAMING, false);
         for (Direction direction : Direction.values()) {
             state = state.setValue(PROPERTY_BY_DIRECTION.get(direction), End.NONE);
         }
@@ -80,7 +95,7 @@ public class WaterPipeBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, WATERLOGGED);
+        builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, WATERLOGGED, STEAMING);
     }
 
     @Override
@@ -158,7 +173,7 @@ public class WaterPipeBlock extends Block implements SimpleWaterloggedBlock {
             if (connected(state, direction)) {
                 shape = Shapes.or(shape, ARMS.get(direction));
             }
-            if (state.getValue(PROPERTY_BY_DIRECTION.get(direction)) == End.FLANGE) {
+            if (state.getValue(PROPERTY_BY_DIRECTION.get(direction)) == End.FLANGE || isOpen(state, direction)) {
                 shape = Shapes.or(shape, FLANGES.get(direction));
             }
         }
@@ -188,9 +203,99 @@ public class WaterPipeBlock extends Block implements SimpleWaterloggedBlock {
         return state.getValue(PROPERTY_BY_DIRECTION.get(direction)) != End.NONE;
     }
 
+    private static boolean isOpen(BlockState state, Direction direction) {
+        return direction.getAxis() == straightAxis(state) && !connected(state, direction);
+    }
+
     @Override
     protected boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
+    }
+
+    @Override
+    protected @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        Direction.Axis axis = straightAxis(state);
+        if (axis == null || !stack.is(ObjectRegistry.PIPE_CLAMP.get().asItem())) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        Direction facing = clampFacing(level, pos, axis, hit.getDirection());
+        if (facing == null) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide) {
+            boolean supported = level.getBlockState(pos.relative(facing.getOpposite())).getBlock() instanceof PipeSupportBlock;
+            BlockState clamp = ObjectRegistry.PIPE_CLAMP.get().defaultBlockState().setValue(PipeClampBlock.FACING, facing).setValue(PipeClampBlock.AXIS, axis).setValue(PipeClampBlock.PIPE, true).setValue(PipeClampBlock.SUPPORTED, supported);
+            level.setBlock(pos, clamp, Block.UPDATE_ALL);
+            stack.consume(1, player);
+            level.playSound(null, pos, SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
+            level.gameEvent(player, GameEvent.BLOCK_PLACE, pos);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static Direction clampFacing(Level level, BlockPos pos, Direction.Axis axis, Direction clicked) {
+        Direction fallback = null;
+        for (Direction direction : Direction.values()) {
+            if (direction.getAxis() == axis) {
+                continue;
+            }
+            BlockPos behind = pos.relative(direction.getOpposite());
+            if (level.getBlockState(behind).getBlock() instanceof PipeSupportBlock) {
+                return direction;
+            }
+            if (fallback == null && level.getBlockState(behind).isFaceSturdy(level, behind, direction)) {
+                fallback = direction;
+            }
+        }
+        if (clicked.getAxis() != axis && level.getBlockState(pos.relative(clicked.getOpposite())).isFaceSturdy(level, pos.relative(clicked.getOpposite()), clicked)) {
+            return clicked;
+        }
+        if (fallback != null) {
+            return fallback;
+        }
+        return clicked.getAxis() != axis ? clicked : null;
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (state.getValue(STEAMING)) {
+            steam(level, pos, random);
+        }
+        if (state.getValue(WATERLOGGED) || state.getValue(DOWN) != End.NONE || random.nextInt(30) != 0) {
+            return;
+        }
+        List<Direction> spots = new ArrayList<>();
+        spots.add(Direction.DOWN);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            End end = state.getValue(PROPERTY_BY_DIRECTION.get(direction));
+            if (end != End.NONE) {
+                spots.add(direction);
+            }
+            if (end == End.FLANGE) {
+                spots.add(direction);
+            }
+        }
+        Direction spot = spots.get(random.nextInt(spots.size()));
+        double offset = spot == Direction.DOWN ? 0.0D : 0.375D;
+        double x = pos.getX() + 0.5D + spot.getStepX() * offset + (random.nextDouble() - 0.5D) * 0.2D;
+        double z = pos.getZ() + 0.5D + spot.getStepZ() * offset + (random.nextDouble() - 0.5D) * 0.2D;
+        boolean flange = spot != Direction.DOWN && state.getValue(PROPERTY_BY_DIRECTION.get(spot)) == End.FLANGE;
+        double y = pos.getY() + (flange ? 3.0D : 4.0D) / 16.0D - 0.02D;
+        level.addParticle(ParticleTypes.DRIPPING_WATER, x, y, z, 0.0D, 0.0D, 0.0D);
+    }
+
+    private static void steam(Level level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(3) == 0) {
+            Direction side = Direction.getRandom(random);
+            double x = pos.getX() + 0.5D + side.getStepX() * 0.3D + (random.nextDouble() - 0.5D) * 0.4D;
+            double y = pos.getY() + 0.5D + side.getStepY() * 0.3D + (random.nextDouble() - 0.5D) * 0.4D;
+            double z = pos.getZ() + 0.5D + side.getStepZ() * 0.3D + (random.nextDouble() - 0.5D) * 0.4D;
+            double speed = 0.03D + random.nextDouble() * 0.05D;
+            level.addParticle(random.nextInt(4) == 0 ? ParticleTypes.CLOUD : ParticleTypes.WHITE_SMOKE, x, y, z, side.getStepX() * speed, side.getStepY() * speed + 0.02D, side.getStepZ() * speed);
+        }
+        if (random.nextInt(120) == 0) {
+            level.playLocalSound(pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25F, 0.5F + random.nextFloat() * 0.3F, false);
+        }
     }
 
     public enum End implements StringRepresentable {

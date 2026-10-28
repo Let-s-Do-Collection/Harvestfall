@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "harvestfall:entity/raid_deck"
+    },
+    {
+      "type": "single",
+      "resource": "harvestfall:entity/bed/settlers"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:cut_iron_block"
+    }
+  },
+  "result": {
+    "id": "harvestfall:cut_iron_slab",
+    "count": 6
+  }
+}

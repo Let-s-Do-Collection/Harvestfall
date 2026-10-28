@@ -24,6 +24,7 @@ import net.satisfy.harvestfall.core.block.PipeClampBlock;
 import net.satisfy.harvestfall.core.block.WaterPipeBlock;
 import net.satisfy.harvestfall.core.block.WaterPumpBlock;
 import net.satisfy.harvestfall.core.block.WaterTankBlock;
+import net.satisfy.harvestfall.core.block.WaterTroughBlock;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
 import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
@@ -130,11 +131,15 @@ public class WaterPumpBlockEntity extends BlockEntity {
                 serverLevel.playSound(null, target, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.5F, 0.8F);
                 continue;
             }
+            if (state.getBlock() instanceof WaterTroughBlock) {
+                WaterTroughBlockEntity.group(serverLevel, target).add(WaterTroughBlockEntity.BUCKET);
+                serverLevel.playSound(null, target, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.5F, 0.8F);
+            }
             if (state.is(Blocks.CAULDRON)) {
                 serverLevel.setBlockAndUpdate(target, Blocks.WATER_CAULDRON.defaultBlockState());
             } else if (state.is(Blocks.WATER_CAULDRON) && state.getValue(LayeredCauldronBlock.LEVEL) < 3) {
                 serverLevel.setBlockAndUpdate(target, state.cycle(LayeredCauldronBlock.LEVEL));
-            } else if (state.canBeReplaced(Fluids.WATER) && !state.getFluidState().isSourceOfType(Fluids.WATER)) {
+            } else if (!(state.getBlock() instanceof WaterTroughBlock) && state.canBeReplaced(Fluids.WATER) && !state.getFluidState().isSourceOfType(Fluids.WATER)) {
                 serverLevel.setBlockAndUpdate(target, Blocks.WATER.defaultBlockState());
                 puddles.add(target.immutable());
             }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " # ",
+    "#C#",
+    " # "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:candle"
+    },
+    "#": {
+      "item": "harvestfall:rusty_plates"
+    }
+  },
+  "result": {
+    "id": "harvestfall:candlelit_lantern",
+    "count": 1
+  }
+}

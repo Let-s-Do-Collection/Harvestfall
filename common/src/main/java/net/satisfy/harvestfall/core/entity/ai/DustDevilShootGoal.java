@@ -64,7 +64,10 @@ public class DustDevilShootGoal extends Goal {
         double distance = devil.distanceTo(target);
         boolean sees = devil.getSensing().hasLineOfSight(target);
         if (!sees || distance > MAX_DISTANCE) {
-            devil.getNavigation().moveTo(target, CHASE_SPEED);
+            devil.setXxa(0.0F);
+            if (devil.getNavigation().isDone() || devil.tickCount % 10 == 0) {
+                devil.getNavigation().moveTo(target, CHASE_SPEED);
+            }
         } else {
             devil.getNavigation().stop();
             if (++strafeTicks >= STRAFE_SWITCH_TICKS) {

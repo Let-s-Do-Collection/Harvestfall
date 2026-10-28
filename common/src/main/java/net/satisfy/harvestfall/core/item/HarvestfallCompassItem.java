@@ -46,7 +46,7 @@ public class HarvestfallCompassItem extends Item {
             return InteractionResultHolder.success(stack);
         }
         player.getCooldowns().addCooldown(this, COOLDOWN);
-        Pair<BlockPos, Holder<Biome>> found = serverLevel.findClosestBiome3d(biome -> biome.is(HarvestfallBiomeKeys.HARVESTFALL), player.blockPosition(), SEARCH_RADIUS, HORIZONTAL_STEP, VERTICAL_STEP);
+        Pair<BlockPos, Holder<Biome>> found = serverLevel.findClosestBiome3d(biome -> biome.is(HarvestfallBiomeKeys.IS_HARVESTFALL), player.blockPosition(), SEARCH_RADIUS, HORIZONTAL_STEP, VERTICAL_STEP);
         if (found == null) {
             stack.remove(DataComponents.LODESTONE_TRACKER);
             player.displayClientMessage(Component.translatable("item.harvestfall.harvestfall_compass.not_found"), true);

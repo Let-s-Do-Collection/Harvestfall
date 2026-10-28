@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:caliche_rubble"
+    }
+  },
+  "result": {
+    "id": "harvestfall:caliche_rubble_slab",
+    "count": 6
+  }
+}

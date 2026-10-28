@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "B B"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:mesquite_slab"
+    },
+    "B": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "harvestfall:saddle_rack"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "harvestfall:block/candelaber_four_candles",
+  "textures": {
+    "candle": "minecraft:block/candle_lit"
+  }
+}

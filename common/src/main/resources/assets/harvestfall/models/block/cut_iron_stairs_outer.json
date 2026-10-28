@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "harvestfall:block/cut_iron_block",
+    "top": "harvestfall:block/cut_iron_block",
+    "side": "harvestfall:block/cut_iron_block"
+  }
+}

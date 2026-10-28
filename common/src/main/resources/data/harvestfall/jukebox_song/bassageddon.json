@@ -1,0 +1,8 @@
+{
+  "sound_event": "harvestfall:music_disc.bassageddon",
+  "description": {
+    "translate": "jukebox_song.harvestfall.bassageddon"
+  },
+  "length_in_seconds": 135.7,
+  "comparator_output": 13
+}

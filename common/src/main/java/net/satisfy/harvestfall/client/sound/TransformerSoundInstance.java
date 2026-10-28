@@ -26,6 +26,10 @@ public class TransformerSoundInstance extends AbstractTickableSoundInstance {
         this.z = transformer.getBlockPos().getZ() + 0.5;
     }
 
+    public static void clear() {
+        PLAYING.clear();
+    }
+
     public static void ensurePlaying(TransformerBlockEntity transformer) {
         BlockPos pos = transformer.getBlockPos().immutable();
         TransformerSoundInstance current = PLAYING.get(pos);

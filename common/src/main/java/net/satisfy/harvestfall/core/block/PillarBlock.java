@@ -115,7 +115,7 @@ public class PillarBlock extends Block {
         boolean supportConnected = state.getValue(SupportBlock.CONNECTED);
 
         if (!supportConnected) return false;
-        return supportFacing == fromPillarDirection.getOpposite();
+        return supportFacing.getAxis() == fromPillarDirection.getAxis();
     }
 
     @Override

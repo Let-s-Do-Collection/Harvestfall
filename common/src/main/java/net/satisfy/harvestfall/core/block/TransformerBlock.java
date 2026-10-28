@@ -44,7 +44,7 @@ public class TransformerBlock extends BaseEntityBlock {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     public static final BooleanProperty BROKEN = BooleanProperty.create("broken");
     private static final int SWITCH_DELAY = 20;
-    private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 14.0D, 14.0D);
+    private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 15.0D, 14.0D);
 
     public TransformerBlock(Properties properties) {
         super(properties);
@@ -130,11 +130,21 @@ public class TransformerBlock extends BaseEntityBlock {
         return true;
     }
 
+    private static double mufflerX(BlockState state, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        return pos.getX() + 0.5D - facing.getStepX() * 6.0D / 16.0D + facing.getCounterClockWise().getStepX() * 2.0D / 16.0D;
+    }
+
+    private static double mufflerZ(BlockState state, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        return pos.getZ() + 0.5D - facing.getStepZ() * 6.0D / 16.0D + facing.getCounterClockWise().getStepZ() * 2.0D / 16.0D;
+    }
+
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(BROKEN)) {
             if (random.nextInt(2) == 0) {
-                level.addParticle(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.3D + random.nextDouble() * 0.4D, pos.getY() + 0.9D, pos.getZ() + 0.3D + random.nextDouble() * 0.4D, 0.0D, 0.04D, 0.0D);
+                level.addParticle(ParticleTypes.LARGE_SMOKE, mufflerX(state, pos), pos.getY() + 1.0D, mufflerZ(state, pos), 0.0D, 0.04D, 0.0D);
             }
             if (random.nextInt(6) == 0) {
                 level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.getX() + random.nextDouble(), pos.getY() + 0.3D + random.nextDouble() * 0.5D, pos.getZ() + random.nextDouble(), 0.0D, 0.0D, 0.0D);
@@ -148,7 +158,7 @@ public class TransformerBlock extends BaseEntityBlock {
             return;
         }
         if (random.nextInt(3) == 0) {
-            level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.3D + random.nextDouble() * 0.4D, pos.getY() + 0.9D, pos.getZ() + 0.3D + random.nextDouble() * 0.4D, 0.0D, 0.03D, 0.0D);
+            level.addParticle(ParticleTypes.SMOKE, mufflerX(state, pos), pos.getY() + 1.0D, mufflerZ(state, pos), 0.0D, 0.03D, 0.0D);
         }
         if (random.nextInt(4) == 0) {
             Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);

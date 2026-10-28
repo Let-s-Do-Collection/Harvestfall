@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": [
+      { "model": "harvestfall:block/dustclay_bricks0" },
+      { "model": "harvestfall:block/dustclay_bricks1" }
+    ]
+  }
+}

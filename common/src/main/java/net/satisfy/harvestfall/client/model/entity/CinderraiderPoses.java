@@ -42,48 +42,48 @@ public final class CinderraiderPoses {
     }
 
     public static void cast(float t, float headPitch, float netHeadYaw, ModelPart waist, ModelPart head, ModelPart rightArm, ModelPart leftArm, ModelPart rightLeg, ModelPart leftLeg) {
-        float armX = keys(t, CAST_TIMES, CAST_ARM_X);
-        float armY = keys(t, CAST_TIMES, CAST_ARM_Y);
-        float armZ = keys(t, CAST_TIMES, CAST_ARM_Z);
-        float aim = span(t, 22.0F, Cinderraider.CAST_RELEASE_TICK) * (1.0F - span(t, 27.0F, Cinderraider.CAST_LENGTH));
+        float armX = Pose.keys(t, CAST_TIMES, CAST_ARM_X);
+        float armY = Pose.keys(t, CAST_TIMES, CAST_ARM_Y);
+        float armZ = Pose.keys(t, CAST_TIMES, CAST_ARM_Z);
+        float aim = Pose.span(t, 22.0F, Cinderraider.CAST_RELEASE_TICK) * (1.0F - Pose.span(t, 27.0F, Cinderraider.CAST_LENGTH));
         float pitch = headPitch * Mth.DEG_TO_RAD * aim;
         float yaw = netHeadYaw * Mth.DEG_TO_RAD * 0.5F * aim;
         arms(rightArm, leftArm, armX + pitch, armY, armZ);
         rightArm.yRot += yaw;
         leftArm.yRot += yaw;
 
-        float hover = span(t, 18.0F, 22.0F) * (1.0F - span(t, 22.0F, Cinderraider.CAST_RELEASE_TICK));
-        waist.xRot += keys(t, CAST_TIMES, CAST_LEAN);
-        waist.y += keys(t, CAST_TIMES, CAST_RISE) + Mth.sin(t * 0.8F) * 0.3F * hover;
-        waist.z += keys(t, CAST_TIMES, CAST_SHIFT);
-        head.xRot += keys(t, CAST_TIMES, CAST_HEAD);
-        rightLeg.xRot += keys(t, CAST_TIMES, CAST_FRONT_LEG);
-        leftLeg.xRot += keys(t, CAST_TIMES, CAST_BACK_LEG);
-        float brace = keys(t, CAST_TIMES, CAST_BRACE);
+        float hover = Pose.span(t, 18.0F, 22.0F) * (1.0F - Pose.span(t, 22.0F, Cinderraider.CAST_RELEASE_TICK));
+        waist.xRot += Pose.keys(t, CAST_TIMES, CAST_LEAN);
+        waist.y += Pose.keys(t, CAST_TIMES, CAST_RISE) + Mth.sin(t * 0.8F) * 0.3F * hover;
+        waist.z += Pose.keys(t, CAST_TIMES, CAST_SHIFT);
+        head.xRot += Pose.keys(t, CAST_TIMES, CAST_HEAD);
+        rightLeg.xRot += Pose.keys(t, CAST_TIMES, CAST_FRONT_LEG);
+        leftLeg.xRot += Pose.keys(t, CAST_TIMES, CAST_BACK_LEG);
+        float brace = Pose.keys(t, CAST_TIMES, CAST_BRACE);
         rightLeg.zRot += brace;
         leftLeg.zRot -= brace;
     }
 
     public static void heal(float t, ModelPart waist, ModelPart head, ModelPart rightArm, ModelPart leftArm) {
-        float bob = span(t, 0.0F, 10.0F) * (1.0F - span(t, 28.0F, Cinderraider.CAST_LENGTH));
-        arms(rightArm, leftArm, keys(t, HEAL_TIMES, HEAL_ARM_X) + Mth.sin(t * 0.3F) * 0.05F * bob, 0.0F, keys(t, HEAL_TIMES, HEAL_ARM_Z));
-        waist.xRot += keys(t, HEAL_TIMES, HEAL_LEAN);
-        waist.y += keys(t, HEAL_TIMES, HEAL_RISE) + Mth.sin(t * 0.3F) * 0.3F * bob;
-        head.xRot += keys(t, HEAL_TIMES, HEAL_HEAD);
+        float bob = Pose.span(t, 0.0F, 10.0F) * (1.0F - Pose.span(t, 28.0F, Cinderraider.CAST_LENGTH));
+        arms(rightArm, leftArm, Pose.keys(t, HEAL_TIMES, HEAL_ARM_X) + Mth.sin(t * 0.3F) * 0.05F * bob, 0.0F, Pose.keys(t, HEAL_TIMES, HEAL_ARM_Z));
+        waist.xRot += Pose.keys(t, HEAL_TIMES, HEAL_LEAN);
+        waist.y += Pose.keys(t, HEAL_TIMES, HEAL_RISE) + Mth.sin(t * 0.3F) * 0.3F * bob;
+        head.xRot += Pose.keys(t, HEAL_TIMES, HEAL_HEAD);
     }
 
     public static void ring(float t, ModelPart waist, ModelPart body, ModelPart head, ModelPart rightArm, ModelPart leftArm, ModelPart rightLeg, ModelPart leftLeg) {
-        arms(rightArm, leftArm, keys(t, RING_TIMES, RING_ARM_X), 0.0F, keys(t, RING_TIMES, RING_ARM_Z));
-        waist.xRot += keys(t, RING_TIMES, RING_LEAN);
-        waist.y += keys(t, RING_TIMES, RING_RISE);
-        waist.z += keys(t, RING_TIMES, RING_SHIFT);
-        head.xRot += keys(t, RING_TIMES, RING_HEAD);
-        rightLeg.xRot += keys(t, RING_TIMES, RING_FRONT_LEG);
-        leftLeg.xRot += keys(t, RING_TIMES, RING_BACK_LEG);
-        float brace = keys(t, RING_TIMES, RING_BRACE);
+        arms(rightArm, leftArm, Pose.keys(t, RING_TIMES, RING_ARM_X), 0.0F, Pose.keys(t, RING_TIMES, RING_ARM_Z));
+        waist.xRot += Pose.keys(t, RING_TIMES, RING_LEAN);
+        waist.y += Pose.keys(t, RING_TIMES, RING_RISE);
+        waist.z += Pose.keys(t, RING_TIMES, RING_SHIFT);
+        head.xRot += Pose.keys(t, RING_TIMES, RING_HEAD);
+        rightLeg.xRot += Pose.keys(t, RING_TIMES, RING_FRONT_LEG);
+        leftLeg.xRot += Pose.keys(t, RING_TIMES, RING_BACK_LEG);
+        float brace = Pose.keys(t, RING_TIMES, RING_BRACE);
         rightLeg.zRot += brace;
         leftLeg.zRot -= brace;
-        float quake = span(t, Cinderraider.RING_IMPACT_TICK - 0.5F, Cinderraider.RING_IMPACT_TICK) * (1.0F - span(t, Cinderraider.RING_IMPACT_TICK, 13.0F));
+        float quake = Pose.span(t, Cinderraider.RING_IMPACT_TICK - 0.5F, Cinderraider.RING_IMPACT_TICK) * (1.0F - Pose.span(t, Cinderraider.RING_IMPACT_TICK, 13.0F));
         body.zRot += Mth.sin(t * 5.0F) * 0.05F * quake;
     }
 
@@ -94,22 +94,5 @@ public final class CinderraiderPoses {
         leftArm.xRot += x;
         leftArm.yRot -= y;
         leftArm.zRot -= z;
-    }
-
-    private static float keys(float t, float[] times, float[] values) {
-        if (t <= times[0]) {
-            return values[0];
-        }
-        for (int i = 1; i < times.length; i++) {
-            if (t <= times[i]) {
-                return Mth.lerp(span(t, times[i - 1], times[i]), values[i - 1], values[i]);
-            }
-        }
-        return values[values.length - 1];
-    }
-
-    private static float span(float t, float from, float to) {
-        float x = Mth.clamp((t - from) / (to - from), 0.0F, 1.0F);
-        return x * x * (3.0F - 2.0F * x);
     }
 }

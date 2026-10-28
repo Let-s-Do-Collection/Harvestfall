@@ -59,10 +59,6 @@ public abstract class ChunkMapMixin {
     @Shadow
     public abstract ChunkGenerator generator();
 
-    // ChunkMap is the first place where we know for sure "this is the overworld" and have biome source + sampler together.
-    // so this is the one place that decides it: flatten the noise router, mark the biome source and build the probe here.
-    // the other mixins just check the marks instead of guessing on their own
-    // the probe uses getNoiseBiome(TargetPoint) which our biome mixin does NOT touch, so we get the pure vanilla biome and no recursion
     @Inject(method = "<init>", at = @At("RETURN"))
     private void harvestfall$bindProbe(CallbackInfo ci) {
         if (level.dimension() != Level.OVERWORLD) {

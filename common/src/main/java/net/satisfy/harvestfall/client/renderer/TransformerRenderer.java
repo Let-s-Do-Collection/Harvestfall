@@ -61,8 +61,8 @@ public class TransformerRenderer implements BlockEntityRenderer<TransformerBlock
         poseStack.translate(0.5D, 0.0D, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.getValue(TransformerBlock.FACING).toYRot()));
         poseStack.translate(-0.5D, 0.0D, -0.5D);
-        poseStack.translate(9.0D / 16.0D, 6.5D / 16.0D, 0.94D / 16.0D);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-(NEEDLE_REST + NEEDLE_SWING * transformer.getNeedle(partialTick))));
+        poseStack.translate(8.5D / 16.0D, 6.5D / 16.0D, 1.94D / 16.0D);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(NEEDLE_REST + NEEDLE_SWING * transformer.getNeedle(partialTick)));
         renderNeedle(poseStack, buffer, packedLight);
         poseStack.popPose();
     }
@@ -73,15 +73,15 @@ public class TransformerRenderer implements BlockEntityRenderer<TransformerBlock
     }
 
     private static void renderNeedle(PoseStack poseStack, MultiBufferSource buffer, int light) {
-        TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(Harvestfall.identifier("block/transformer"));
+        TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(Harvestfall.identifier("block/transformer_parts"));
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
         PoseStack.Pose pose = poseStack.last();
         float half = 0.5F / 16.0F;
-        float length = 5.5F / 16.0F;
-        float u0 = sprite.getU(1.0F / 16.0F);
-        float u1 = sprite.getU(2.0F / 16.0F);
-        float v0 = sprite.getV(0.0F);
-        float v1 = sprite.getV(6.0F / 16.0F);
+        float length = 3.5F / 16.0F;
+        float u0 = sprite.getU(13.0F / 16.0F);
+        float u1 = sprite.getU(14.0F / 16.0F);
+        float v0 = sprite.getV(6.0F / 16.0F);
+        float v1 = sprite.getV(9.5F / 16.0F);
         vertex(consumer, pose, half, 0.0F, u0, v1, light);
         vertex(consumer, pose, -half, 0.0F, u1, v1, light);
         vertex(consumer, pose, -half, length, u1, v0, light);

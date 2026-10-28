@@ -77,13 +77,17 @@ public class CourierModel<T extends Courier> extends HierarchicalModel<T> implem
     @Override
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
-        if (!entity.isCowering() && !entity.isPassenger()) {
-            this.animateWalk(RaiderAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 2.5F);
+        Motion motion = Motion.of(entity, ageInTicks);
+        if (DeathPose.apply(entity, ageInTicks, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
+            return;
         }
-        this.animate(entity.idleAnimationState, RaiderAnimation.idle, ageInTicks, 1.0F);
         if (!entity.isCowering() && !entity.isPassenger()) {
-            Gait.run(limbSwing, limbSwingAmount, 2.5F, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
-            Gait.turn(entity, limbSwingAmount, this.body);
+            Gait.walk(limbSwing, limbSwingAmount, 2.5F, motion, this.waist, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        }
+        HumanoidPoses.idle(ageInTicks, !entity.isCowering() && !entity.isPassenger() ? 1.0F - Gait.weight(limbSwingAmount) : 0.0F, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        if (!entity.isCowering() && !entity.isPassenger()) {
+            Gait.run(limbSwing, limbSwingAmount, 2.5F, motion, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+            Gait.turn(motion, limbSwingAmount, this.body);
         }
         this.head.yRot += netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot += headPitch * Mth.DEG_TO_RAD;
@@ -114,6 +118,7 @@ public class CourierModel<T extends Courier> extends HierarchicalModel<T> implem
             return;
         }
         CowerPose.apply(CowerPose.amount(entity.getCowerTicks(), Courier.COWER_LENGTH, ageInTicks - entity.tickCount), ageInTicks, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        StatusPose.apply(entity, ageInTicks, this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
     }
 
     @Override
@@ -124,6 +129,12 @@ public class CourierModel<T extends Courier> extends HierarchicalModel<T> implem
     @Override
     public @NotNull ModelPart getHead() {
         return this.head;
+    }
+
+    public void translateToBody(PoseStack poseStack) {
+        this.root.translateAndRotate(poseStack);
+        this.waist.translateAndRotate(poseStack);
+        this.body.translateAndRotate(poseStack);
     }
 
     @Override

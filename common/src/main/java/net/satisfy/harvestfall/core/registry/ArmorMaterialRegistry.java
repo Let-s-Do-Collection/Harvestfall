@@ -22,7 +22,7 @@ public class ArmorMaterialRegistry {
 
     public static final ArmorMaterial BATTERED = createMaterial("battered", EQUIP_SOUND, () -> Ingredient.of(ObjectRegistry.RUSTY_PLATES.get()));
     public static final ArmorMaterial RAIDER = createLightMaterial("raider", SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER));
-    public static final ArmorMaterial TRUESIGHT_GOGGLES = createLightMaterial("truesight_goggles", SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER));
+    public static final ArmorMaterial TRUESIGHT_GOGGLES = createLightMaterial("truesight_goggles", Holder.direct(SoundEvent.createVariableRangeEvent(Harvestfall.identifier("item.truesight_goggles.equip"))), () -> Ingredient.of(Items.LEATHER));
 
     private static ArmorMaterial createMaterial(String name, Holder<SoundEvent> equipSound, Supplier<Ingredient> repairSupplier) {
         return register(slots(2, 4, 4, 3, 5), ENCHANTMENT_VALUE, equipSound, TOUGHNESS, KNOCKBACK_RESISTANCE, repairSupplier, List.of(new ArmorMaterial.Layer(Harvestfall.identifier(name), "", false)));

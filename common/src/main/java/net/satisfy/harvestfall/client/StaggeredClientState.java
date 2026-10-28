@@ -10,6 +10,10 @@ import net.satisfy.harvestfall.core.registry.MobEffectRegistry;
 public class StaggeredClientState {
     private static final Int2LongOpenHashMap END_TIMES = new Int2LongOpenHashMap();
 
+    public static void clear() {
+        END_TIMES.clear();
+    }
+
     public static void handle(StaggeredSyncPayload payload) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/framed_parched_plaster",
+        "weight": 1
+      }
+    ]
+  }
+}

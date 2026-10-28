@@ -44,7 +44,7 @@ public final class DustDevilSpawner {
         RandomSource random = level.getRandom();
         boolean storm = DustStorm.isRaging(level);
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HarvestfallBiomeKeys.HARVESTFALL) || random.nextFloat() >= (storm ? STORM_CHANCE : CHANCE)) {
+            if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HarvestfallBiomeKeys.IS_HARVESTFALL) || random.nextFloat() >= (storm ? STORM_CHANCE : CHANCE)) {
                 continue;
             }
             if (level.getEntities(EntityTypeRegistry.DUST_DEVIL.get(), player.getBoundingBox().inflate(NEARBY_RADIUS), e -> true).size() >= (level.isNight() ? NIGHT_MAX_NEARBY : 1)) {
@@ -58,7 +58,7 @@ public final class DustDevilSpawner {
                     continue;
                 }
                 BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-                if (!isBarren(level.getBlockState(pos.below())) || !level.getBiome(pos).is(HarvestfallBiomeKeys.HARVESTFALL) || !level.noCollision(EntityTypeRegistry.DUST_DEVIL.get().getSpawnAABB(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D))) {
+                if (!isBarren(level.getBlockState(pos.below())) || !level.getBiome(pos).is(HarvestfallBiomeKeys.IS_HARVESTFALL) || !level.noCollision(EntityTypeRegistry.DUST_DEVIL.get().getSpawnAABB(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D))) {
                     continue;
                 }
                 DustDevil devil = EntityTypeRegistry.DUST_DEVIL.get().create(level);

@@ -68,7 +68,7 @@ public class WindbreakFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, pick.getX(), pick.getZ());
                 BlockPos pos = new BlockPos(pick.getX(), y, pick.getZ());
-                if (!level.getBlockState(pos.below()).is(BlockTags.DIRT) || !level.getBiome(pos).is(HarvestfallBiomeKeys.HARVESTFALL)) {
+                if (!level.getBlockState(pos.below()).is(BlockTags.DIRT) || !level.getBiome(pos).is(HarvestfallBiomeKeys.IS_HARVESTFALL)) {
                     continue;
                 }
                 if (tree.get().value().place(level, context.chunkGenerator(), random, pos)) {

@@ -22,6 +22,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
@@ -66,7 +71,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-public class Raider extends Monster implements AttackAnimationMob {
+public class Raider extends Monster implements AttackAnimationMob, RangedAttackMob {
     public static final byte ACTION_NONE = 0;
     public static final byte ACTION_ATTACK = 1;
     public static final byte ACTION_CRITICAL = 2;
@@ -81,13 +86,15 @@ public class Raider extends Monster implements AttackAnimationMob {
     private static final int RUSTLE_CHANCE = 12;
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ARCHER = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
+    private static final float ARCHER_CHANCE = 0.1F;
 
-    public final AnimationState idleAnimationState = new AnimationState();
     private boolean bouncer;
     public final AnimationState attackAnimationState = new AnimationState();
     public final AnimationState criticalAnimationState = new AnimationState();
     public final AnimationState rangedAnimationState = new AnimationState();
     private float sneak;
+    private int feintTicks;
     private float prevSneak;
 
     private static final double PATROL_REGROUP_RANGE = 24.0D;
@@ -123,18 +130,25 @@ public class Raider extends Monster implements AttackAnimationMob {
         this.goalSelector.addGoal(1, new RaiderSignalFlareGoal(this));
         this.goalSelector.addGoal(1, new RetreatAndEatGoal(this, () -> !this.isHidden() && (!this.isProwler() || this.isSignalFlareUsed())));
         this.goalSelector.addGoal(2, new RaiderRangedStrikeGoal(this));
-        this.goalSelector.addGoal(3, new AnimationAttackGoal(this, 1.1D, true, ATTACK_LENGTH, ATTACK_HIT_TICK));
+        this.goalSelector.addGoal(3, new AnimationAttackGoal(this, 1.1D, true, ATTACK_LENGTH, ATTACK_HIT_TICK) {
+            @Override
+            public boolean canUse() {
+                return !Raider.this.isArcher() && super.canUse();
+            }
+        });
+        this.goalSelector.addGoal(3, new RangedBowAttackGoal<>(this, 1.0D, 30, 15.0F));
         this.goalSelector.addGoal(4, new RaiderPatrolGoal(this));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class).setAlertOthers(Raider.class));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
             @Override
             public boolean canUse() {
                 return !Raider.this.isHidden() && super.canUse();
             }
         });
+        this.targetSelector.addGoal(HarvestBrawlStars.TARGET_PRIORITY, HarvestBrawlStars.brawlTargetGoal(this));
     }
 
     @Override
@@ -142,12 +156,16 @@ public class Raider extends Monster implements AttackAnimationMob {
         super.defineSynchedData(builder);
         builder.define(ACTION, ACTION_NONE);
         builder.define(HIDDEN, false);
+        builder.define(ARCHER, false);
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         this.populateDefaultEquipmentSlots(level.getRandom(), difficulty);
+        if (this.getType() == EntityTypeRegistry.RAIDER.get() && level.getRandom().nextFloat() < ARCHER_CHANCE) {
+            setArcher(true);
+        }
         return data;
     }
 
@@ -155,6 +173,39 @@ public class Raider extends Monster implements AttackAnimationMob {
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ObjectRegistry.BATTERED_AXE.get()));
         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+    }
+
+    public boolean isArcher() {
+        return this.entityData.get(ARCHER);
+    }
+
+    public void setArcher(boolean archer) {
+        this.entityData.set(ARCHER, archer);
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(archer ? Items.BOW : ObjectRegistry.BATTERED_AXE.get()));
+        this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+    }
+
+    @Override
+    public void performRangedAttack(@NotNull LivingEntity target, float velocity) {
+        AbstractArrow arrow = this.random.nextInt(10) == 0
+                ? new ShockedArrow(this.level(), this, new ItemStack(ObjectRegistry.SHOCKED_ARROW.get()), this.getMainHandItem())
+                : new Arrow(this.level(), this, new ItemStack(Items.ARROW), this.getMainHandItem());
+        arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+        double dx = target.getX() - this.getX();
+        double dy = target.getY(0.3333D) - arrow.getY();
+        double dz = target.getZ() - this.getZ();
+        double distance = Math.sqrt(dx * dx + dz * dz);
+        arrow.shoot(dx, dy + distance * 0.2D, dz, 1.6F, 14 - this.level().getDifficulty().getId() * 4);
+        this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+        this.level().addFreshEntity(arrow);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (isArcher()) {
+            this.spawnAtLocation(new ItemStack(ObjectRegistry.SHOCKED_ARROW.get(), 1 + this.random.nextInt(2)));
+        }
     }
 
     public boolean isBouncer() {
@@ -181,11 +232,24 @@ public class Raider extends Monster implements AttackAnimationMob {
     }
 
     @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        return this.isDeadOrDying() ? animStep : super.tickHeadTurn(yRot, animStep);
+    }
+
+    @Override
+    protected void tickDeath() {
+        HumanoidDeath.tick(this);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
             setupAnimationStates();
         } else {
+            if (HarvestBrawlStars.hasLostTarget(this)) {
+                this.setTarget(null);
+            }
             if (this.getTarget() == null) {
                 rangedStrikeUsed = false;
             }
@@ -201,14 +265,28 @@ public class Raider extends Monster implements AttackAnimationMob {
     }
 
     private void setupAnimationStates() {
+        if (this.feintTicks > 0) {
+            this.feintTicks--;
+        }
         byte action = getAction();
         boolean hidden = isHidden();
-        this.idleAnimationState.animateWhen(!hidden && action == ACTION_NONE && !this.walkAnimation.isMoving(), this.tickCount);
         this.attackAnimationState.animateWhen(action == ACTION_ATTACK, this.tickCount);
         this.criticalAnimationState.animateWhen(action == ACTION_CRITICAL, this.tickCount);
         this.rangedAnimationState.animateWhen(action == ACTION_RANGED, this.tickCount);
         this.prevSneak = this.sneak;
         this.sneak += ((hidden ? 1.0F : 0.0F) - this.sneak) * 0.15F;
+    }
+
+    protected float laughPitch() {
+        return 0.85F + this.random.nextFloat() * 0.15F;
+    }
+
+    public float getFeint(float partialTick) {
+        if (this.feintTicks <= 0) {
+            return 0.0F;
+        }
+        float progress = 1.0F - Mth.clamp((this.feintTicks - partialTick) / AnimationAttackGoal.FEINT_TICKS, 0.0F, 1.0F);
+        return Mth.sin(progress * Mth.PI);
     }
 
     public float getSneak(float partialTick) {
@@ -288,7 +366,10 @@ public class Raider extends Monster implements AttackAnimationMob {
 
     @Override
     public void handleEntityEvent(byte id) {
-        if (id == REVEAL_EVENT) {
+        if (id == AnimationAttackGoal.FEINT_EVENT) {
+            this.feintTicks = AnimationAttackGoal.FEINT_TICKS;
+            OccludedSounds.play(this, SoundEventRegistry.RAIDER_LAUGH.get(), SoundSource.HOSTILE, 1.0F, this.laughPitch());
+        } else if (id == REVEAL_EVENT) {
             OccludedSounds.play(this, SoundEvents.VINDICATOR_CELEBRATE, SoundSource.HOSTILE, 1.0F, 1.0F);
         } else {
             super.handleEntityEvent(id);
@@ -329,7 +410,12 @@ public class Raider extends Monster implements AttackAnimationMob {
     public void setAttacking(boolean attacking) {
         byte action = getAction();
         if (attacking && action != ACTION_ATTACK && action != ACTION_CRITICAL) {
-            boolean critical = this.random.nextFloat() < PlatformHelper.getRaiderCriticalChance();
+            float chance = DifficultyScale.chance(this.level(), PlatformHelper.getRaiderCriticalChance());
+            LivingEntity target = this.getTarget();
+            if (target != null && target.isBlocking()) {
+                chance = Math.min(1.0F, chance + 0.35F);
+            }
+            boolean critical = this.random.nextFloat() < chance;
             setAction(critical ? ACTION_CRITICAL : ACTION_ATTACK);
         } else if (!attacking && (action == ACTION_ATTACK || action == ACTION_CRITICAL)) {
             setAction(ACTION_NONE);
@@ -356,7 +442,7 @@ public class Raider extends Monster implements AttackAnimationMob {
             serverLevel.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.9F);
         }
         if (target.isAlive() && !BleedingEffect.isProtected(target)) {
-            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), PlatformHelper.getBleedingEffectDuration()), this);
+            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), DifficultyScale.duration(this.level(), PlatformHelper.getBleedingEffectDuration(), 0.5D, 1.5D)), this);
         }
     }
 
@@ -431,6 +517,7 @@ public class Raider extends Monster implements AttackAnimationMob {
         tag.putBoolean("Prowler", prowler);
         tag.putBoolean("SignalFlareUsed", signalFlareUsed);
         tag.putBoolean("Bouncer", this.bouncer);
+        tag.putBoolean("Archer", isArcher());
         if (patrolLeaderId != null) {
             tag.putUUID("PatrolLeaderId", patrolLeaderId);
         }
@@ -447,6 +534,7 @@ public class Raider extends Monster implements AttackAnimationMob {
         prowler = tag.getBoolean("Prowler");
         signalFlareUsed = tag.getBoolean("SignalFlareUsed");
         this.bouncer = tag.getBoolean("Bouncer");
+        this.entityData.set(ARCHER, tag.getBoolean("Archer"));
         patrolLeaderId = tag.hasUUID("PatrolLeaderId") ? tag.getUUID("PatrolLeaderId") : null;
         patrolTarget = NbtUtils.readBlockPos(tag, "PatrolTarget").orElse(null);
     }

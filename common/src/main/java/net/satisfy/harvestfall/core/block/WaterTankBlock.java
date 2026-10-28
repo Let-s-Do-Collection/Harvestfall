@@ -4,11 +4,16 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
@@ -29,24 +34,38 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.satisfy.harvestfall.core.block.entity.WaterTankBlockEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class WaterTankBlock extends BaseEntityBlock {
     public static final MapCodec<WaterTankBlock> CODEC = simpleCodec(WaterTankBlock::new);
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
     public static final EnumProperty<Shape> SHAPE = EnumProperty.create("shape", Shape.class);
+    public static final BooleanProperty NORTH_GLASS = BooleanProperty.create("north_glass");
+    public static final BooleanProperty EAST_GLASS = BooleanProperty.create("east_glass");
+    public static final BooleanProperty SOUTH_GLASS = BooleanProperty.create("south_glass");
+    public static final BooleanProperty WEST_GLASS = BooleanProperty.create("west_glass");
+    public static final BooleanProperty WINDOWED = BooleanProperty.create("windowed");
 
     public WaterTankBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(TOP, true).setValue(BOTTOM, true).setValue(SHAPE, Shape.NONE));
+        registerDefaultState(stateDefinition.any().setValue(TOP, true).setValue(BOTTOM, true).setValue(SHAPE, Shape.NONE)
+                .setValue(NORTH_GLASS, false).setValue(EAST_GLASS, false).setValue(SOUTH_GLASS, false).setValue(WEST_GLASS, false).setValue(WINDOWED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(TOP, BOTTOM, SHAPE);
+        builder.add(TOP, BOTTOM, SHAPE, NORTH_GLASS, EAST_GLASS, SOUTH_GLASS, WEST_GLASS, WINDOWED);
     }
 
     @Override
@@ -56,7 +75,134 @@ public class WaterTankBlock extends BaseEntityBlock {
 
     @Override
     protected @NotNull BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (direction.getAxis().isHorizontal() && isTank(neighborState) && hasGlass(state, direction)) {
+            state = state.setValue(glass(direction), false);
+            if (level instanceof Level world && !world.isClientSide) {
+                popResource(world, pos, new ItemStack(Items.GLASS_PANE));
+            }
+            level.scheduleTick(pos, this, 1);
+        }
         return connect(state, level, pos);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        refreshGroup(level, pos);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level.isClientSide || !(placer instanceof Player player) || player.isSecondaryUseActive() || !isTank(level.getBlockState(pos.below()))) {
+            return;
+        }
+        List<BlockPos> targets = new ArrayList<>();
+        for (BlockPos below : layer(level, pos.below())) {
+            BlockPos target = below.above();
+            if (target.equals(pos)) {
+                continue;
+            }
+            if (!level.getBlockState(target).canBeReplaced() || !level.isUnobstructed(defaultBlockState(), target, CollisionContext.empty()) || !level.mayInteract(player, target)) {
+                return;
+            }
+            targets.add(target);
+        }
+        if (targets.isEmpty() || !player.getAbilities().instabuild && !takeTanks(player, stack, targets.size())) {
+            return;
+        }
+        for (BlockPos target : targets) {
+            level.setBlock(target, connect(defaultBlockState(), level, target), Block.UPDATE_ALL);
+            level.gameEvent(player, GameEvent.BLOCK_PLACE, target);
+        }
+    }
+
+    private static List<BlockPos> layer(BlockGetter level, BlockPos start) {
+        List<BlockPos> layer = new ArrayList<>();
+        Set<BlockPos> visited = new HashSet<>();
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(start);
+        visited.add(start);
+        while (!queue.isEmpty() && layer.size() < WaterTankBlockEntity.MAX_GROUP) {
+            BlockPos current = queue.poll();
+            layer.add(current);
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                BlockPos next = current.relative(direction);
+                if (isTank(level.getBlockState(next)) && visited.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
+        return layer;
+    }
+
+    private boolean takeTanks(Player player, ItemStack placed, int count) {
+        Inventory inventory = player.getInventory();
+        int available = -1;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack item = inventory.getItem(i);
+            if (item.is(asItem())) {
+                available += item.getCount();
+            }
+        }
+        if (available < count) {
+            return false;
+        }
+        int left = count;
+        for (int i = 0; i < inventory.getContainerSize() && left > 0; i++) {
+            ItemStack item = inventory.getItem(i);
+            if (item.is(asItem()) && item != placed) {
+                int taken = Math.min(left, item.getCount());
+                item.shrink(taken);
+                left -= taken;
+            }
+        }
+        placed.shrink(left);
+        return true;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this) && !level.isClientSide) {
+            refreshGroup(level, pos);
+        }
+    }
+
+    public static void refreshGroup(Level level, BlockPos start) {
+        WaterTankBlockEntity.Group group = WaterTankBlockEntity.group(level, start);
+        boolean windowed = group.tanks().stream().anyMatch(tank -> hasGlass(tank.getBlockState()));
+        for (WaterTankBlockEntity tank : group.tanks()) {
+            BlockState state = level.getBlockState(tank.getBlockPos());
+            if (isTank(state) && state.getValue(WINDOWED) != windowed) {
+                level.setBlock(tank.getBlockPos(), state.setValue(WINDOWED, windowed), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        group.distribute(group.amount());
+    }
+
+    public static boolean isWindowed(BlockState state) {
+        return isTank(state) && state.getValue(WINDOWED);
+    }
+
+    public static BooleanProperty glass(Direction direction) {
+        return switch (direction) {
+            case EAST -> EAST_GLASS;
+            case SOUTH -> SOUTH_GLASS;
+            case WEST -> WEST_GLASS;
+            default -> NORTH_GLASS;
+        };
+    }
+
+    public static boolean hasGlass(BlockState state, Direction direction) {
+        return isTank(state) && direction.getAxis().isHorizontal() && state.getValue(glass(direction));
+    }
+
+    public static boolean hasGlass(BlockState state) {
+        return isTank(state) && (state.getValue(NORTH_GLASS) || state.getValue(EAST_GLASS) || state.getValue(SOUTH_GLASS) || state.getValue(WEST_GLASS));
+    }
+
+    public static boolean canAddGlass(BlockGetter level, BlockPos pos, BlockState state, Direction direction) {
+        return direction.getAxis().isHorizontal() && !state.getValue(glass(direction)) && !isTank(level.getBlockState(pos.relative(direction)));
     }
 
     private static BlockState connect(BlockState state, BlockGetter level, BlockPos pos) {
@@ -76,7 +222,7 @@ public class WaterTankBlock extends BaseEntityBlock {
 
     @Override
     protected @NotNull RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return state.getValue(WINDOWED) ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
     }
 
     @Override
@@ -86,6 +232,20 @@ public class WaterTankBlock extends BaseEntityBlock {
 
     @Override
     protected @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(Items.GLASS_PANE)) {
+            Direction face = hit.getDirection();
+            if (!canAddGlass(level, pos, state, face)) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (!level.isClientSide) {
+                level.setBlock(pos, state.setValue(glass(face), true), Block.UPDATE_ALL);
+                refreshGroup(level, pos);
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         WaterTankBlockEntity.Group group = WaterTankBlockEntity.group(level, pos);
         if (stack.is(Items.WATER_BUCKET)) {
             if (group.space() < WaterTankBlockEntity.BUCKET) {
@@ -135,6 +295,47 @@ public class WaterTankBlock extends BaseEntityBlock {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    protected @NotNull InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        Direction face = hit.getDirection();
+        if (!player.isSecondaryUseActive() || !hasGlass(state, face)) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide) {
+            level.setBlock(pos, state.setValue(glass(face), false), Block.UPDATE_ALL);
+            refreshGroup(level, pos);
+            if (!player.getAbilities().instabuild) {
+                player.getInventory().placeItemBackInInventory(new ItemStack(Items.GLASS_PANE));
+            }
+            level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.6F, 1.2F);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!newState.is(this)) {
+            int panes = 0;
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                if (state.getValue(glass(direction))) {
+                    panes++;
+                }
+            }
+            if (panes > 0) {
+                popResource(level, pos, new ItemStack(Items.GLASS_PANE, panes));
+            }
+            if (!level.isClientSide) {
+                for (Direction direction : Direction.values()) {
+                    if (isTank(level.getBlockState(pos.relative(direction)))) {
+                        refreshGroup(level, pos.relative(direction));
+                    }
+                }
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override

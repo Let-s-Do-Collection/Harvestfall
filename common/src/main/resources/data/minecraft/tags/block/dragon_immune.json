@@ -1,12 +1,12 @@
 {
   "replace": false,
   "values": [
-    "harvestfall:locked_cellar_bricks",
-    "harvestfall:locked_polished_cellar_bricks",
-    "harvestfall:locked_cellar_brick_slab",
-    "harvestfall:locked_cellar_brick_wall",
-    "harvestfall:locked_polished_cellar_brick_slab",
-    "harvestfall:locked_polished_cellar_brick_wall",
-    "harvestfall:locked_cellar_door"
+    "harvestfall:locked_dustclay_bricks",
+    "harvestfall:locked_polished_dustclay_bricks",
+    "harvestfall:locked_dustclay_brick_slab",
+    "harvestfall:locked_dustclay_brick_wall",
+    "harvestfall:locked_polished_dustclay_brick_slab",
+    "harvestfall:locked_polished_dustclay_brick_wall",
+    "harvestfall:locked_iron_banded_door"
   ]
 }

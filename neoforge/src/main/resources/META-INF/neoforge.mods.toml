@@ -1,6 +1,6 @@
 modLoader = "javafml"
 loaderVersion="[4,)"
-issueTrackerURL = "https://github.com/Cursee-Development/Harvestfall/issues"
+issueTrackerURL = "https://github.com/Let-s-Do-Collection/Harvestfall/issues"
 license = "Custom"
 
 [[mixins]]

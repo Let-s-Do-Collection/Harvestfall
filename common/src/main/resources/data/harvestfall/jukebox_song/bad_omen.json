@@ -1,0 +1,8 @@
+{
+  "sound_event": "harvestfall:music_disc.bad_omen",
+  "description": {
+    "translate": "jukebox_song.harvestfall.bad_omen"
+  },
+  "length_in_seconds": 183.7,
+  "comparator_output": 14
+}

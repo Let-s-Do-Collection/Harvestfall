@@ -28,12 +28,13 @@ import java.util.Map;
 
 public class PaperStackBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<PaperStackBlock> CODEC = simpleCodec(PaperStackBlock::new);
-    public static final IntegerProperty STACK = IntegerProperty.create("stack", 0, 2);
+    public static final IntegerProperty STACK = IntegerProperty.create("stack", 0, 5);
     private static final VoxelShape[] NORTH_SHAPES = {
             Block.box(0, 0, 0, 16, 16, 16),
             Shapes.or(Block.box(5, 0, 5, 15, 14, 15), Block.box(0, 0, 8, 8, 6, 16), Block.box(4, 0, 1, 14, 4, 11)),
             Shapes.or(Block.box(5.75, 0, 4, 13.75, 12, 12), Block.box(3.75, 0, 1, 8.75, 8, 5), Block.box(1.75, 0, 3, 13.75, 2, 15))
     };
+    private static final int[] SHAPE_FOR_STACK = {0, 1, 2, 2, 0, 1};
     private static final Map<Direction, VoxelShape[]> SHAPES = new EnumMap<>(Direction.class);
 
     static {
@@ -78,12 +79,12 @@ public class PaperStackBlock extends HorizontalDirectionalBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(STACK, Math.floorMod(Mth.getSeed(context.getClickedPos()), 3));
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(STACK, Math.floorMod(Mth.getSeed(context.getClickedPos()), 6));
     }
 
     @Override
     protected @NotNull VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(state.getValue(FACING))[state.getValue(STACK)];
+        return SHAPES.get(state.getValue(FACING))[SHAPE_FOR_STACK[state.getValue(STACK)]];
     }
 
     @Override

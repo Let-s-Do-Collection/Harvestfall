@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -80,7 +81,7 @@ public final class RaiderSpawner {
             return;
         }
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HarvestfallBiomeKeys.HARVESTFALL)) {
+            if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HarvestfallBiomeKeys.IS_HARVESTFALL)) {
                 continue;
             }
             if (crowded(level, player.blockPosition(), night)) {
@@ -104,8 +105,8 @@ public final class RaiderSpawner {
 
     private static boolean crowded(ServerLevel level, BlockPos center, boolean night) {
         AABB area = new AABB(center).inflate(CROWD_RANGE);
-        int count = level.getEntitiesOfClass(Raider.class, area).size() + level.getEntitiesOfClass(Cinderraider.class, area).size();
-        return count >= Math.round(PlatformHelper.getRaiderMaxNearby() * (night ? NIGHT_CROWD_FACTOR : 1.0D));
+        long limit = Math.round(PlatformHelper.getRaiderMaxNearby() * (night ? NIGHT_CROWD_FACTOR : 1.0D));
+        return level.getEntities((Entity) null, area, entity -> entity instanceof Raider || entity instanceof Cinderraider).size() >= limit;
     }
 
     private static void spawnPatrol(ServerLevel level, ServerPlayer player, RandomSource random) {
@@ -195,15 +196,9 @@ public final class RaiderSpawner {
     }
 
     private static List<HarvestfallRoadLayer.FarmGate> nearbyGates(ServerPlayer player) {
-        int chunkX = player.getBlockX() >> 4;
-        int chunkZ = player.getBlockZ() >> 4;
-        int radius = MAX_DISTANCE >> 4;
-        List<HarvestfallRoadLayer.FarmGate> gates = new ArrayList<>();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                gates.addAll(HarvestfallRoadLayer.farmGates((chunkX + dx) << 4, (chunkZ + dz) << 4));
-            }
-        }
+        int x = player.getBlockX();
+        int z = player.getBlockZ();
+        List<HarvestfallRoadLayer.FarmGate> gates = HarvestfallRoadLayer.farmGates(x - MAX_DISTANCE, z - MAX_DISTANCE, x + MAX_DISTANCE + 1, z + MAX_DISTANCE + 1);
         gates.removeIf(gate -> {
             double distance = Mth.length(gate.x() - player.getX(), gate.z() - player.getZ());
             return distance < AMBUSH_MIN_DISTANCE || distance > MAX_DISTANCE;
@@ -238,6 +233,10 @@ public final class RaiderSpawner {
         }
     }
 
+    public static void clear() {
+        REINFORCEMENTS.clear();
+    }
+
     public static void callReinforcements(ServerLevel level, BlockPos center, @Nullable LivingEntity target) {
         long now = level.getGameTime();
         long horn = now + Mth.nextInt(level.getRandom(), HORN_MIN_DELAY, HORN_MAX_DELAY);
@@ -249,7 +248,8 @@ public final class RaiderSpawner {
             return;
         }
         for (Reinforcement reinforcement : REINFORCEMENTS) {
-            if (reinforcement.level() == level && level.getGameTime() == reinforcement.hornTime()) {
+            if (reinforcement.level() == level && !reinforcement.horned && level.getGameTime() >= reinforcement.hornTime()) {
+                reinforcement.horned = true;
                 blowHorn(level, reinforcement.center());
             }
         }
@@ -279,12 +279,19 @@ public final class RaiderSpawner {
         level.playSound(null, x, center.getY() + 2.0D, z, SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(2).value(), SoundSource.HOSTILE, 16.0F, 0.85F);
     }
 
+    public static boolean hasEnoughHelp(ServerLevel level, BlockPos center) {
+        return level.getEntitiesOfClass(LivingEntity.class, new AABB(center).inflate(PlatformHelper.getRaiderReinforcementRange()), entity -> entity.isAlive() && HarvestBrawlStars.isRaider(entity)).size() >= PlatformHelper.getRaiderReinforcementMaxNearby();
+    }
+
     public static void summonSquad(ServerLevel level, BlockPos center, LivingEntity target) {
         RandomSource random = level.getRandom();
         spawnSquad(level, center, target, 2 + random.nextInt(2), random.nextDouble() < PlatformHelper.getCinderraiderChance());
     }
 
     private static void spawnSquad(ServerLevel level, BlockPos center, LivingEntity target, int size, boolean withCinderraider) {
+        if (hasEnoughHelp(level, center)) {
+            return;
+        }
         RandomSource random = level.getRandom();
         BlockPos origin = null;
         for (int attempt = 0; attempt < ATTEMPTS && origin == null; attempt++) {
@@ -418,7 +425,7 @@ public final class RaiderSpawner {
     }
 
     private static boolean canSpawnAt(ServerLevel level, BlockPos pos) {
-        return level.hasChunkAt(pos) && level.getBiome(pos).is(HarvestfallBiomeKeys.HARVESTFALL)
+        return level.hasChunkAt(pos) && level.getBiome(pos).is(HarvestfallBiomeKeys.IS_HARVESTFALL)
                 && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos.below()).isSolid() && !isTree(level.getBlockState(pos.below()));
     }
 
@@ -431,7 +438,7 @@ public final class RaiderSpawner {
             return false;
         }
         BlockPos below = BlockPos.containing(x, y - 0.5D, z);
-        return isTree(level.getBlockState(below)) && level.getBiome(below).is(HarvestfallBiomeKeys.HARVESTFALL);
+        return isTree(level.getBlockState(below)) && level.getBiome(below).is(HarvestfallBiomeKeys.IS_HARVESTFALL);
     }
 
     private static @Nullable Raider create(ServerLevel level, BlockPos pos) {
@@ -447,6 +454,40 @@ public final class RaiderSpawner {
         return raider;
     }
 
-    private record Reinforcement(ServerLevel level, BlockPos center, @Nullable UUID target, long hornTime, long time) {
+    private static final class Reinforcement {
+        private final ServerLevel level;
+        private final BlockPos center;
+        private final @Nullable UUID target;
+        private final long hornTime;
+        private final long time;
+        private boolean horned;
+
+        private Reinforcement(ServerLevel level, BlockPos center, @Nullable UUID target, long hornTime, long time) {
+            this.level = level;
+            this.center = center;
+            this.target = target;
+            this.hornTime = hornTime;
+            this.time = time;
+        }
+
+        private ServerLevel level() {
+            return this.level;
+        }
+
+        private BlockPos center() {
+            return this.center;
+        }
+
+        private @Nullable UUID target() {
+            return this.target;
+        }
+
+        private long hornTime() {
+            return this.hornTime;
+        }
+
+        private long time() {
+            return this.time;
+        }
     }
 }

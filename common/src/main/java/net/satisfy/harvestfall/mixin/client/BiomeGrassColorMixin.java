@@ -22,7 +22,7 @@ public abstract class BiomeGrassColorMixin {
         Biome self = (Biome) (Object) this;
         boolean harvestfall = level.registryAccess().registry(Registries.BIOME)
                 .flatMap(registry -> registry.getResourceKey(self))
-                .map(HarvestfallBiomeKeys.HARVESTFALL::equals)
+                .map(key -> key.equals(HarvestfallBiomeKeys.HARVESTFALL) || key.equals(HarvestfallBiomeKeys.HARVESTFALL_RIVER))
                 .orElse(false);
         if (harvestfall) {
             cir.setReturnValue(HarvestfallGrassColor.modify(cir.getReturnValue(), x, z));

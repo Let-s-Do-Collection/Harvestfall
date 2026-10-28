@@ -1,11 +1,17 @@
 {
-  "parent": "block/block",
+  "parent": "minecraft:block/block",
   "textures": {
-    "0": "harvestfall:block/water_pump",
-    "particle": "harvestfall:block/water_pump"
+    "0": "harvestfall:block/water_pump_flange",
+    "1": "harvestfall:block/water_pump_side_bottom",
+    "2": "harvestfall:block/water_pump_side",
+    "3": "harvestfall:block/water_pump_top",
+    "5": "harvestfall:block/metal_block",
+    "particle": "harvestfall:block/metal_block",
+    "4": "harvestfall:block/water_pump_valve"
   },
   "elements": [
     {
+      "name": "cube",
       "from": [
         0,
         0,
@@ -20,38 +26,38 @@
         "north": {
           "uv": [
             0,
-            0,
+            6,
             16,
-            4
+            10
           ],
-          "texture": "#0"
+          "texture": "#1"
         },
         "east": {
           "uv": [
             0,
-            0,
+            6,
             16,
-            4
+            10
           ],
-          "texture": "#0"
+          "texture": "#1"
         },
         "south": {
           "uv": [
             0,
-            0,
+            6,
             16,
-            4
+            10
           ],
-          "texture": "#0"
+          "texture": "#1"
         },
         "west": {
           "uv": [
             0,
-            0,
+            6,
             16,
-            4
+            10
           ],
-          "texture": "#0"
+          "texture": "#1"
         },
         "up": {
           "uv": [
@@ -60,7 +66,7 @@
             16,
             16
           ],
-          "texture": "#0"
+          "texture": "#5"
         },
         "down": {
           "uv": [
@@ -69,11 +75,12 @@
             16,
             16
           ],
-          "texture": "#0"
+          "texture": "#5"
         }
       }
     },
     {
+      "name": "cube",
       "from": [
         2,
         4,
@@ -84,221 +91,151 @@
         16,
         14
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          2,
-          4,
-          2
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
             2,
-            0,
+            2,
             14,
-            12
+            14
           ],
-          "texture": "#0"
+          "texture": "#2"
         },
         "east": {
           "uv": [
             2,
-            0,
+            2,
             14,
-            12
+            14
           ],
-          "texture": "#0"
+          "texture": "#2"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            12,
-            12
+            2,
+            2,
+            14,
+            14
           ],
-          "texture": "#0"
+          "texture": "#2"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            12,
-            12
+            2,
+            2,
+            14,
+            14
           ],
-          "texture": "#0"
+          "texture": "#2"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            12,
-            12
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            0,
             2,
-            12,
+            2,
+            14,
             14
           ],
-          "texture": "#0"
+          "texture": "#3"
         }
       }
     },
     {
+      "name": "cube",
       "from": [
         0,
-        5,
+        4,
         3
       ],
       "to": [
         2,
-        15,
+        14,
         13
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          0,
-          5,
-          3
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            10,
-            10
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            10,
-            10
+            12,
+            3,
+            14,
+            13
           ],
           "texture": "#0"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            2,
-            10
+            14,
+            3,
+            12,
+            13
           ],
           "texture": "#0"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            10,
-            10
+            2,
+            3,
+            12,
+            13
           ],
           "texture": "#0"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            2,
-            10
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            2,
-            10
+            14,
+            3,
+            12,
+            13
           ],
           "texture": "#0"
         }
       }
     },
     {
+      "name": "cube",
       "from": [
         14,
-        5,
+        4,
         3
       ],
       "to": [
         16,
-        15,
+        14,
         13
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          14,
-          5,
-          3
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            10,
-            10
+            14,
+            3,
+            12,
+            13
           ],
           "texture": "#0"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            10,
-            10
+            2,
+            3,
+            12,
+            13
           ],
           "texture": "#0"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            2,
-            10
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            10,
-            10
+            12,
+            3,
+            14,
+            13
           ],
           "texture": "#0"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            2,
-            10
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            2,
-            10
+            12,
+            3,
+            14,
+            13
           ],
           "texture": "#0"
         }
@@ -316,69 +253,42 @@
         18,
         10
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          6,
-          16,
-          6
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            4,
-            2
+            6,
+            14,
+            10,
+            16
           ],
-          "texture": "#0"
+          "texture": "#4"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            4,
-            2
+            6,
+            14,
+            10,
+            16
           ],
-          "texture": "#0"
+          "texture": "#4"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            4,
-            2
+            6,
+            14,
+            10,
+            16
           ],
-          "texture": "#0"
+          "texture": "#4"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            4,
-            2
+            6,
+            14,
+            10,
+            16
           ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#0"
+          "texture": "#4"
         }
       }
     },
@@ -394,69 +304,60 @@
         20,
         13
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          3,
-          18,
-          3
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
+            3,
             10,
-            2
+            13,
+            12
           ],
-          "texture": "#0"
+          "texture": "#4"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            10,
-            2
+            3,
+            12,
+            13,
+            14
           ],
-          "texture": "#0"
+          "texture": "#4"
         },
         "south": {
           "uv": [
-            0,
-            0,
+            3,
             10,
-            2
+            13,
+            12
           ],
-          "texture": "#0"
+          "texture": "#4"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            10,
-            2
+            3,
+            12,
+            13,
+            14
           ],
-          "texture": "#0"
+          "texture": "#4"
         },
         "up": {
           "uv": [
+            3,
             0,
-            0,
-            10,
+            13,
             10
           ],
-          "texture": "#0"
+          "texture": "#4"
         },
         "down": {
           "uv": [
+            3,
             0,
-            0,
-            10,
+            13,
             10
           ],
-          "texture": "#0"
+          "texture": "#4"
         }
       }
     }

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,saddled=false": {
+      "model": "harvestfall:block/saddle_rack"
+    },
+    "facing=north,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled"
+    },
+    "facing=east,saddled=false": {
+      "model": "harvestfall:block/saddle_rack",
+      "y": 90
+    },
+    "facing=east,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled",
+      "y": 90
+    },
+    "facing=south,saddled=false": {
+      "model": "harvestfall:block/saddle_rack",
+      "y": 180
+    },
+    "facing=south,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled",
+      "y": 180
+    },
+    "facing=west,saddled=false": {
+      "model": "harvestfall:block/saddle_rack",
+      "y": 270
+    },
+    "facing=west,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled",
+      "y": 270
+    }
+  }
+}

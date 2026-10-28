@@ -28,6 +28,10 @@ import java.util.Optional;
 public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
     private static final ResourceLocation WINDMILL = Harvestfall.identifier("windmill");
     private static final BlockPos WINDMILL_PIVOT = new BlockPos(8, 0, 7);
+    private static final ResourceLocation WATER_TOWER = Harvestfall.identifier("water_tower");
+    private static final BlockPos WATER_TOWER_PIVOT = new BlockPos(1, 0, 1);
+    private static final ResourceLocation HARVEST_BELL = Harvestfall.identifier("harvest_bell");
+    private static final BlockPos HARVEST_BELL_PIVOT = new BlockPos(0, 0, 1);
     private static final int MAX_FOOTING = 8;
 
     public FarmBuildingFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -45,7 +49,69 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
                 placed |= placeWindmill(level, marker, chunkX, chunkZ);
             }
         }
+        for (HarvestfallRoadLayer.WaterTower tower : HarvestfallRoadLayer.waterTowers(chunkX, chunkZ)) {
+            placed |= placeWaterTower(level, tower, chunkX, chunkZ);
+        }
+        for (HarvestfallRoadLayer.TownBell bell : HarvestfallRoadLayer.townBells(chunkX, chunkZ)) {
+            placed |= placeHarvestBell(level, bell, chunkX, chunkZ);
+        }
         return placed;
+    }
+
+    private static boolean placeHarvestBell(WorldGenLevel level, HarvestfallRoadLayer.TownBell bell, int chunkX, int chunkZ) {
+        Optional<StructureTemplate> template = level.getLevel().getServer().getStructureManager().get(HARVEST_BELL);
+        if (template.isEmpty()) {
+            return false;
+        }
+        int ground = clearMarker(level, bell.x(), bell.z());
+        RandomSource random = RandomSource.create(bell.seed() ^ 0x4F1BBCDCBFA53E0AL);
+        StructurePlaceSettings settings = new StructurePlaceSettings()
+                .setRotation(bell.alongX() ? Rotation.CLOCKWISE_90 : Rotation.NONE)
+                .setRotationPivot(HARVEST_BELL_PIVOT)
+                .setBoundingBox(new BoundingBox(chunkX - 16, level.getMinBuildHeight(), chunkZ - 16, chunkX + 31, level.getMaxBuildHeight(), chunkZ + 31))
+                .addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
+        BlockPos origin = new BlockPos(bell.x() - HARVEST_BELL_PIVOT.getX(), ground, bell.z() - HARVEST_BELL_PIVOT.getZ());
+        if (!template.get().placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS)) {
+            return false;
+        }
+        for (StructureTemplate.StructureBlockInfo info : template.get().filterBlocks(origin, settings, ObjectRegistry.MESQUITE_PILLAR.get())) {
+            if (info.pos().getY() == origin.getY()) {
+                extendLeg(level, info.pos().below(), info.state());
+            }
+        }
+        return true;
+    }
+
+    private static boolean placeWaterTower(WorldGenLevel level, HarvestfallRoadLayer.WaterTower tower, int chunkX, int chunkZ) {
+        Optional<StructureTemplate> template = level.getLevel().getServer().getStructureManager().get(WATER_TOWER);
+        if (template.isEmpty()) {
+            return false;
+        }
+        int ground = clearMarker(level, tower.x(), tower.z());
+        RandomSource random = RandomSource.create(tower.seed() ^ 0x2D9E4B7A13C58F06L);
+        StructurePlaceSettings settings = new StructurePlaceSettings()
+                .setRotation(Rotation.getRandom(random))
+                .setRotationPivot(WATER_TOWER_PIVOT)
+                .setBoundingBox(new BoundingBox(chunkX - 16, level.getMinBuildHeight(), chunkZ - 16, chunkX + 31, level.getMaxBuildHeight(), chunkZ + 31))
+                .addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
+        BlockPos origin = new BlockPos(tower.x() - WATER_TOWER_PIVOT.getX(), ground, tower.z() - WATER_TOWER_PIVOT.getZ());
+        if (!template.get().placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS)) {
+            return false;
+        }
+        for (StructureTemplate.StructureBlockInfo info : template.get().filterBlocks(origin, settings, ObjectRegistry.MESQUITE_PILLAR.get())) {
+            if (info.pos().getY() == origin.getY()) {
+                extendLeg(level, info.pos().below(), info.state());
+            }
+        }
+        return true;
+    }
+
+    private static void extendLeg(WorldGenLevel level, BlockPos start, BlockState leg) {
+        BlockPos.MutableBlockPos pos = start.mutable();
+        for (int i = 0; i < MAX_FOOTING && level.getBlockState(pos).canBeReplaced(); i++) {
+            level.setBlock(pos, leg, Block.UPDATE_CLIENTS);
+            pos.move(0, -1, 0);
+        }
     }
 
     private static boolean placeWindmill(WorldGenLevel level, HarvestfallRoadLayer.FarmMarker marker, int chunkX, int chunkZ) {

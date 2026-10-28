@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HHH",
+    "PPP",
+    "S S"
+  ],
+  "key": {
+    "H": {
+      "item": "harvestfall:hay_pile"
+    },
+    "P": {
+      "item": "harvestfall:mesquite_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "harvestfall:settlers_bed",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "harvestfall:block/candlelit_lantern_hanging",
+  "textures": {
+    "candle": "minecraft:block/candle_lit"
+  }
+}

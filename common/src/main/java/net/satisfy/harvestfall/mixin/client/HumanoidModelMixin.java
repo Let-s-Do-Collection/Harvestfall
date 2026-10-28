@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.satisfy.harvestfall.client.ShockedClientState;
 import net.satisfy.harvestfall.client.StaggeredClientState;
+import net.satisfy.harvestfall.client.model.entity.StatusPose;
 import net.satisfy.harvestfall.core.item.ChampagneBottleItem;
 import net.satisfy.harvestfall.core.item.FlareGunItem;
 import org.spongepowered.asm.mixin.Final;
@@ -74,6 +75,13 @@ public class HumanoidModelMixin {
         this.leftLeg.z = Mth.lerp(strength, this.leftLeg.z, 5.0F);
         this.rightLeg.y = Mth.lerp(strength, this.rightLeg.y, 12.2F);
         this.leftLeg.y = Mth.lerp(strength, this.leftLeg.y, 12.2F);
+    }
+
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
+    private void harvestfall_statusAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+        if (entity instanceof Player && StatusPose.apply(entity, ageInTicks, this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
+            this.hat.copyFrom(this.head);
+        }
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))

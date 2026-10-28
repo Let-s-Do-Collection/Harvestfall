@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/cut_iron_block",
+        "weight": 1
+      }
+    ]
+  }
+}

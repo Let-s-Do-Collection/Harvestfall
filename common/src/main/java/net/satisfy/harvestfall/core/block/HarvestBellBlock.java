@@ -77,6 +77,9 @@ public class HarvestBellBlock extends BaseEntityBlock {
         if (above.is(Blocks.CHAIN)) {
             return above.getValue(ChainBlock.AXIS) == Direction.Axis.Y;
         }
+        if (above.getBlock() instanceof SupportBlock) {
+            return true;
+        }
         return Block.canSupportCenter(level, abovePos, Direction.DOWN);
     }
 

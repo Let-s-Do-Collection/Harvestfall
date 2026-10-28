@@ -10,7 +10,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "harvestfall:cellar_brick",
+          "name": "harvestfall:dustclay_brick",
           "weight": 12,
           "functions": [
             {

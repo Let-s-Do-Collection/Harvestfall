@@ -4,13 +4,11 @@ import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 
+import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-// yeah this is all static. works fine for one overworld per server, a second overworld-like dimension would share these regions.
-// we place round regions ourselves instead of using climate params, because climate params give you random blobs everywhere.
 public final class HarvestfallRegions {
-    // world is split into 2048x2048 cells, max one region per cell. lower this if regions feel too rare
     public static final int CELL_SIZE = 2048;
     public static final double REGION_CHANCE = 0.7D;
     public static final double PROBE_REACH = 0.7D;
@@ -22,33 +20,26 @@ public final class HarvestfallRegions {
     public static final double MIN_RADIUS = 260.0D;
     public static final double MAX_RADIUS = 315.0D;
     public static final double EDGE_WOBBLE = 0.22D;
-    // tongues and bulges that only grow outwards from the round shape, plus a small outward fray so the edge isnt a clean curve
     public static final double TONGUE_REACH = 72.0D;
     public static final double EDGE_FRAY = 14.0D;
     public static final double EDGE_REACH = TONGUE_REACH + EDGE_FRAY;
     public static final double EDGE_FADE = 64.0D;
-    // the terrain ramp sits fully inside the biome now: 0 at the biome edge, flat after TERRAIN_RAMP blocks inwards.
-    // outside the biome vanilla terrain stays untouched
     public static final double TERRAIN_RAMP = 96.0D;
     public static final double OCEAN_MARGIN = 32.0D;
     public static final double COAST_MARGIN = 160.0D;
-    // rivers run out at the biome entrance: riverFactor is 0 in the river and 1 on the bank after RIVER_BANK blocks,
-    // and it fades to 1 over the first RIVER_FADE blocks inside the biome. so the river bed slowly fills up and the river
-    // ends like a shallow inlet, deeper inside the region stays one continuous flat piece.
-    // terrain, drying, water filling and roads all multiply with it
     public static final double RIVER_FADE = 48.0D;
     public static final int RIVER_BANK = 12;
     public static final int RIVER_GRID = 4;
     public static final int RIVER_SEARCH = 28;
-    // one place that decides "can we build here": roads, fields, farms, yards, markers and gates all ask this.
-    // only the flat part of the region (end of the ramp) and far enough from rivers, because the bank keeps vanilla terrain
     public static final double BUILD_FLAT = 0.95D;
     public static final double ROAD_FADE_START = 0.75D;
     public static final double BUILD_RIVER_MARGIN = 24.0D;
 
     private static volatile long seed;
     private static volatile Holder<Biome> biome;
+    private static volatile Holder<Biome> river;
     private static volatile BiomeProbe probe;
+    private static volatile long generation;
     private static final Map<Long, Region> REGIONS = new ConcurrentHashMap<>();
 
     private HarvestfallRegions() {
@@ -56,12 +47,17 @@ public final class HarvestfallRegions {
 
     public static void setSeed(long worldSeed) {
         seed = worldSeed;
+        clear();
+    }
+
+    public static void clear() {
         REGIONS.clear();
+        generation++;
     }
 
     public static void setProbe(BiomeProbe biomeProbe) {
         probe = biomeProbe;
-        REGIONS.clear();
+        clear();
     }
 
     public static void setBiome(Holder<Biome> holder) {
@@ -70,6 +66,14 @@ public final class HarvestfallRegions {
 
     public static Holder<Biome> biome() {
         return biome;
+    }
+
+    public static void setRiver(Holder<Biome> holder) {
+        river = holder;
+    }
+
+    public static Holder<Biome> river() {
+        return river;
     }
 
     public static boolean isInside(int blockX, int blockZ) {
@@ -84,7 +88,28 @@ public final class HarvestfallRegions {
         return Mth.clamp(edgeDistance(blockX, blockZ) / TERRAIN_RAMP, 0.0D, 1.0D);
     }
 
+    private static final int EDGE_CACHE_SIZE = 1024;
+    private static final ThreadLocal<EdgeCache> EDGE_CACHE = ThreadLocal.withInitial(EdgeCache::new);
+
     public static double edgeDistance(int blockX, int blockZ) {
+        EdgeCache cache = EDGE_CACHE.get();
+        long current = generation;
+        if (cache.generation != current) {
+            cache.reset(current);
+        }
+        long key = ((long) blockX << 32) ^ (blockZ & 0xFFFFFFFFL);
+        int index = (int) (mix(key) & (EDGE_CACHE_SIZE - 1));
+        if (cache.filled[index] && cache.keys[index] == key) {
+            return cache.values[index];
+        }
+        double value = computeEdgeDistance(blockX, blockZ);
+        cache.keys[index] = key;
+        cache.values[index] = value;
+        cache.filled[index] = true;
+        return value;
+    }
+
+    private static double computeEdgeDistance(int blockX, int blockZ) {
         int cellX = Math.floorDiv(blockX, CELL_SIZE);
         int cellZ = Math.floorDiv(blockZ, CELL_SIZE);
         double best = -Double.MAX_VALUE;
@@ -110,19 +135,14 @@ public final class HarvestfallRegions {
         double angle = Math.atan2(dz, dx);
         double wobble = 0.0D;
         for (int octave = 1; octave <= 3; octave++) {
-            double phase = unit(mix(region.seed() + 10 + octave)) * Math.PI * 2.0D;
-            wobble += Math.sin(angle * (octave + 1) + phase) / octave;
+            wobble += Math.sin(angle * (octave + 1) + region.wobblePhases()[octave - 1]) / octave;
         }
         double shape = 0.0D;
-        double weight = 0.0D;
-        int[] lobes = {5, 7, 11};
-        for (int index = 0; index < lobes.length; index++) {
-            double phase = unit(mix(region.seed() + 20 + index)) * Math.PI * 2.0D;
-            double strength = 1.0D / (index + 1);
-            shape += Math.sin(angle * lobes[index] + phase) * strength;
-            weight += strength;
+        for (int index = 0; index < LOBES.length; index++) {
+            shape += Math.sin(angle * LOBES[index] + region.lobePhases()[index]) * (1.0D / (index + 1));
         }
-        double tongue = Math.pow(Mth.clamp((shape / weight - 0.35D) / 0.65D, 0.0D, 1.0D), 2.0D) * TONGUE_REACH * (0.5D + unit(mix(region.seed() + 30)) * 0.5D);
+        double tongueShape = Mth.clamp((shape / LOBE_WEIGHT - 0.35D) / 0.65D, 0.0D, 1.0D);
+        double tongue = tongueShape * tongueShape * region.tongueReach();
         double fray = (fray(blockX, blockZ, region.seed()) + 1.0D) * 0.5D * EDGE_FRAY;
         return region.radius() * (1.0D + EDGE_WOBBLE * wobble / 1.83D) + tongue + fray - distance;
     }
@@ -160,7 +180,15 @@ public final class HarvestfallRegions {
         if (current == null) {
             return null;
         }
-        Region region = REGIONS.computeIfAbsent(((long) cellX << 32) ^ (cellZ & 0xFFFFFFFFL), key -> findRegion(current, cellX, cellZ));
+        long key = ((long) cellX << 32) ^ (cellZ & 0xFFFFFFFFL);
+        Region region = REGIONS.get(key);
+        if (region == null) {
+            Region found = findRegion(current, cellX, cellZ);
+            region = REGIONS.putIfAbsent(key, found);
+            if (region == null) {
+                region = found;
+            }
+        }
         return region == Region.NONE ? null : region;
     }
 
@@ -177,13 +205,12 @@ public final class HarvestfallRegions {
             double centerX = (double) cellX * CELL_SIZE + margin + unit(mix(attemptSeed + 2)) * span;
             double centerZ = (double) cellZ * CELL_SIZE + margin + unit(mix(attemptSeed + 3)) * span;
             if (fits(current, centerX, centerZ, radius)) {
-                return new Region(centerX, centerZ, radius, attemptSeed);
+                return Region.of(centerX, centerZ, radius, attemptSeed);
             }
         }
         return Region.NONE;
     }
 
-    // only accept a spot if the vanilla biome there is plains/savanna and there is no coast nearby, otherwise the flat terrain looks really weird next to oceans
     private static boolean fits(BiomeProbe current, double centerX, double centerZ, double radius) {
         if (!current.isSuitable((int) Math.floor(centerX), (int) Math.floor(centerZ))) {
             return false;
@@ -217,7 +244,6 @@ public final class HarvestfallRegions {
         return terrainInfluence(blockX, blockZ) >= BUILD_FLAT && !nearRiver(blockX, blockZ);
     }
 
-    // 0..1 for roads so they thin out towards the ramp instead of stopping in a hard line. still 0 near rivers
     public static double roadPresence(int blockX, int blockZ) {
         if (nearRiver(blockX, blockZ)) {
             return 0.0D;
@@ -241,8 +267,6 @@ public final class HarvestfallRegions {
         return Math.max(fade, Mth.clamp((riverDistance(blockX, blockZ) - RIVER_GRID) / RIVER_BANK, 0.0D, 1.0D));
     }
 
-    // distance to the nearest river in blocks (capped at RIVER_SEARCH), bilinear on a 4 block grid.
-    // the grid corners are cached per thread because terrain, drying and roads ask for every block
     public static double riverDistance(int blockX, int blockZ) {
         int x0 = Math.floorDiv(blockX, RIVER_GRID) * RIVER_GRID;
         int z0 = Math.floorDiv(blockZ, RIVER_GRID) * RIVER_GRID;
@@ -301,8 +325,35 @@ public final class HarvestfallRegions {
         return value ^ (value >>> 33);
     }
 
-    private record Region(double centerX, double centerZ, double radius, long seed) {
-        private static final Region NONE = new Region(0.0D, 0.0D, 0.0D, 0L);
+    private static final int[] LOBES = {5, 7, 11};
+    private static final double LOBE_WEIGHT = 1.0D + 1.0D / 2.0D + 1.0D / 3.0D;
+
+    private record Region(double centerX, double centerZ, double radius, long seed, double[] wobblePhases, double[] lobePhases, double tongueReach) {
+        private static final Region NONE = new Region(0.0D, 0.0D, 0.0D, 0L, new double[3], new double[3], 0.0D);
+
+        private static Region of(double centerX, double centerZ, double radius, long seed) {
+            double[] wobble = new double[3];
+            for (int octave = 1; octave <= 3; octave++) {
+                wobble[octave - 1] = unit(mix(seed + 10 + octave)) * Math.PI * 2.0D;
+            }
+            double[] lobes = new double[LOBES.length];
+            for (int index = 0; index < LOBES.length; index++) {
+                lobes[index] = unit(mix(seed + 20 + index)) * Math.PI * 2.0D;
+            }
+            return new Region(centerX, centerZ, radius, seed, wobble, lobes, TONGUE_REACH * (0.5D + unit(mix(seed + 30)) * 0.5D));
+        }
+    }
+
+    private static final class EdgeCache {
+        private final long[] keys = new long[EDGE_CACHE_SIZE];
+        private final double[] values = new double[EDGE_CACHE_SIZE];
+        private final boolean[] filled = new boolean[EDGE_CACHE_SIZE];
+        private long generation = -1L;
+
+        private void reset(long current) {
+            Arrays.fill(this.filled, false);
+            this.generation = current;
+        }
     }
 
     public interface BiomeProbe {

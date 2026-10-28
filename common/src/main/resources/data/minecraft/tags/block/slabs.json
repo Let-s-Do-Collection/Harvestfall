@@ -1,13 +1,15 @@
 {
   "replace": false,
   "values": [
-    "harvestfall:cellar_brick_slab",
-    "harvestfall:polished_cellar_brick_slab",
+    "harvestfall:dustclay_brick_slab",
+    "harvestfall:polished_dustclay_brick_slab",
     "harvestfall:caliche_slab",
     "harvestfall:cobbled_caliche_slab",
     "harvestfall:caliche_brick_slab",
+    "harvestfall:caliche_rubble_slab",
     "harvestfall:mossy_caliche_brick_slab",
     "harvestfall:mossy_cobbled_caliche_slab",
-    "harvestfall:parched_shingle_slab"
+    "harvestfall:parched_shingle_slab",
+    "harvestfall:cut_iron_slab"
   ]
 }

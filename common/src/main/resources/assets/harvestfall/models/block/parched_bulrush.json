@@ -1,0 +1,7 @@
+{
+  "ambientocclusion": false,
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "harvestfall:block/parched_bulrush"
+  }
+}

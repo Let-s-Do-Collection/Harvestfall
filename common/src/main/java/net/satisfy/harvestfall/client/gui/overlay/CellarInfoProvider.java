@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.satisfy.foundation.overlay.BlockInfoProvider;
 import net.satisfy.foundation.overlay.InfoSection;
-import net.satisfy.harvestfall.core.block.LockedCellarDoorBlock;
+import net.satisfy.harvestfall.core.block.LockedIronBandedDoorBlock;
 import net.satisfy.harvestfall.core.util.CellarLock;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.Nullable;
@@ -23,7 +23,7 @@ public class CellarInfoProvider implements BlockInfoProvider {
             return List.of();
         }
         List<InfoSection> sections = new ArrayList<>();
-        if (state.getBlock() instanceof LockedCellarDoorBlock) {
+        if (state.getBlock() instanceof LockedIronBandedDoorBlock) {
             sections.add(InfoSection.title(Component.translatable("hud.harvestfall.cellar.needs_key").withStyle(ChatFormatting.GOLD)));
             sections.add(InfoSection.title(Component.translatable("hud.harvestfall.cellar.hint").withStyle(ChatFormatting.GRAY)));
             return sections;

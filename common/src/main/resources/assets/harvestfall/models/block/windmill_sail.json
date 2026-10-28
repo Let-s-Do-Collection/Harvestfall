@@ -1,394 +1,103 @@
 {
-  "credit": "Made by Satisfy",
-  "textures": {
-    "sail": "harvestfall:block/windmill_sail",
-    "particle": "harvestfall:block/windmill_sail"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        0,
-        6
-      ],
-      "to": [
-        16,
-        16,
-        8
-      ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          0,
-          0,
-          6
-        ]
-      },
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#sail"
-        },
-        "east": {
-          "uv": [
-            14,
-            0,
-            16,
-            16
-          ],
-          "texture": "#sail"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#sail"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            2,
-            16
-          ],
-          "texture": "#sail"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "down": {
-          "uv": [
-            0,
-            14,
-            16,
-            16
-          ],
-          "texture": "#sail"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        8
-      ],
-      "to": [
-        2,
-        2,
-        9
-      ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          0,
-          0,
-          8
-        ]
-      },
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "east": {
-          "uv": [
-            1,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            2,
-            1
-          ],
-          "texture": "#sail"
-        },
-        "down": {
-          "uv": [
-            0,
-            1,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        }
-      }
-    },
-    {
-      "from": [
-        14,
-        0,
-        8
-      ],
-      "to": [
-        16,
-        2,
-        9
-      ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          14,
-          0,
-          8
-        ]
-      },
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "east": {
-          "uv": [
-            1,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            2,
-            1
-          ],
-          "texture": "#sail"
-        },
-        "down": {
-          "uv": [
-            0,
-            1,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        14,
-        8
-      ],
-      "to": [
-        2,
-        16,
-        9
-      ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          0,
-          14,
-          8
-        ]
-      },
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "east": {
-          "uv": [
-            1,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            2,
-            1
-          ],
-          "texture": "#sail"
-        },
-        "down": {
-          "uv": [
-            0,
-            1,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        }
-      }
-    },
-    {
-      "from": [
-        14,
-        14,
-        8
-      ],
-      "to": [
-        16,
-        16,
-        9
-      ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          14,
-          14,
-          8
-        ]
-      },
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "east": {
-          "uv": [
-            1,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
-          "texture": "#sail"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            2,
-            1
-          ],
-          "texture": "#sail"
-        },
-        "down": {
-          "uv": [
-            0,
-            1,
-            2,
-            2
-          ],
-          "texture": "#sail"
-        }
-      }
-    }
-  ]
+	"format_version": "26.3",
+	"credit": "Made by Satisfy",
+	"textures": {
+		"1": "harvestfall:block/windmill_sail_back",
+		"2": "harvestfall:block/windmill_sail_front",
+		"3": "harvestfall:block/windmill_sail_side"
+	},
+	"elements": [
+		{
+			"from": [0, 0, 6],
+			"to": [16, 16, 8],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 0, 6]},
+			"faces": {
+				"north": {"uv": [0, 0, 16, 16], "texture": "#1"},
+				"east": {"uv": [0, 7, 16, 9], "rotation": 90, "texture": "#3"},
+				"south": {"uv": [0, 0, 16, 16], "texture": "#2"},
+				"west": {"uv": [0, 7, 16, 9], "rotation": 270, "texture": "#3"},
+				"up": {"uv": [0, 7, 16, 9], "texture": "#3"},
+				"down": {"uv": [0, 9, 16, 7], "texture": "#3"}
+			}
+		},
+		{
+			"from": [0, 0, 8],
+			"to": [2, 2, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 0, 8]},
+			"faces": {
+				"east": {"uv": [9, 7, 10, 9], "texture": "#2"},
+				"south": {"uv": [7, 7, 9, 9], "texture": "#2"},
+				"west": {"uv": [6, 7, 7, 9], "texture": "#2"},
+				"up": {"uv": [7, 6, 9, 7], "texture": "#2"},
+				"down": {"uv": [7, 6, 9, 7], "texture": "#2"}
+			}
+		},
+		{
+			"from": [14, 0, 8],
+			"to": [16, 2, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [14, 0, 8]},
+			"faces": {
+				"east": {"uv": [9, 7, 10, 9], "texture": "#2"},
+				"south": {"uv": [7, 7, 9, 9], "texture": "#2"},
+				"west": {"uv": [6, 7, 7, 9], "texture": "#2"},
+				"up": {"uv": [7, 6, 9, 7], "texture": "#2"},
+				"down": {"uv": [7, 6, 9, 7], "texture": "#2"}
+			}
+		},
+		{
+			"from": [0, 14, 8],
+			"to": [2, 16, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 14, 8]},
+			"faces": {
+				"east": {"uv": [9, 7, 10, 9], "texture": "#2"},
+				"south": {"uv": [7, 7, 9, 9], "texture": "#2"},
+				"west": {"uv": [6, 7, 7, 9], "texture": "#2"},
+				"up": {"uv": [7, 6, 9, 7], "texture": "#2"},
+				"down": {"uv": [7, 9, 9, 10], "texture": "#2"}
+			}
+		},
+		{
+			"from": [14, 14, 8],
+			"to": [16, 16, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [14, 14, 8]},
+			"faces": {
+				"east": {"uv": [9, 7, 10, 9], "texture": "#2"},
+				"south": {"uv": [7, 7, 9, 9], "texture": "#2"},
+				"west": {"uv": [6, 7, 7, 9], "texture": "#2"},
+				"up": {"uv": [7, 6, 9, 7], "texture": "#2"},
+				"down": {"uv": [7, 6, 9, 7], "texture": "#2"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [75, 45, 0],
+			"translation": [0, 2.5, 0],
+			"scale": [0.375, 0.375, 0.375]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [75, 45, 0],
+			"translation": [0, 2.5, 0],
+			"scale": [0.375, 0.375, 0.375]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 45, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, -135, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"ground": {
+			"translation": [0, 3, 0],
+			"scale": [0.25, 0.25, 0.25]
+		},
+		"gui": {
+			"rotation": [30, -135, 0],
+			"scale": [0.625, 0.625, 0.625]
+		},
+		"fixed": {
+			"scale": [0.5, 0.5, 0.5]
+		}
+	}
 }

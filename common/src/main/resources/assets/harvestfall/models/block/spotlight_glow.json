@@ -1,0 +1,34 @@
+{
+  "credit": "Made by Satisfy",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "glow": "harvestfall:block/spotlight_glow",
+    "particle": "harvestfall:block/spotlight_base"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        12.01,
+        4
+      ],
+      "to": [
+        12,
+        12.01,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hanging=false,lit=false": {
+      "model": "harvestfall:block/candlelit_lantern_standing"
+    },
+    "hanging=true,lit=false": {
+      "model": "harvestfall:block/candlelit_lantern_swinging"
+    },
+    "hanging=false,lit=true": {
+      "model": "harvestfall:block/candlelit_lantern_standing_lit"
+    },
+    "hanging=true,lit=true": {
+      "model": "harvestfall:block/candlelit_lantern_swinging"
+    }
+  }
+}

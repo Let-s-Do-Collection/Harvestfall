@@ -1,6 +1,7 @@
 package net.satisfy.harvestfall.core.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -10,11 +11,17 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -30,6 +37,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.entity.ai.AnimationAttackGoal;
 import net.satisfy.harvestfall.core.entity.ai.IronwardenChargeGoal;
 import net.satisfy.harvestfall.core.entity.ai.RaiderPatrolGoal;
@@ -41,6 +49,7 @@ public class Ironwarden extends Raider {
     public static final byte ACTION_BLOCK = 4;
     public static final byte ACTION_CHARGE = 5;
     private static final int BLOCK_LENGTH = 10;
+    private static final AttributeModifier SHOCKED_ARMOR = new AttributeModifier(Harvestfall.identifier("ironwarden_shocked_armor"), -0.35D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final int SHIELD_DISABLED_TICKS = 100;
     private static final double BLOCK_DOT = 0.3D;
 
@@ -51,6 +60,12 @@ public class Ironwarden extends Raider {
     public Ironwarden(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         this.xpReward = 20;
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        DifficultyScale.toughen(this);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
@@ -74,13 +89,14 @@ public class Ironwarden extends Raider {
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class).setAlertOthers(Raider.class));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
             @Override
             public boolean canUse() {
                 return !Ironwarden.this.isEscort() && super.canUse();
             }
         });
+        this.targetSelector.addGoal(HarvestBrawlStars.TARGET_PRIORITY, HarvestBrawlStars.brawlTargetGoal(this));
     }
 
     @Override
@@ -139,6 +155,11 @@ public class Ironwarden extends Raider {
         }
     }
 
+    @Override
+    protected float laughPitch() {
+        return 0.6F + this.random.nextFloat() * 0.1F;
+    }
+
     public boolean isBlocking() {
         return getAction() == ACTION_BLOCK;
     }
@@ -164,12 +185,15 @@ public class Ironwarden extends Raider {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide()) {
             this.playSound(SoundEvents.BLAZE_HURT, 0.8F, 0.8F + this.random.nextFloat() * 0.2F);
+            if (source.getDirectEntity() instanceof ShockedArrow) {
+                loseShield();
+            }
         }
         return hurt;
     }
 
     private boolean canBlock(DamageSource source) {
-        if (this.shieldDisabledTicks > 0 || HarvestBrawlStars.isPillager(source.getEntity()) || source.is(DamageTypeTags.BYPASSES_SHIELD) || !this.getOffhandItem().is(Items.SHIELD)) {
+        if (this.shieldDisabledTicks > 0 || source.getDirectEntity() instanceof ShockedArrow || HarvestBrawlStars.isPillager(source.getEntity()) || source.is(DamageTypeTags.BYPASSES_SHIELD) || !this.getOffhandItem().is(Items.SHIELD)) {
             return false;
         }
         int action = getAction();
@@ -188,7 +212,22 @@ public class Ironwarden extends Raider {
         if (toSource.normalize().dot(facing) < BLOCK_DOT) {
             return false;
         }
-        return isBlocking() || this.random.nextFloat() < PlatformHelper.getIronwardenBlockChance();
+        return isBlocking() || this.random.nextFloat() < DifficultyScale.chance(this.level(), PlatformHelper.getIronwardenBlockChance());
+    }
+
+    private void loseShield() {
+        if (this.getOffhandItem().is(Items.SHIELD) && this.level() instanceof ServerLevel level) {
+            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, this.getOffhandItem()), this.getX(), this.getY(1.0D), this.getZ(), 16, 0.3D, 0.3D, 0.3D, 0.1D);
+            this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            this.playSound(SoundEvents.SHIELD_BREAK, 1.0F, 0.7F);
+            if (isBlocking()) {
+                setAction(ACTION_NONE);
+            }
+        }
+        AttributeInstance armor = this.getAttribute(Attributes.ARMOR);
+        if (armor != null && !armor.hasModifier(SHOCKED_ARMOR.id())) {
+            armor.addPermanentModifier(SHOCKED_ARMOR);
+        }
     }
 
     private void block(DamageSource source) {

@@ -22,13 +22,13 @@ public final class CellarLock {
     private static Map<Block, Block> unlocked() {
         if (unlocked == null) {
             unlocked = Map.of(
-                    ObjectRegistry.LOCKED_CELLAR_BRICKS.get(), ObjectRegistry.CELLAR_BRICKS.get(),
-                    ObjectRegistry.LOCKED_POLISHED_CELLAR_BRICKS.get(), ObjectRegistry.POLISHED_CELLAR_BRICKS.get(),
-                    ObjectRegistry.LOCKED_CELLAR_BRICK_SLAB.get(), ObjectRegistry.CELLAR_BRICK_SLAB.get(),
-                    ObjectRegistry.LOCKED_CELLAR_BRICK_WALL.get(), ObjectRegistry.CELLAR_BRICK_WALL.get(),
-                    ObjectRegistry.LOCKED_POLISHED_CELLAR_BRICK_SLAB.get(), ObjectRegistry.POLISHED_CELLAR_BRICK_SLAB.get(),
-                    ObjectRegistry.LOCKED_POLISHED_CELLAR_BRICK_WALL.get(), ObjectRegistry.POLISHED_CELLAR_BRICK_WALL.get(),
-                    ObjectRegistry.LOCKED_CELLAR_DOOR.get(), ObjectRegistry.CELLAR_DOOR.get()
+                    ObjectRegistry.LOCKED_DUSTCLAY_BRICKS.get(), ObjectRegistry.DUSTCLAY_BRICKS.get(),
+                    ObjectRegistry.LOCKED_POLISHED_DUSTCLAY_BRICKS.get(), ObjectRegistry.POLISHED_DUSTCLAY_BRICKS.get(),
+                    ObjectRegistry.LOCKED_DUSTCLAY_BRICK_SLAB.get(), ObjectRegistry.DUSTCLAY_BRICK_SLAB.get(),
+                    ObjectRegistry.LOCKED_DUSTCLAY_BRICK_WALL.get(), ObjectRegistry.DUSTCLAY_BRICK_WALL.get(),
+                    ObjectRegistry.LOCKED_POLISHED_DUSTCLAY_BRICK_SLAB.get(), ObjectRegistry.POLISHED_DUSTCLAY_BRICK_SLAB.get(),
+                    ObjectRegistry.LOCKED_POLISHED_DUSTCLAY_BRICK_WALL.get(), ObjectRegistry.POLISHED_DUSTCLAY_BRICK_WALL.get(),
+                    ObjectRegistry.LOCKED_IRON_BANDED_DOOR.get(), ObjectRegistry.IRON_BANDED_DOOR.get()
             );
         }
         return unlocked;

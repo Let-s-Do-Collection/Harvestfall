@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "harvestfall:raider",
+    "harvestfall:ironwarden",
+    "harvestfall:cinderraider",
+    "harvestfall:strawlurker",
+    "harvestfall:courier",
+    "harvestfall:harrower"
+  ]
+}

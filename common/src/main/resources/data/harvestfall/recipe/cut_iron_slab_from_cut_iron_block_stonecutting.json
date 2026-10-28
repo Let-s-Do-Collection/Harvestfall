@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "harvestfall:cut_iron_block"
+  },
+  "result": {
+    "id": "harvestfall:cut_iron_slab",
+    "count": 2
+  }
+}

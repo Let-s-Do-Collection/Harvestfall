@@ -66,7 +66,7 @@ public final class DustStormClient {
             return;
         }
         previousStrength = strength;
-        float target = level.getBiome(camera.blockPosition()).is(HarvestfallBiomeKeys.HARVESTFALL) ? DustStorm.strength(level, 1.0F) : 0.0F;
+        float target = level.getBiome(camera.blockPosition()).is(HarvestfallBiomeKeys.IS_HARVESTFALL) ? DustStorm.strength(level, 1.0F) : 0.0F;
         strength = target > strength ? Math.min(target, strength + FADE_SPEED) : Math.max(target, strength - FADE_SPEED);
         if (strength <= 0.01F) {
             return;

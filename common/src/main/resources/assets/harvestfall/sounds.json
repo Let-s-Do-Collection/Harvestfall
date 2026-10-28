@@ -1,4 +1,10 @@
 {
+  "item.truesight_goggles.equip": {
+    "subtitle": "subtitles.harvestfall.item.truesight_goggles.equip",
+    "sounds": [
+      "harvestfall:item/truesight_goggles_equip"
+    ]
+  },
   "ambient.harvestfall.loop": {
     "sounds": [
       {
@@ -38,6 +44,14 @@
       }
     ]
   },
+  "music.mine": {
+    "sounds": [
+      {
+        "name": "harvestfall:music/myst_on_the_moor",
+        "stream": true
+      }
+    ]
+  },
   "block.harvest_bell.ring_1": {
     "subtitle": "subtitles.harvestfall.block.harvest_bell.ring",
     "sounds": [
@@ -64,6 +78,23 @@
     "subtitle": "subtitles.harvestfall.block.windmill_bearing.run",
     "sounds": [
       "harvestfall:block/windmill_bearing_run"
+    ]
+  },
+  "block.wind_vane.creak": {
+    "subtitle": "subtitles.harvestfall.block.wind_vane.creak",
+    "sounds": [
+      {
+        "name": "harvestfall:block/wind_vane_creak_1",
+        "volume": 0.65
+      },
+      {
+        "name": "harvestfall:block/wind_vane_creak_2",
+        "volume": 0.65
+      },
+      {
+        "name": "harvestfall:block/wind_vane_creak_3",
+        "volume": 0.65
+      }
     ]
   },
   "block.water_pump.crank": {
@@ -281,6 +312,13 @@
       }
     ]
   },
+  "entity.raider.laugh": {
+    "subtitle": "subtitles.harvestfall.entity.raider.laugh",
+    "sounds": [
+      "minecraft:mob/pillager/celebrate1",
+      "minecraft:mob/pillager/celebrate3"
+    ]
+  },
   "entity.raider.stealth": {
     "subtitle": "subtitles.harvestfall.entity.raider.stealth",
     "sounds": [
@@ -311,6 +349,34 @@
         "name": "harvestfall:block/transformer_run",
         "stream": true
       }
+    ]
+  },
+  "music_disc.bassageddon": {
+    "sounds": [
+      {
+        "name": "harvestfall:music/big_cheese_rave",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.bad_omen": {
+    "sounds": [
+      {
+        "name": "harvestfall:music/dark_times",
+        "stream": true
+      }
+    ]
+  },
+  "entity.big_cheese.rave_stab": {
+    "subtitle": "subtitles.harvestfall.entity.big_cheese.rave_stab",
+    "sounds": [
+      "harvestfall:entity/big_cheese/rave_stab"
+    ]
+  },
+  "entity.big_cheese.rave_spin_down": {
+    "subtitle": "subtitles.harvestfall.entity.big_cheese.rave_spin_down",
+    "sounds": [
+      "harvestfall:entity/big_cheese/rave_spin_down"
     ]
   }
 }

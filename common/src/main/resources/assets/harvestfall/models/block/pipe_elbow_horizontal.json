@@ -1,10 +1,10 @@
 {
+  "format_version": "26.3",
   "credit": "Made by Berksire",
   "textures": {
+    "particle": "harvestfall:block/pipe",
     "pipe": "harvestfall:block/pipe",
-    "elbow": "harvestfall:block/pipe_elbow",
-    "side": "harvestfall:block/pipe_elbow_side",
-    "particle": "harvestfall:block/pipe"
+    "side": "harvestfall:block/pipe_elbow_side"
   },
   "elements": [
     {
@@ -19,6 +19,36 @@
         12
       ],
       "faces": {
+        "north": {
+          "uv": [
+            0,
+            12,
+            8,
+            16
+          ],
+          "rotation": 90,
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "texture": "#pipe",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ],
+          "rotation": 90,
+          "texture": "#pipe"
+        },
         "up": {
           "uv": [
             4,
@@ -36,36 +66,6 @@
             12
           ],
           "texture": "#side"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            8,
-            4
-          ],
-          "texture": "#elbow",
-          "rotation": 90
-        },
-        "north": {
-          "uv": [
-            0,
-            12,
-            8,
-            16
-          ],
-          "texture": "#elbow",
-          "rotation": 90
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#pipe",
-          "cullface": "east"
         }
       }
     },
@@ -81,6 +81,25 @@
         12
       ],
       "faces": {
+        "south": {
+          "uv": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "rotation": 90,
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "texture": "#pipe"
+        },
         "up": {
           "uv": [
             12,
@@ -98,25 +117,6 @@
             12
           ],
           "texture": "#side"
-        },
-        "south": {
-          "uv": [
-            0,
-            4,
-            8,
-            12
-          ],
-          "texture": "#elbow",
-          "rotation": 90
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#elbow"
         }
       }
     },
@@ -132,6 +132,36 @@
         4
       ],
       "faces": {
+        "north": {
+          "uv": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "texture": "#pipe",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            8,
+            12,
+            16,
+            16
+          ],
+          "rotation": 90,
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            12
+          ],
+          "rotation": 90,
+          "texture": "#pipe"
+        },
         "up": {
           "uv": [
             12,
@@ -149,36 +179,6 @@
             4
           ],
           "texture": "#side"
-        },
-        "east": {
-          "uv": [
-            8,
-            12,
-            16,
-            16
-          ],
-          "texture": "#elbow",
-          "rotation": 90
-        },
-        "west": {
-          "uv": [
-            8,
-            8,
-            16,
-            12
-          ],
-          "texture": "#elbow",
-          "rotation": 90
-        },
-        "north": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#pipe",
-          "cullface": "north"
         }
       }
     }

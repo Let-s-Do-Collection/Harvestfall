@@ -35,6 +35,14 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.raiderCriticalChance / 100.0F;
     }
 
+    public static int getRaiderReinforcementRange() {
+        return HarvestfallNeoForgeConfig.raiderReinforcementRange;
+    }
+
+    public static int getRaiderReinforcementMaxNearby() {
+        return HarvestfallNeoForgeConfig.raiderReinforcementMaxNearby;
+    }
+
     public static float getCinderraiderChance() {
         return HarvestfallNeoForgeConfig.cinderraiderChance / 100.0F;
     }
@@ -121,6 +129,14 @@ public class PlatformHelperImpl {
 
     public static int getHarvesterCompanionDuration() {
         return HarvestfallNeoForgeConfig.harvesterCompanionDuration;
+    }
+
+    public static int getHarvesterArrowChargeCost() {
+        return HarvestfallNeoForgeConfig.harvesterArrowChargeCost;
+    }
+
+    public static int getShockedArrowDuration() {
+        return HarvestfallNeoForgeConfig.shockedArrowDuration;
     }
 
     public static boolean isHayPileAmbushesEnabled() {
@@ -227,12 +243,40 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.BIG_CHEESE_ARMOR.get();
     }
 
+    public static int getSpeakerHealth() {
+        return HarvestfallNeoForgeConfig.SPEAKER_HEALTH.get();
+    }
+
+    public static int getCourierHealth() {
+        return HarvestfallNeoForgeConfig.COURIER_HEALTH.get();
+    }
+
+    public static int getRaverHealth() {
+        return HarvestfallNeoForgeConfig.RAVER_HEALTH.get();
+    }
+
+    public static int getDustDevilHealth() {
+        return HarvestfallNeoForgeConfig.DUST_DEVIL_HEALTH.get();
+    }
+
+    public static boolean isRaverDamageEnabled() {
+        return HarvestfallNeoForgeConfig.ENABLE_RAVER_DAMAGE.get();
+    }
+
     public static boolean showSettlersBowlInfo() {
         return HarvestfallNeoForgeConfig.showSettlersBowlInfo;
     }
 
     public static boolean showWindmillInfo() {
         return HarvestfallNeoForgeConfig.showWindmillInfo;
+    }
+
+    public static boolean showWindVaneInfo() {
+        return HarvestfallNeoForgeConfig.showWindVaneInfo;
+    }
+
+    public static boolean showRaidDeckInfo() {
+        return HarvestfallNeoForgeConfig.showRaidDeckInfo;
     }
 
     public static boolean showWaterPumpInfo() {
@@ -249,6 +293,10 @@ public class PlatformHelperImpl {
 
     public static boolean showMailboxInfo() {
         return HarvestfallNeoForgeConfig.showMailboxInfo;
+    }
+
+    public static boolean showSaddleRackInfo() {
+        return HarvestfallNeoForgeConfig.showSaddleRackInfo;
     }
 
     public static boolean showHarvesterInfo() {
@@ -269,6 +317,16 @@ public class PlatformHelperImpl {
 
     public static int getBleedingEffectDamage() {
         return HarvestfallNeoForgeConfig.bleedingEffectDamage;
+    }
+
+    public static boolean reduceFlashingLights() {
+        return HarvestfallNeoForgeConfig.reduceFlashingLights;
+    }
+
+    public static void setReduceFlashingLights(boolean reduce) {
+        HarvestfallNeoForgeConfig.REDUCE_FLASHING_LIGHTS.set(reduce);
+        HarvestfallNeoForgeConfig.REDUCE_FLASHING_LIGHTS.save();
+        HarvestfallNeoForgeConfig.reduceFlashingLights = reduce;
     }
 
     public static boolean isFirefliesEnabled() {
@@ -321,5 +379,9 @@ public class PlatformHelperImpl {
 
     public static boolean showWarningLightInfo() {
         return HarvestfallNeoForgeConfig.showWarningLightInfo;
+    }
+
+    public static boolean showBigButtonInfo() {
+        return HarvestfallNeoForgeConfig.showBigButtonInfo;
     }
 }

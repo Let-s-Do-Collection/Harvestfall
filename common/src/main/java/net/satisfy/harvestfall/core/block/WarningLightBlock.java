@@ -45,8 +45,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 public class WarningLightBlock extends DirectionalBlock implements EntityBlock {
     public static final MapCodec<WarningLightBlock> CODEC = simpleCodec(WarningLightBlock::new);
@@ -57,8 +59,14 @@ public class WarningLightBlock extends DirectionalBlock implements EntityBlock {
     private static final int LINGER_TICKS = 60;
     private static final int FLASH_INTERVAL = 10;
     private static final int ALARM_FLASH_INTERVAL = 4;
-    private static final int ALARM_TICKS = 90;
-    private static final float ALARM_PITCH = 1.17F;
+    private static final int ALARM_TICKS = 160;
+    private static final float ALARM_PITCH = 1.0F;
+    private static final float ALARM_PITCH_SPREAD = 0.08F;
+    private static final float ALARM_VOLUME = 0.3F;
+    private static final float ALARM_VOLUME_SPREAD = 0.08F;
+    private static final double ALARM_RANGE = 16.0D;
+    private static final int MAX_ALARMS_IN_RANGE = 2;
+    private static final Map<Level, Map<BlockPos, Long>> PLAYING_ALARMS = new WeakHashMap<>();
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
     static {
@@ -188,7 +196,7 @@ public class WarningLightBlock extends DirectionalBlock implements EntityBlock {
             return;
         }
         boolean starting = !state.getValue(LIT);
-        boolean flash = starting || !state.getValue(FLASH);
+        boolean flash = starting || PlatformHelper.reduceFlashingLights() || !state.getValue(FLASH);
         level.setBlock(pos, state.setValue(POWERED, true).setValue(LIT, true).setValue(FLASH, flash), Block.UPDATE_CLIENTS);
         if (starting) {
             light.resetFlashes();
@@ -235,6 +243,10 @@ public class WarningLightBlock extends DirectionalBlock implements EntityBlock {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
+        Map<BlockPos, Long> playing = PLAYING_ALARMS.get(level);
+        if (playing != null) {
+            playing.remove(pos);
+        }
         ClientboundStopSoundPacket packet = new ClientboundStopSoundPacket(SoundEventRegistry.WARNING_LIGHT_ALARM.getId(), SoundSource.BLOCKS);
         for (ServerPlayer player : serverLevel.players()) {
             if (player.blockPosition().closerThan(pos, 24.0D)) {
@@ -244,7 +256,18 @@ public class WarningLightBlock extends DirectionalBlock implements EntityBlock {
     }
 
     private static void playAlarm(Level level, BlockPos pos) {
-        level.playSound(null, pos, SoundEventRegistry.WARNING_LIGHT_ALARM.get(), SoundSource.BLOCKS, 0.5F, ALARM_PITCH);
+        Map<BlockPos, Long> playing = PLAYING_ALARMS.computeIfAbsent(level, key -> new HashMap<>());
+        long now = level.getGameTime();
+        playing.values().removeIf(start -> now - start >= ALARM_TICKS);
+        playing.remove(pos);
+        long nearby = playing.keySet().stream().filter(other -> other.closerThan(pos, ALARM_RANGE)).count();
+        if (nearby >= MAX_ALARMS_IN_RANGE) {
+            return;
+        }
+        playing.put(pos.immutable(), now);
+        level.playSound(null, pos, SoundEventRegistry.WARNING_LIGHT_ALARM.get(), SoundSource.BLOCKS,
+                ALARM_VOLUME + (level.random.nextFloat() * 2.0F - 1.0F) * ALARM_VOLUME_SPREAD,
+                ALARM_PITCH + level.random.nextFloat() * ALARM_PITCH_SPREAD);
     }
 
     @Override

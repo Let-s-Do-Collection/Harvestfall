@@ -22,7 +22,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,6 +51,7 @@ public class SupportBlock extends Block {
     public static final BooleanProperty EXTENDED = BooleanProperty.create("extended");
     public static final BooleanProperty REST = BooleanProperty.create("rest");
     public static final BooleanProperty REINFORCED = BooleanProperty.create("reinforced");
+    public static final BooleanProperty CHAIN = BooleanProperty.create("chain");
 
     private static final Map<Direction, VoxelShape> SHAPE_SINGLE = Util.make(new HashMap<>(), map -> {
         VoxelShape base = Shapes.empty();
@@ -98,7 +101,8 @@ public class SupportBlock extends Block {
                 .setValue(CONNECTED, false)
                 .setValue(EXTENDED, false)
                 .setValue(REST, true)
-                .setValue(REINFORCED, false));
+                .setValue(REINFORCED, false)
+                .setValue(CHAIN, false));
     }
 
     @Nullable
@@ -110,8 +114,11 @@ public class SupportBlock extends Block {
         Direction defaultFacing = context.getHorizontalDirection().getOpposite();
         Direction clickedFace = context.getClickedFace();
 
+        boolean chain = hasChainBelow(level.getBlockState(pos.below()));
+
         if (!clickedFace.getAxis().isHorizontal()) {
             return this.defaultBlockState()
+                    .setValue(CHAIN, chain)
                     .setValue(FACING, defaultFacing)
                     .setValue(CONNECTED, false)
                     .setValue(EXTENDED, false)
@@ -131,28 +138,37 @@ public class SupportBlock extends Block {
         if (attachesToPillar) {
             facing = clickedFace.getOpposite();
         } else if (attachesToSupport) {
-            facing = attached.getValue(FACING);
+            Direction attachedFacing = attached.getValue(FACING);
+            facing = attachedFacing.getAxis() == clickedFace.getAxis() ? attachedFacing : clickedFace.getOpposite();
         }
 
-        boolean connected = false;
-
-        if (attachesToPillar) {
-            connected = true;
-        } else if (attachesToSupport) {
-            connected = attached.getValue(FACING) == facing;
-        }
+        boolean connected = attachesToPillar || attachesToSupport;
 
         return this.defaultBlockState()
                 .setValue(FACING, facing)
                 .setValue(CONNECTED, connected)
                 .setValue(EXTENDED, false)
                 .setValue(REST, true)
-                .setValue(REINFORCED, false);
+                .setValue(REINFORCED, false)
+                .setValue(CHAIN, chain);
+    }
+
+    private static boolean hasChainBelow(BlockState below) {
+        return below.is(Blocks.CHAIN) || below.getBlock() instanceof HarvestBellBlock
+                || below.getBlock() instanceof CandlelitLanternBlock && below.getValue(CandlelitLanternBlock.HANGING);
+    }
+
+    @Override
+    protected @NotNull BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (direction == Direction.DOWN) {
+            return state.setValue(CHAIN, hasChainBelow(neighborState));
+        }
+        return state;
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, CONNECTED, EXTENDED, REST, REINFORCED);
+        builder.add(FACING, CONNECTED, EXTENDED, REST, REINFORCED, CHAIN);
     }
 
     @Override

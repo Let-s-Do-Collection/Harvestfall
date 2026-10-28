@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:dustclay_bricks"
+      }
+    },
+    "has_dustclay_brick": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:dustclay_brick"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dustclay_brick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:dustclay_bricks"
+    ]
+  }
+}

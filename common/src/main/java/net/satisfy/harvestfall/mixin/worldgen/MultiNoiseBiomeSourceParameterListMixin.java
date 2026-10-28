@@ -20,7 +20,9 @@ public abstract class MultiNoiseBiomeSourceParameterListMixin implements Harvest
     @Unique
     private Holder<Biome> harvestfall$biome;
 
-    // only spot where we get the HolderGetter<Biome> of the current world, so we grab it here and look up our biome lazily later
+    @Unique
+    private Holder<Biome> harvestfall$river;
+
     @Inject(method = "<init>", at = @At("RETURN"))
     private void harvestfall$captureBiomes(MultiNoiseBiomeSourceParameterList.Preset preset, HolderGetter<Biome> biomes, CallbackInfo ci) {
         if (preset == MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD) {
@@ -38,5 +40,17 @@ public abstract class MultiNoiseBiomeSourceParameterListMixin implements Harvest
             }
         }
         return harvestfall$biome;
+    }
+
+    @Override
+    public Holder<Biome> harvestfall$river() {
+        if (harvestfall$river == null && harvestfall$biomes != null) {
+            try {
+                harvestfall$river = harvestfall$biomes.get(HarvestfallBiomeKeys.HARVESTFALL_RIVER).filter(Holder::isBound).orElse(null);
+            } catch (RuntimeException ignored) {
+                return null;
+            }
+        }
+        return harvestfall$river;
     }
 }

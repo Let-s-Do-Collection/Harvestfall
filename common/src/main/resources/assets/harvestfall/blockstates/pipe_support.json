@@ -1,18 +1,81 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "harvestfall:block/pipe_support"
+    "axis=x,facing=down": {
+      "model": "harvestfall:block/pipe_support_x",
+      "x": 180
     },
-    "facing=east": {
+    "axis=x,facing=east": {
       "model": "harvestfall:block/pipe_support",
+      "x": 90,
       "y": 90
     },
-    "facing=south": {
-      "model": "harvestfall:block/pipe_support",
+    "axis=x,facing=north": {
+      "model": "harvestfall:block/pipe_support_x",
+      "x": 90
+    },
+    "axis=x,facing=south": {
+      "model": "harvestfall:block/pipe_support_x",
+      "x": 90,
       "y": 180
     },
-    "facing=west": {
+    "axis=x,facing=up": {
+      "model": "harvestfall:block/pipe_support_x"
+    },
+    "axis=x,facing=west": {
       "model": "harvestfall:block/pipe_support",
+      "x": 90,
+      "y": 270
+    },
+    "axis=y,facing=down": {
+      "model": "harvestfall:block/pipe_support",
+      "x": 180
+    },
+    "axis=y,facing=east": {
+      "model": "harvestfall:block/pipe_support",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,facing=north": {
+      "model": "harvestfall:block/pipe_support",
+      "x": 90
+    },
+    "axis=y,facing=south": {
+      "model": "harvestfall:block/pipe_support",
+      "x": 90,
+      "y": 180
+    },
+    "axis=y,facing=up": {
+      "model": "harvestfall:block/pipe_support"
+    },
+    "axis=y,facing=west": {
+      "model": "harvestfall:block/pipe_support",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=down": {
+      "model": "harvestfall:block/pipe_support",
+      "x": 180
+    },
+    "axis=z,facing=east": {
+      "model": "harvestfall:block/pipe_support_x",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=north": {
+      "model": "harvestfall:block/pipe_support",
+      "x": 90
+    },
+    "axis=z,facing=south": {
+      "model": "harvestfall:block/pipe_support",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=up": {
+      "model": "harvestfall:block/pipe_support"
+    },
+    "axis=z,facing=west": {
+      "model": "harvestfall:block/pipe_support_x",
+      "x": 90,
       "y": 270
     }
   }

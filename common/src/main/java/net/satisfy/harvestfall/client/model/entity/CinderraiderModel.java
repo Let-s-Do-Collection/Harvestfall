@@ -70,10 +70,14 @@ public class CinderraiderModel<T extends Cinderraider> extends HierarchicalModel
     @Override
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
-        if (!entity.isBusy()) {
-            this.animateWalk(RaiderAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 2.2F);
+        Motion motion = Motion.of(entity, ageInTicks);
+        if (DeathPose.apply(entity, ageInTicks, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
+            return;
         }
-        this.animate(entity.idleAnimationState, RaiderAnimation.idle, ageInTicks, 1.0F);
+        if (!entity.isBusy()) {
+            Gait.walk(limbSwing, limbSwingAmount, 2.2F, motion, this.waist, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        }
+        HumanoidPoses.idle(ageInTicks, !entity.isBusy() ? 1.0F - Gait.weight(limbSwingAmount) : 0.0F, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
         float actionTime = entity.getActionTicks() + ageInTicks - entity.tickCount;
         if (entity.isCasting() && entity.isHealer()) {
             CinderraiderPoses.heal(actionTime, this.waist, this.head, this.rightArm, this.leftArm);
@@ -84,8 +88,8 @@ public class CinderraiderModel<T extends Cinderraider> extends HierarchicalModel
         }
         if (!entity.isBusy()) {
             Gait.caster(limbSwingAmount, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
-            Gait.run(limbSwing, limbSwingAmount, 2.2F, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
-            Gait.turn(entity, limbSwingAmount, this.body);
+            Gait.run(limbSwing, limbSwingAmount, 2.2F, motion, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+            Gait.turn(motion, limbSwingAmount, this.body);
         }
         if (entity.isCasting() && entity.getActionTicks() < Cinderraider.CAST_RELEASE_TICK) {
             float tremble = Mth.sin(ageInTicks * 2.6F) * 0.035F;
@@ -95,11 +99,13 @@ public class CinderraiderModel<T extends Cinderraider> extends HierarchicalModel
         this.head.yRot += netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot += headPitch * Mth.DEG_TO_RAD;
         HitFlinch.apply(entity, ageInTicks - entity.tickCount, this.body, this.head, this.rightArm, this.leftArm);
-        float storm = StormPose.amount(entity, ageInTicks - entity.tickCount);
+        StatusPose.apply(entity, ageInTicks, this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        float storm = StormPose.amount(entity, ageInTicks - entity.tickCount) * motion.calm();
         StormPose.hunch(storm, this.body, this.head);
         if (!entity.isBusy()) {
             StormPose.shieldEyes(storm, ageInTicks, this.leftArm);
         }
+        RappelPose.apply(entity, ageInTicks, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
     }
 
     @Override

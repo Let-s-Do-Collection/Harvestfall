@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "harvestfall:block/diagonal_timbered_parched_plaster_mirrored"
+  }
+}

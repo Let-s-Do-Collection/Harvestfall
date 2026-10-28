@@ -1989,6 +1989,116 @@
         "x": 90,
         "y": 270
       }
+    },
+    {
+      "when": {
+        "north": "none",
+        "east": "none",
+        "south": "pipe|flange",
+        "west": "none",
+        "up": "none",
+        "down": "none"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_flange_open",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "east": "none",
+        "south": "none",
+        "west": "pipe|flange",
+        "up": "none",
+        "down": "none"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_flange_open",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "north": "pipe|flange",
+        "east": "none",
+        "south": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_flange_open",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "east": "pipe|flange",
+        "south": "none",
+        "west": "none",
+        "up": "none",
+        "down": "none"
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_flange_open",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "east": "none",
+            "south": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none"
+          },
+          {
+            "north": "none",
+            "east": "none",
+            "south": "none",
+            "west": "none",
+            "up": "none",
+            "down": "pipe|flange"
+          }
+        ]
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_flange_open"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "none",
+            "east": "none",
+            "south": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none"
+          },
+          {
+            "north": "none",
+            "east": "none",
+            "south": "none",
+            "west": "none",
+            "up": "pipe|flange",
+            "down": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "harvestfall:block/pipe_flange_open",
+        "x": 180
+      }
     }
   ]
 }

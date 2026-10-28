@@ -5,28 +5,23 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.satisfy.harvestfall.Harvestfall;
+import net.minecraft.world.level.block.state.BlockState;
+import net.satisfy.harvestfall.client.ExtraModels;
 import net.satisfy.harvestfall.core.block.entity.SpotlightBlockEntity;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
@@ -35,12 +30,9 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class SpotlightRenderer implements BlockEntityRenderer<SpotlightBlockEntity> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Harvestfall.identifier("spotlight"), "main");
-    private static final ResourceLocation TEXTURE = Harvestfall.identifier("textures/entity/spotlight.png");
-    private static final RenderType GLOW = RenderType.eyes(Harvestfall.identifier("textures/entity/spotlight_glow.png"));
     private static final double YAW_PIVOT = 2.0D / 16.0D;
     private static final double LAMP_PIVOT = 5.0D / 16.0D;
-    private static final double LENS = 4.0D / 16.0D;
+    private static final double LENS = 5.0D / 16.0D;
     private static final double RANGE = 32.0D;
     private static final double ESCAPE = 0.75D;
     private static final int SIDES = 16;
@@ -49,24 +41,7 @@ public class SpotlightRenderer implements BlockEntityRenderer<SpotlightBlockEnti
     private static final float BEAM_ALPHA = 0.16F;
     private static final float SPOT_ALPHA = 0.5F;
 
-    private final ModelPart brackets;
-    private final ModelPart lamp;
-
     public SpotlightRenderer(BlockEntityRendererProvider.Context context) {
-        ModelPart root = context.bakeLayer(LAYER_LOCATION);
-        this.brackets = root.getChild("brackets");
-        this.lamp = root.getChild("lamp");
-    }
-
-    public static LayerDefinition createBodyLayer() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        root.addOrReplaceChild("brackets", CubeListBuilder.create()
-                .texOffs(32, 0).addBox(-6.0F, -8.0F, -3.0F, 2.0F, 8.0F, 6.0F)
-                .texOffs(32, 14).addBox(4.0F, -8.0F, -3.0F, 2.0F, 8.0F, 6.0F), PartPose.ZERO);
-        root.addOrReplaceChild("lamp", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4.0F, -5.0F, -4.0F, 8.0F, 10.0F, 8.0F), PartPose.ZERO);
-        return LayerDefinition.create(mesh, 64, 32);
     }
 
     @Override
@@ -80,20 +55,22 @@ public class SpotlightRenderer implements BlockEntityRenderer<SpotlightBlockEnti
         poseStack.translate(0.5D, 0.5D, 0.5D);
         poseStack.mulPose(mount);
         poseStack.translate(-0.5D, -0.5D, -0.5D);
+        BlockState state = spotlight.getBlockState();
+        ModelBlockRenderer renderer = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
+        VertexConsumer cutout = buffer.getBuffer(RenderType.cutout());
         poseStack.pushPose();
         poseStack.translate(0.5D, YAW_PIVOT, 0.5D);
         poseStack.mulPose(Axis.YP.rotation(yaw));
         poseStack.pushPose();
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-        this.brackets.render(poseStack, buffer.getBuffer(RenderType.entityCutout(TEXTURE)), packedLight, packedOverlay);
+        poseStack.translate(-0.5D, -YAW_PIVOT, -0.5D);
+        renderer.renderModel(poseStack.last(), cutout, state, ExtraModels.get(ExtraModels.SPOTLIGHT_BRACKET), 1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         poseStack.translate(0.0D, LAMP_PIVOT, 0.0D);
         poseStack.mulPose(Axis.XP.rotation(pitch));
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-        this.lamp.render(poseStack, buffer.getBuffer(RenderType.entityCutout(TEXTURE)), packedLight, packedOverlay);
-        this.lamp.render(poseStack, buffer.getBuffer(GLOW), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFF000000 | color);
-        poseStack.popPose();
+        poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+        poseStack.translate(-0.5D, -YAW_PIVOT - LAMP_PIVOT, -0.5D);
+        renderer.renderModel(poseStack.last(), cutout, state, ExtraModels.get(ExtraModels.SPOTLIGHT_LAMP), 1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
+        renderer.renderModel(poseStack.last(), cutout, state, ExtraModels.get(ExtraModels.SPOTLIGHT_GLOW), ((color >> 16) & 0xFF) / 255.0F, ((color >> 8) & 0xFF) / 255.0F, (color & 0xFF) / 255.0F, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
 
         renderBeam(spotlight, partialTick, yaw, pitch, color, mount, poseStack, buffer);

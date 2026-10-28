@@ -41,12 +41,15 @@ public class WindmillBearingBlockEntity extends BlockEntity {
     private static final float SPIN_UP = 0.015F;
     private static final float BRAKE = 0.04F;
     private static final float CRAWL = 0.4F;
+    private static final float GEAR_CYCLE = 15840.0F;
 
     private final List<BlockPos> sails = new ArrayList<>();
     private boolean running;
     private boolean stopping;
     private float angle;
     private float previousAngle;
+    private float gearAngle;
+    private float previousGearAngle;
     private boolean settled;
     private float baseSpeed;
     private float speed = -1.0F;
@@ -57,6 +60,7 @@ public class WindmillBearingBlockEntity extends BlockEntity {
 
     public static void tick(Level level, BlockPos pos, BlockState state, WindmillBearingBlockEntity bearing) {
         bearing.previousAngle = bearing.angle;
+        bearing.previousGearAngle = bearing.gearAngle;
         if (!bearing.running || bearing.settled) {
             return;
         }
@@ -68,6 +72,11 @@ public class WindmillBearingBlockEntity extends BlockEntity {
         }
         float target = bearing.stopping ? CRAWL : bearing.targetSpeed();
         bearing.speed += (target - bearing.speed) * (bearing.stopping ? BRAKE : SPIN_UP);
+        bearing.gearAngle += bearing.speed;
+        if (bearing.gearAngle >= GEAR_CYCLE) {
+            bearing.gearAngle -= GEAR_CYCLE;
+            bearing.previousGearAngle -= GEAR_CYCLE;
+        }
         float next = bearing.angle + bearing.speed;
         if (bearing.stopping && bearing.speed < CRAWL + 0.05F && Math.floor(next / 90.0F) > Math.floor(bearing.angle / 90.0F)) {
             bearing.angle = (float) (Math.floor(next / 90.0F) * 90.0F);
@@ -264,6 +273,10 @@ public class WindmillBearingBlockEntity extends BlockEntity {
 
     public float getAngle(float partialTick) {
         return previousAngle + (angle - previousAngle) * partialTick;
+    }
+
+    public float getGearAngle(float partialTick) {
+        return previousGearAngle + (gearAngle - previousGearAngle) * partialTick;
     }
 
     public List<BlockPos> getSails() {

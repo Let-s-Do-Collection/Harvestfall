@@ -51,6 +51,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.satisfy.harvestfall.core.entity.ai.HarrowerAlarmGoal;
+import net.satisfy.harvestfall.core.entity.ai.HarrowerPressButtonGoal;
 import net.satisfy.harvestfall.core.entity.ai.HarrowerRoadWalkGoal;
 import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.minecraft.world.entity.monster.Monster;
@@ -76,7 +77,6 @@ public class Harrower extends AbstractVillager {
     private static final EntityDataAccessor<Integer> COWER = SynchedEntityData.defineId(Harrower.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TICKET_SELLER = SynchedEntityData.defineId(Harrower.class, EntityDataSerializers.BOOLEAN);
 
-    public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState hornAnimationState = new AnimationState();
 
     private int hornTicks;
@@ -84,6 +84,8 @@ public class Harrower extends AbstractVillager {
     private int squadDelay = -1;
     @Nullable
     private UUID alarmTarget;
+    @Nullable
+    private UUID buttonTarget;
     @Nullable
     private BlockPos home;
 
@@ -105,6 +107,7 @@ public class Harrower extends AbstractVillager {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
         this.goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
+        this.goalSelector.addGoal(1, new HarrowerPressButtonGoal(this));
         this.goalSelector.addGoal(2, new HarrowerAlarmGoal(this));
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 8.0F, 0.6D, 0.75D, HarvestBrawlStars::isUndead));
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 10.0F, 0.6D, 0.75D, entity -> !this.isTicketSeller() && entity instanceof Player player && !player.isCreative() && !player.isSpectator() && !isDisguised(player)));
@@ -183,7 +186,8 @@ public class Harrower extends AbstractVillager {
     }
 
     public boolean canSoundAlarm() {
-        return !this.isTicketSeller() && PlatformHelper.isHarrowerAlarmEnabled() && this.alarmCooldown <= 0 && !isBlowingHorn() && this.squadDelay < 0;
+        return !this.isTicketSeller() && PlatformHelper.isHarrowerAlarmEnabled() && this.alarmCooldown <= 0 && !isBlowingHorn() && this.squadDelay < 0
+                && !(this.level() instanceof ServerLevel serverLevel && RaiderSpawner.hasEnoughHelp(serverLevel, this.blockPosition()));
     }
 
     public void soundAlarm(LivingEntity target) {
@@ -194,15 +198,54 @@ public class Harrower extends AbstractVillager {
             this.setTradingPlayer(null);
         }
         this.alarmTarget = target.getUUID();
-        this.alarmCooldown = PlatformHelper.getHarrowerAlarmCooldown();
+        this.buttonTarget = null;
+        this.alarmCooldown = DifficultyScale.duration(this.level(), PlatformHelper.getHarrowerAlarmCooldown(), 1.5D, 0.7D);
         this.getNavigation().stop();
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOAT_HORN));
         this.entityData.set(BLOWING, true);
     }
 
+    public void raiseAlarm(LivingEntity target) {
+        if (!canSoundAlarm()) {
+            return;
+        }
+        if (HarrowerPressButtonGoal.findButton(this) == null) {
+            soundAlarm(target);
+            return;
+        }
+        if (isTrading()) {
+            this.setTradingPlayer(null);
+        }
+        this.buttonTarget = target.getUUID();
+    }
+
+    @Nullable
+    public LivingEntity getButtonTarget() {
+        if (this.buttonTarget != null && this.level() instanceof ServerLevel serverLevel && serverLevel.getEntity(this.buttonTarget) instanceof LivingEntity living && living.isAlive()) {
+            return living;
+        }
+        this.buttonTarget = null;
+        return null;
+    }
+
+    public void onButtonPressed() {
+        this.buttonTarget = null;
+        this.alarmCooldown = DifficultyScale.duration(this.level(), PlatformHelper.getHarrowerAlarmCooldown(), 1.5D, 0.7D);
+    }
+
     public void setHome(BlockPos pos) {
         this.home = pos.immutable();
         this.restrictTo(this.home, HOME_RADIUS);
+    }
+
+    @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        return this.isDeadOrDying() ? animStep : super.tickHeadTurn(yRot, animStep);
+    }
+
+    @Override
+    protected void tickDeath() {
+        HumanoidDeath.tick(this);
     }
 
     @Override
@@ -212,7 +255,6 @@ public class Harrower extends AbstractVillager {
             this.hornTicks++;
         }
         if (this.level().isClientSide()) {
-            this.idleAnimationState.animateWhen(!isBlowingHorn() && !this.walkAnimation.isMoving(), this.tickCount);
             this.hornAnimationState.animateWhen(isBlowingHorn(), this.tickCount);
             return;
         }
@@ -266,7 +308,7 @@ public class Harrower extends AbstractVillager {
             if (!this.level().isClientSide()) {
                 this.playSound(SoundEvents.VINDICATOR_AMBIENT, 1.0F, this.getVoicePitch());
                 if (!player.isCreative()) {
-                    soundAlarm(player);
+                    raiseAlarm(player);
                 }
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide());
@@ -285,8 +327,8 @@ public class Harrower extends AbstractVillager {
         }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide() && this.isAlive()) {
-            if (source.getEntity() instanceof Player player && !player.isCreative() && canSoundAlarm()) {
-                soundAlarm(player);
+            if (source.getEntity() instanceof LivingEntity attacker && attacker != this && !(attacker instanceof Player player && (player.isCreative() || player.isSpectator())) && canSoundAlarm()) {
+                raiseAlarm(attacker);
             } else if (!isBlowingHorn()) {
                 if (isTrading()) {
                     this.setTradingPlayer(null);
@@ -326,7 +368,7 @@ public class Harrower extends AbstractVillager {
             }
             case MASON -> {
                 int bricks = 12 + this.random.nextInt(13);
-                offers.add(sell(ObjectRegistry.CELLAR_BRICKS.get(), 3 + (bricks - 12) / 4, bricks, 12));
+                offers.add(sell(ObjectRegistry.DUSTCLAY_BRICKS.get(), 3 + (bricks - 12) / 4, bricks, 12));
                 offers.add(sell(ObjectRegistry.CALICHE_BRICKS.get(), 1, 8, 16));
                 offers.add(sell(ObjectRegistry.PARCHED_SHINGLES.get(), 1, 8, 16));
                 offers.add(sellRunestone(ObjectRegistry.SUNDERING_RUNESTONE.get(), 1 + this.random.nextInt(3), 12));

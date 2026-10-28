@@ -1,0 +1,6 @@
+{
+  "parent": "harvestfall:block/terminal",
+  "textures": {
+    "0": "harvestfall:block/terminal_front_on"
+  }
+}

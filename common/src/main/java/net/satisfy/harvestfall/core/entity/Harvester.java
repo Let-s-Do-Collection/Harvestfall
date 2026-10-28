@@ -36,6 +36,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -68,8 +69,7 @@ public class Harvester extends Monster {
     public static final byte ACTION_ATTACK = 2;
     public static final byte ACTION_CRITICAL = 3;
     public static final byte ACTION_KICK = 4;
-    public static final int DEATH_LENGTH = 60;
-    private static final int DEATH_IMPACT = 42;
+    private static final int DEATH_REST = 18;
     private static final EntityDimensions REMAINS_DIMENSIONS = EntityDimensions.scalable(1.4F, 1.7F);
 
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(Harvester.class, EntityDataSerializers.BYTE);
@@ -86,7 +86,6 @@ public class Harvester extends Monster {
             new RepairStep(ObjectRegistry.RUSTY_PLATES::get, 4),
             new RepairStep(() -> ObjectRegistry.TRANSFORMER.get().asItem(), 1));
 
-    public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState harvestAnimationState = new AnimationState();
     public final AnimationState attackAnimationState = new AnimationState();
     public final AnimationState criticalAnimationState = new AnimationState();
@@ -190,7 +189,10 @@ public class Harvester extends Monster {
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
         this.fieldBound = isField(this.blockPosition());
-        this.aggressive = this.random.nextFloat() < PlatformHelper.getHarvesterAggressiveChance();
+        this.aggressive = this.random.nextFloat() < DifficultyScale.chance(this.level(), PlatformHelper.getHarvesterAggressiveChance());
+        if (this.aggressive) {
+            DifficultyScale.toughen(this);
+        }
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
@@ -274,7 +276,7 @@ public class Harvester extends Monster {
     @Override
     protected @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
         if (!isRemains()) {
-            return super.mobInteract(player, hand);
+            return canChargeArrow(player, player.getItemInHand(hand)) ? chargeArrow(player, hand) : super.mobInteract(player, hand);
         }
         RepairStep step = getRepairStep();
         ItemStack stack = player.getItemInHand(hand);
@@ -293,6 +295,25 @@ public class Harvester extends Monster {
         return InteractionResult.sidedSuccess(this.level().isClientSide());
     }
 
+    public boolean canChargeArrow(Player player, ItemStack stack) {
+        return stack.is(Items.ARROW) && isCompanion() && !isWaking() && getCompanionTicks() > PlatformHelper.getHarvesterArrowChargeCost() && ownerId != null && ownerId.equals(player.getUUID());
+    }
+
+    private InteractionResult chargeArrow(Player player, InteractionHand hand) {
+        if (this.level() instanceof ServerLevel serverLevel) {
+            player.getItemInHand(hand).consume(1, player);
+            ItemStack charged = new ItemStack(ObjectRegistry.SHOCKED_ARROW.get());
+            if (!player.getInventory().add(charged)) {
+                player.drop(charged, false);
+            }
+            this.entityData.set(COMPANION_TICKS, getCompanionTicks() - PlatformHelper.getHarvesterArrowChargeCost());
+            Vec3 at = player.getEyePosition().add(this.position().add(0.0D, this.getBbHeight() * 0.6D, 0.0D)).scale(0.5D);
+            serverLevel.sendParticles(ParticleTypeRegistry.ELECTRIC_SPARK.get(), at.x, at.y, at.z, 14, 0.2D, 0.2D, 0.2D, 0.15D);
+            serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.NEUTRAL, 0.25F, 1.8F + this.random.nextFloat() * 0.2F);
+        }
+        return InteractionResult.sidedSuccess(this.level().isClientSide());
+    }
+
     private void awaken(ServerLevel level, Player player) {
         setRemains(false);
         this.setNoAi(true);
@@ -303,7 +324,7 @@ public class Harvester extends Monster {
         this.entityData.set(COMPANION_TICKS, PlatformHelper.getHarvesterCompanionDuration());
         this.setHealth(this.getMaxHealth());
         this.setTarget(null);
-        level.sendParticles(ParticleTypeRegistry.GOLDEN_SPARK.get(), this.getX(), this.getY() + 1.2D, this.getZ(), 30, 0.6D, 0.6D, 0.6D, 0.2D);
+        level.sendParticles(ParticleTypeRegistry.ELECTRIC_SPARK.get(), this.getX(), this.getY() + 1.2D, this.getZ(), 30, 0.6D, 0.6D, 0.6D, 0.2D);
         level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ANVIL_USE, SoundSource.NEUTRAL, 0.8F, 0.7F);
         level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEventRegistry.HARVESTER_AMBIENT.get(), SoundSource.NEUTRAL, 1.2F, 1.0F);
     }
@@ -364,11 +385,9 @@ public class Harvester extends Monster {
         this.eyeGlow = 1.0F;
         if (this.isDeadOrDying()) {
             this.deathAnimationState.startIfStopped(this.tickCount);
-            this.idleAnimationState.stop();
             return;
         }
         byte action = getAction();
-        this.idleAnimationState.animateWhen(action == ACTION_NONE && !this.walkAnimation.isMoving(), this.tickCount);
         this.harvestAnimationState.animateWhen(action == ACTION_HARVEST, this.tickCount);
         this.attackAnimationState.animateWhen(action == ACTION_ATTACK, this.tickCount);
         this.criticalAnimationState.animateWhen(action == ACTION_CRITICAL, this.tickCount);
@@ -439,7 +458,7 @@ public class Harvester extends Monster {
             double x = this.getX() + (this.random.nextDouble() - 0.5D) * this.getBbWidth();
             double y = this.getY() + height + this.random.nextDouble() * 0.3D;
             double z = this.getZ() + (this.random.nextDouble() - 0.5D) * this.getBbWidth();
-            this.level().addParticle(ParticleTypeRegistry.GOLDEN_SPARK.get(), x, y, z, (this.random.nextDouble() - 0.5D) * 0.15D, 0.12D + this.random.nextDouble() * 0.15D, (this.random.nextDouble() - 0.5D) * 0.15D);
+            this.level().addParticle(ParticleTypeRegistry.ELECTRIC_SPARK.get(), x, y, z, (this.random.nextDouble() - 0.5D) * 0.15D, 0.12D + this.random.nextDouble() * 0.15D, (this.random.nextDouble() - 0.5D) * 0.15D);
         }
     }
 
@@ -475,7 +494,7 @@ public class Harvester extends Monster {
     }
 
     private void hitBurst(ServerLevel level, Vec3 at) {
-        level.sendParticles(ParticleTypeRegistry.GOLDEN_SPARK.get(), at.x, at.y, at.z, 10 + this.random.nextInt(6), 0.12D, 0.12D, 0.12D, 0.15D);
+        level.sendParticles(ParticleTypeRegistry.ELECTRIC_SPARK.get(), at.x, at.y, at.z, 10 + this.random.nextInt(6), 0.12D, 0.12D, 0.12D, 0.15D);
         level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 8, 0.12D, 0.12D, 0.12D, 0.02D);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 2, 0.08D, 0.08D, 0.08D, 0.01D);
     }
@@ -486,24 +505,42 @@ public class Harvester extends Monster {
         this.walkAnimation.update(speed, 0.2F);
     }
 
+    public DeathStyle getDeathStyle() {
+        DeathStyle[] styles = DeathStyle.values();
+        return styles[Math.floorMod(this.getUUID().getLeastSignificantBits(), styles.length)];
+    }
+
+    @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        return this.isDeadOrDying() ? animStep : super.tickHeadTurn(yRot, animStep);
+    }
+
     @Override
     protected void tickDeath() {
         this.deathTime++;
+        DeathStyle style = getDeathStyle();
         if (this.level().isClientSide()) {
-            if (this.deathTime < DEATH_IMPACT && this.random.nextInt(3) == 0) {
+            if (this.deathTime < style.impact && this.random.nextInt(style == DeathStyle.OVERLOAD ? 1 : 3) == 0) {
                 sparks(1 + this.deathTime / 12, 0.6D + this.random.nextDouble() * 1.2D);
-            } else if (this.deathTime == DEATH_IMPACT) {
+            } else if (this.deathTime == style.impact) {
                 sparks(70, 0.5D);
                 sparks(30, 1.4D);
-            } else if (this.deathTime > DEATH_IMPACT) {
+            } else if (this.deathTime > style.impact) {
                 sparks(2, 0.3D);
             }
             return;
         }
-        if (this.deathTime == DEATH_IMPACT) {
+        if (style == DeathStyle.POWER_DOWN && this.deathTime == 2) {
+            this.playSound(SoundEvents.BEACON_DEACTIVATE, 1.0F, 0.7F);
+        } else if (style == DeathStyle.OVERLOAD && this.deathTime % 4 == 1 && this.deathTime < style.impact - 10) {
+            this.playSound(SoundEvents.REDSTONE_TORCH_BURNOUT, 0.8F, 0.8F + this.random.nextFloat() * 0.6F);
+        } else if (style == DeathStyle.BUCKLE && this.deathTime == 2) {
+            this.playSound(SoundEvents.CHAIN_BREAK, 1.2F, 0.6F);
+        }
+        if (this.deathTime == style.impact) {
             this.playSound(SoundEvents.IRON_GOLEM_DAMAGE, 1.2F, 1.2F);
         }
-        if (this.deathTime >= DEATH_LENGTH && !this.isRemoved()) {
+        if (this.deathTime >= style.impact + DEATH_REST && !this.isRemoved()) {
             if (this.level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.5D, this.getZ(), 20, 0.6D, 0.4D, 0.6D, 0.02D);
             }
@@ -603,5 +640,15 @@ public class Harvester extends Monster {
     }
 
     public record RepairStep(Supplier<Item> item, int count) {
+    }
+
+    public enum DeathStyle {
+        SIT(42), POWER_DOWN(32), OVERLOAD(28), BUCKLE(22);
+
+        public final int impact;
+
+        DeathStyle(int impact) {
+            this.impact = impact;
+        }
     }
 }

@@ -1,12 +1,14 @@
 {
-  "parent": "minecraft:block/block",
   "credit": "Made by Satisfy",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "harvestfall:block/spotlight",
-    "particle": "harvestfall:block/spotlight"
+    "0": "harvestfall:block/spotlight_side",
+    "1": "harvestfall:block/spotlight_base",
+    "particle": "harvestfall:block/spotlight_base"
   },
   "elements": [
     {
+      "name": "cube",
       "from": [
         2,
         0,
@@ -17,51 +19,42 @@
         2,
         14
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          2,
-          0,
-          2
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
             0,
-            0,
             12,
-            2
+            12,
+            14
           ],
-          "texture": "#all"
+          "texture": "#1"
         },
         "east": {
           "uv": [
             0,
-            0,
             12,
-            2
+            12,
+            14
           ],
-          "texture": "#all"
+          "texture": "#1"
         },
         "south": {
           "uv": [
             0,
-            0,
             12,
-            2
+            12,
+            14
           ],
-          "texture": "#all"
+          "texture": "#1"
         },
         "west": {
           "uv": [
             0,
-            0,
             12,
-            2
+            12,
+            14
           ],
-          "texture": "#all"
+          "texture": "#1"
         },
         "up": {
           "uv": [
@@ -70,7 +63,7 @@
             12,
             12
           ],
-          "texture": "#all"
+          "texture": "#1"
         },
         "down": {
           "uv": [
@@ -79,7 +72,7 @@
             12,
             12
           ],
-          "texture": "#all"
+          "texture": "#1"
         }
       }
     }

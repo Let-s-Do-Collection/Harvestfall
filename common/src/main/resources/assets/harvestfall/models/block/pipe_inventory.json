@@ -1,0 +1,79 @@
+{
+	"format_version": "26.3",
+	"credit": "Made by Berksire",
+	"textures": {
+		"1": "harvestfall:block/pipe_flange",
+		"particle": "harvestfall:block/pipe",
+		"pipe": "harvestfall:block/pipe"
+	},
+	"elements": [
+		{
+			"from": [4, 4, 2],
+			"to": [12, 12, 14],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 0, -2]},
+			"faces": {
+				"east": {"uv": [0, 2, 8, 14], "rotation": 90, "texture": "#pipe"},
+				"west": {"uv": [0, 2, 8, 14], "rotation": 90, "texture": "#pipe"},
+				"up": {"uv": [0, 2, 8, 14], "texture": "#pipe"},
+				"down": {"uv": [0, 2, 8, 14], "texture": "#pipe"}
+			}
+		},
+		{
+			"from": [3, 3, 0],
+			"to": [13, 13, 2],
+			"rotation": {"angle": 0, "axis": "y", "origin": [3, 3, 0]},
+			"faces": {
+				"north": {"uv": [3, 2, 13, 12], "texture": "#1"},
+				"east": {"uv": [13, 12, 3, 14], "rotation": 90, "texture": "#1"},
+				"south": {"uv": [3, 2, 13, 12], "texture": "#1"},
+				"west": {"uv": [3, 14, 13, 12], "rotation": 90, "texture": "#1"},
+				"up": {"uv": [3, 12, 13, 14], "texture": "#1"},
+				"down": {"uv": [13, 14, 3, 12], "texture": "#1"}
+			}
+		},
+		{
+			"from": [3, 3, 14],
+			"to": [13, 13, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [3, 3, 14]},
+			"faces": {
+				"north": {"uv": [3, 2, 13, 12], "texture": "#1"},
+				"east": {"uv": [3, 14, 13, 12], "rotation": 90, "texture": "#1"},
+				"south": {"uv": [3, 2, 13, 12], "texture": "#1"},
+				"west": {"uv": [3, 12, 13, 14], "rotation": 90, "texture": "#1"},
+				"up": {"uv": [3, 14, 13, 12], "texture": "#1"},
+				"down": {"uv": [13, 12, 3, 14], "texture": "#1"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [75, 45, 0],
+			"translation": [0, 2.5, 0],
+			"scale": [0.375, 0.375, 0.375]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [75, 45, 0],
+			"translation": [0, 2.5, 0],
+			"scale": [0.375, 0.375, 0.375]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 45, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, -135, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"ground": {
+			"translation": [0, 3, 0],
+			"scale": [0.25, 0.25, 0.25]
+		},
+		"gui": {
+			"rotation": [30, -135, 0],
+			"scale": [0.625, 0.625, 0.625]
+		},
+		"fixed": {
+			"scale": [0.5, 0.5, 0.5]
+		}
+	}
+}

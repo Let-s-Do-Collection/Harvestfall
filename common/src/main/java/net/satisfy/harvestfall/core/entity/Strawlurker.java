@@ -14,12 +14,20 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -34,7 +42,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.satisfy.harvestfall.client.sound.OccludedSounds;
 import net.satisfy.harvestfall.core.entity.ai.AnimationAttackGoal;
+import net.satisfy.harvestfall.core.entity.ai.BurningPanicGoal;
+import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.foundation.entity.ai.AttackAnimationMob;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
@@ -51,6 +62,7 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     public static final int ATTACK_HIT_TICK = 8;
     private static final int CRITICAL_HIT_DELAY = 20;
     public static final int JUMP_LENGTH = 30;
+    private static final float TORCH_BURN_SECONDS = 8.0F;
     private static final double CRITICAL_PUSH = 0.38D;
     private static final double LEAP_VELOCITY = 0.6D;
     private static final double AIR_DRAG = 0.91D;
@@ -60,7 +72,6 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
 
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(Strawlurker.class, EntityDataSerializers.BYTE);
 
-    public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState attackAnimationState = new AnimationState();
     public final AnimationState criticalAnimationState = new AnimationState();
     public final AnimationState jumpAnimationState = new AnimationState();
@@ -68,6 +79,7 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     private int jumpTicks;
     private boolean slammed;
     private int criticalDelay;
+    private int feintTicks;
     private static final float VANISH_HEALTH = 0.35F;
     private static final int VANISH_LENGTH = 120;
     private static final int VANISH_COOLDOWN = 600;
@@ -79,6 +91,12 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     public Strawlurker(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         this.xpReward = 6;
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        DifficultyScale.toughen(this);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
@@ -165,6 +183,7 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new BurningPanicGoal(this));
         this.goalSelector.addGoal(2, new AnimationAttackGoal(this, 1.15D, true, ATTACK_LENGTH, ATTACK_HIT_TICK) {
             @Override
             public boolean canUse() {
@@ -191,6 +210,7 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
                 return !Strawlurker.this.isVanished() && super.canUse();
             }
         });
+        this.targetSelector.addGoal(HarvestBrawlStars.TARGET_PRIORITY, HarvestBrawlStars.brawlTargetGoal(this));
     }
 
     @Override
@@ -207,6 +227,53 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
         this.entityData.set(ACTION, action);
     }
 
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == AnimationAttackGoal.FEINT_EVENT) {
+            this.feintTicks = AnimationAttackGoal.FEINT_TICKS;
+            OccludedSounds.play(this, SoundEventRegistry.RAIDER_LAUGH.get(), SoundSource.HOSTILE, 1.0F, 0.45F + this.random.nextFloat() * 0.1F);
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
+
+    public float getFeint(float partialTick) {
+        if (this.feintTicks <= 0) {
+            return 0.0F;
+        }
+        float progress = 1.0F - Mth.clamp((this.feintTicks - partialTick) / AnimationAttackGoal.FEINT_TICKS, 0.0F, 1.0F);
+        return Mth.sin(progress * Mth.PI);
+    }
+
+    private static boolean isTorch(DamageSource source) {
+        if (source.getDirectEntity() instanceof ThrownTorch) {
+            return true;
+        }
+        if (!(source.getDirectEntity() instanceof LivingEntity attacker) || attacker != source.getEntity()) {
+            return false;
+        }
+        ItemStack held = attacker.getMainHandItem();
+        return held.is(ObjectRegistry.TORCH.get()) || held.is(Items.TORCH) || held.is(Items.SOUL_TORCH);
+    }
+
+    @Override
+    protected @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!stack.is(Items.FLINT_AND_STEEL) && !stack.is(Items.FIRE_CHARGE)) {
+            return super.mobInteract(player, hand);
+        }
+        if (!this.level().isClientSide()) {
+            this.igniteForSeconds(TORCH_BURN_SECONDS);
+            this.playSound(stack.is(Items.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE, 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
+            if (stack.is(Items.FLINT_AND_STEEL)) {
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            } else {
+                stack.consume(1, player);
+            }
+        }
+        return InteractionResult.sidedSuccess(this.level().isClientSide());
+    }
+
     public boolean isJumping() {
         return getAction() == ACTION_JUMP;
     }
@@ -221,8 +288,10 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
+            if (this.feintTicks > 0) {
+                this.feintTicks--;
+            }
             byte action = getAction();
-            this.idleAnimationState.animateWhen(action == ACTION_NONE && !this.walkAnimation.isMoving(), this.tickCount);
             this.attackAnimationState.animateWhen(action == ACTION_ATTACK, this.tickCount);
             this.criticalAnimationState.animateWhen(action == ACTION_CRITICAL, this.tickCount);
             this.jumpAnimationState.animateWhen(action == ACTION_JUMP, this.tickCount);
@@ -270,11 +339,16 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     @Override
     public void setAttacking(boolean attacking) {
         byte action = getAction();
-        if (isJumping()) {
+        if (isJumping() || attacking && this.isOnFire()) {
             return;
         }
         if (attacking && action == ACTION_NONE) {
-            setAction(this.random.nextFloat() < PlatformHelper.getStrawlurkerCriticalChance() ? ACTION_CRITICAL : ACTION_ATTACK);
+            float chance = DifficultyScale.chance(this.level(), PlatformHelper.getStrawlurkerCriticalChance());
+            LivingEntity target = this.getTarget();
+            if (target != null && target.isBlocking()) {
+                chance = Math.min(1.0F, chance + 0.35F);
+            }
+            setAction(this.random.nextFloat() < chance ? ACTION_CRITICAL : ACTION_ATTACK);
         } else if (!attacking && action != ACTION_NONE) {
             setAction(ACTION_NONE);
         }
@@ -327,6 +401,9 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
             return false;
         }
         boolean hurt = super.hurt(source, amount);
+        if (hurt && !this.level().isClientSide() && isTorch(source)) {
+            this.igniteForSeconds(TORCH_BURN_SECONDS);
+        }
         if (hurt && !this.level().isClientSide() && this.isAlive() && vanishTicks == 0 && vanishCooldown <= 0 && this.getHealth() <= this.getMaxHealth() * VANISH_HEALTH) {
             vanish(source.getEntity() instanceof LivingEntity attacker ? attacker : getTarget());
         }
@@ -348,7 +425,7 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     private void vanish(@Nullable LivingEntity attacker) {
         vanishTarget = attacker;
         vanishTicks = VANISH_LENGTH;
-        vanishCooldown = VANISH_COOLDOWN;
+        vanishCooldown = DifficultyScale.duration(this.level(), VANISH_COOLDOWN, 1.5D, 0.7D);
         criticalDelay = 0;
         setAction(ACTION_NONE);
         stealthBurst();

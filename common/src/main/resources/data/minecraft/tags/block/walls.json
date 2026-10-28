@@ -5,9 +5,10 @@
     "harvestfall:caliche_brick_wall",
     "harvestfall:mossy_caliche_brick_wall",
     "harvestfall:mossy_cobbled_caliche_wall",
-    "harvestfall:cellar_brick_wall",
-    "harvestfall:polished_cellar_brick_wall",
-    "harvestfall:locked_cellar_brick_wall",
-    "harvestfall:locked_polished_cellar_brick_wall"
+    "harvestfall:dustclay_brick_wall",
+    "harvestfall:caliche_rubble_wall",
+    "harvestfall:polished_dustclay_brick_wall",
+    "harvestfall:locked_dustclay_brick_wall",
+    "harvestfall:locked_polished_dustclay_brick_wall"
   ]
 }

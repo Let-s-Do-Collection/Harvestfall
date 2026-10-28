@@ -27,7 +27,7 @@ public class IronwardenChargeGoal extends Goal {
     private static final int STUN_DURATION = 30;
     private final Ironwarden mob;
     private int ticks;
-    private int cooldown;
+    private long nextUse;
     private boolean hit;
     private Vec3 direction = Vec3.ZERO;
 
@@ -38,8 +38,7 @@ public class IronwardenChargeGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (this.cooldown > 0) {
-            this.cooldown--;
+        if (this.mob.level().getGameTime() < this.nextUse) {
             return false;
         }
         LivingEntity target = this.mob.getTarget();
@@ -127,7 +126,7 @@ public class IronwardenChargeGoal extends Goal {
 
     @Override
     public void stop() {
-        this.cooldown = COOLDOWN;
+        this.nextUse = this.mob.level().getGameTime() + COOLDOWN;
         this.mob.setDeltaMovement(this.mob.getDeltaMovement().multiply(0.2D, 1.0D, 0.2D));
         if (this.mob.getAction() == Ironwarden.ACTION_CHARGE) {
             this.mob.setAction(Ironwarden.ACTION_NONE);

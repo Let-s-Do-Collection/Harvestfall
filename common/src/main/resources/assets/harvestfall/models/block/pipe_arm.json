@@ -1,9 +1,9 @@
 {
+  "format_version": "26.3",
   "credit": "Made by Berksire",
   "textures": {
-    "pipe": "harvestfall:block/pipe",
-    "elbow": "harvestfall:block/pipe_elbow",
-    "particle": "harvestfall:block/pipe"
+    "particle": "harvestfall:block/pipe",
+    "pipe": "harvestfall:block/pipe"
   },
   "elements": [
     {
@@ -56,10 +56,10 @@
         },
         "up": {
           "uv": [
-            8,
             0,
-            16,
-            8
+            4,
+            8,
+            12
           ],
           "texture": "#pipe",
           "cullface": "up"

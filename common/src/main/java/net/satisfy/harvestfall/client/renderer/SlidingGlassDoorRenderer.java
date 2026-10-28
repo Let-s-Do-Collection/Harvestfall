@@ -13,7 +13,7 @@ import net.satisfy.harvestfall.core.block.SlidingGlassDoorBlock;
 import net.satisfy.harvestfall.core.block.entity.SlidingGlassDoorBlockEntity;
 
 public class SlidingGlassDoorRenderer implements BlockEntityRenderer<SlidingGlassDoorBlockEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Harvestfall.MOD_ID, "textures/block/sliding_glass_door_panel.png");
+    private static final ResourceLocation TEXTURE = Harvestfall.identifier("textures/entity/sliding_glass_door.png");
     private static final float PANEL_WIDTH = 1.5F;
     private static final float SLIDE = 1.0F;
     private static final float HEIGHT = 3.0F;

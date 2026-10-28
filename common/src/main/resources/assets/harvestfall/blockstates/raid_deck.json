@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestfall:block/raid_deck",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "harvestfall:block/raid_deck",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "harvestfall:block/raid_deck"
+    },
+    "facing=west": {
+      "model": "harvestfall:block/raid_deck",
+      "y": 90
+    }
+  }
+}

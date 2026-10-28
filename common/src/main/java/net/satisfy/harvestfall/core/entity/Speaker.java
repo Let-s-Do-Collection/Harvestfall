@@ -46,7 +46,7 @@ public class Speaker extends Mob implements Enemy {
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 12.0D)
+                .add(Attributes.MAX_HEALTH, PlatformHelper.getSpeakerHealth())
                 .add(Attributes.MOVEMENT_SPEED, 0.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
                 .add(Attributes.FOLLOW_RANGE, RANGE);
@@ -89,7 +89,7 @@ public class Speaker extends Mob implements Enemy {
         }
         level.playSound(null, this.blockPosition(), SoundEventRegistry.SPEAKER_BASS.get(), SoundSource.HOSTILE, 1.5F, 0.9F + this.random.nextFloat() * 0.2F);
         DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BASS_WAVE), this);
-        if (target.hurt(source, PlatformHelper.getBigCheeseSpeakerDamage())) {
+        if (target.hurt(source, PlatformHelper.getBigCheeseSpeakerDamage() * DifficultyScale.pick(level, 0.75F, 1.0F, 1.25F))) {
             target.knockback(KNOCKBACK, this.getX() - target.getX(), this.getZ() - target.getZ());
             target.hurtMarked = true;
         }
@@ -103,7 +103,7 @@ public class Speaker extends Mob implements Enemy {
         }
         float progress = this.deathTime / (float) DEATH_TICKS;
         if (this.deathTime % Math.max(1, 4 - this.deathTime / 10) == 0) {
-            level.playSound(null, this.blockPosition(), SoundEventRegistry.SPEAKER_BASS.get(), SoundSource.HOSTILE, 0.6F, 0.6F + progress * 1.4F);
+            level.playSound(null, this.blockPosition(), SoundEventRegistry.BIG_CHEESE_RAVE_STAB.get(), SoundSource.HOSTILE, 0.8F, 0.6F + progress * 1.4F);
             level.sendParticles(ParticleTypes.NOTE, this.getX(), this.getY(1.0D) + 0.3D, this.getZ(), 0, this.random.nextInt(25) / 24.0D, 0.0D, 0.0D, 1.0D);
         }
         if (this.deathTime >= DEATH_TICKS) {
@@ -113,7 +113,7 @@ public class Speaker extends Mob implements Enemy {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.NOTE_BLOCK.defaultBlockState()), this.getX(), this.getY(0.5D), this.getZ(), 50, 0.5D, 0.9D, 0.5D, 0.15D);
             level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY(0.5D), this.getZ(), 20, 0.4D, 0.6D, 0.4D, 0.05D);
             level.playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 0.6F, 1.8F);
-            level.playSound(null, this.blockPosition(), SoundEventRegistry.SPEAKER_BASS.get(), SoundSource.HOSTILE, 2.0F, 0.5F);
+            level.playSound(null, this.blockPosition(), SoundEventRegistry.BIG_CHEESE_RAVE_SPIN_DOWN.get(), SoundSource.HOSTILE, 2.0F, 1.8F);
             this.remove(RemovalReason.KILLED);
         }
     }

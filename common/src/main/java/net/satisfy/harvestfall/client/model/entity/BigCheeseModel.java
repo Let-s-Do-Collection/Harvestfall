@@ -30,6 +30,11 @@ public class BigCheeseModel extends HierarchicalModel<BigCheese> implements Head
     private static final float REST_BEATS = 0.75F;
     private static final float SNAP = 0.3F;
     private static final int MOVES = 7;
+    private static final float GROUND = 24.0F;
+    private static final float KNEEL = 1.35F;
+    private static final float KNEEL_DROP = 9.0F;
+    private static final float LIE_LIFT = 4.2F;
+    private static final float SPIN_TURNS = 2.0F;
 
     private final ModelPart root;
     private final ModelPart waist;
@@ -96,6 +101,10 @@ public class BigCheeseModel extends HierarchicalModel<BigCheese> implements Head
     @Override
     public void setupAnim(@NotNull BigCheese entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
+        if (entity.deathTime > 0) {
+            lastDance(entity.deathTime + ageInTicks - entity.tickCount);
+            return;
+        }
         float beats = BigCheese.beats(entity.level().getGameTime(), ageInTicks - entity.tickCount);
         int segment = Mth.floor(beats / MOVE_BEATS);
         float into = beats - segment * MOVE_BEATS;
@@ -103,6 +112,70 @@ public class BigCheeseModel extends HierarchicalModel<BigCheese> implements Head
         this.pose.scale(envelope(into));
         apply(this.pose, beats, netHeadYaw, headPitch);
         spray(entity, ageInTicks, headPitch);
+    }
+
+    private void lastDance(float t) {
+        this.waist.y = GROUND;
+        this.body.y = 0.0F;
+        float hit = ease(t, 0.0F, 3.0F) * (1.0F - ease(t, 5.0F, 10.0F));
+        float spin = Mth.clamp((t - 8.0F) / (BigCheese.DEATH_SPIN_END - 8.0F), 0.0F, 1.0F);
+        float left = 1.0F - spin;
+        float spun = 1.0F - left * left * left;
+        float speed = spin > 0.0F && spin < 1.0F ? left * left : 0.0F;
+        float spinning = ease(t, 6.0F, 10.0F) * (1.0F - ease(t, BigCheese.DEATH_SPIN_END - 2.0F, BigCheese.DEATH_SPIN_END + 4.0F));
+        float kneel = ease(t, BigCheese.DEATH_SPIN_END, BigCheese.DEATH_POINT);
+        float point = ease(t, BigCheese.DEATH_POINT - 6.0F, BigCheese.DEATH_POINT + 2.0F);
+        float tremble = ease(t, BigCheese.DEATH_POINT + 2.0F, BigCheese.DEATH_POINT + 6.0F) * (1.0F - ease(t, BigCheese.DEATH_COLLAPSE - 2.0F, BigCheese.DEATH_COLLAPSE + 2.0F));
+        float sag = ease(t, BigCheese.DEATH_COLLAPSE - 10.0F, BigCheese.DEATH_COLLAPSE);
+        float fall = Mth.clamp((t - BigCheese.DEATH_COLLAPSE) / (BigCheese.DEATH_IMPACT - BigCheese.DEATH_COLLAPSE), 0.0F, 1.0F);
+        fall *= fall;
+        float bounce = Mth.sin(Mth.clamp((t - BigCheese.DEATH_IMPACT) / 6.0F, 0.0F, 1.0F) * Mth.PI) * 0.12F;
+        float rest = ease(t, BigCheese.DEATH_IMPACT, BigCheese.DEATH_IMPACT + 10.0F);
+
+        this.waist.yRot = SPIN_TURNS * Mth.TWO_PI * spun;
+        this.waist.zRot = Mth.sin(t * 0.6F) * 0.08F * spinning;
+        this.head.xRot = -0.6F * hit;
+        this.rightArm.xRot = -0.4F * hit;
+        this.leftArm.xRot = -0.4F * hit;
+        this.rightArm.zRot = 1.3F * hit + 1.4F * spinning * (1.0F - 0.6F * spin);
+        this.leftArm.zRot = -1.3F * hit - 1.4F * spinning * (1.0F - 0.6F * spin);
+        this.leftLeg.xRot = -0.5F * spinning * left;
+        this.rightLeg.zRot = 0.1F * spinning;
+        this.cape.xRot = 1.1F * speed * spinning + 0.25F * hit;
+
+        this.rightLeg.xRot = Mth.lerp(kneel, this.rightLeg.xRot, KNEEL);
+        this.leftLeg.xRot = Mth.lerp(kneel, this.leftLeg.xRot, -1.4F);
+        this.leftLeg.yRot = -0.15F * kneel;
+        this.body.y = KNEEL_DROP * kneel + Mth.sin(t * 1.7F) * 0.2F * tremble;
+
+        this.rightArm.xRot = Mth.lerp(point, this.rightArm.xRot, -2.7F) + Mth.sin(t * 2.9F) * 0.02F * tremble + 0.25F * sag;
+        this.rightArm.yRot = Mth.lerp(point, this.rightArm.yRot, -0.2F);
+        this.rightArm.zRot = Mth.lerp(point, this.rightArm.zRot, 0.4F) + Mth.sin(t * 3.1F) * 0.03F * tremble;
+        this.leftArm.xRot = Mth.lerp(point, this.leftArm.xRot, 0.15F);
+        this.leftArm.yRot = Mth.lerp(point, this.leftArm.yRot, 0.3F);
+        this.leftArm.zRot = Mth.lerp(point, this.leftArm.zRot, -0.75F);
+        this.head.xRot = Mth.lerp(point, this.head.xRot, -0.5F) + 0.2F * sag;
+        this.head.yRot = Mth.lerp(point, this.head.yRot, -0.35F);
+        this.head.zRot = Mth.sin(t * 2.3F) * 0.02F * tremble;
+
+        float tilt = Mth.lerp(fall, 0.1F * kneel, Mth.HALF_PI) - bounce;
+        this.waist.xRot = -0.35F * hit - tilt;
+        this.waist.y -= LIE_LIFT * Mth.sin(tilt) * fall;
+        this.body.y = Mth.lerp(fall, this.body.y, 0.0F);
+        this.rightLeg.xRot = Mth.lerp(fall, this.rightLeg.xRot, 0.1F);
+        this.leftLeg.xRot = Mth.lerp(fall, this.leftLeg.xRot, -0.3F);
+        this.rightArm.xRot = Mth.lerp(fall, this.rightArm.xRot, -2.9F);
+        this.rightArm.zRot = Mth.lerp(fall, this.rightArm.zRot, 0.5F) + bounce * 2.0F;
+        this.leftArm.xRot = Mth.lerp(fall, this.leftArm.xRot, 0.0F);
+        this.leftArm.yRot = Mth.lerp(fall, this.leftArm.yRot, 0.0F);
+        this.leftArm.zRot = Mth.lerp(fall, this.leftArm.zRot, -1.2F) - bounce * 2.0F;
+        this.head.xRot = Mth.lerp(rest, this.head.xRot, 0.1F);
+        this.head.yRot = Mth.lerp(rest, this.head.yRot, 0.7F);
+    }
+
+    private static float ease(float t, float from, float to) {
+        float x = Mth.clamp((t - from) / (to - from), 0.0F, 1.0F);
+        return x * x * (3.0F - 2.0F * x);
     }
 
     private void spray(BigCheese entity, float ageInTicks, float headPitch) {

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:mesquite_planks"
+    }
+  },
+  "result": {
+    "id": "harvestfall:water_trough",
+    "count": 2
+  }
+}

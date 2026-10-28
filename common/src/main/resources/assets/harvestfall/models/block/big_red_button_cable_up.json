@@ -1,0 +1,33 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "harvestfall:block/redstone_cable_dot",
+    "line": "harvestfall:block/redstone_cable_line0"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        10.5,
+        15.75
+      ],
+      "to": [
+        10,
+        16,
+        15.75
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            0,
+            6,
+            5.5
+          ],
+          "texture": "#line"
+        }
+      }
+    }
+  ]
+}

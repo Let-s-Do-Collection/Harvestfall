@@ -41,7 +41,7 @@ public final class TumbleweedSpawner {
         RandomSource random = level.getRandom();
         float yaw = windYaw(level);
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HarvestfallBiomeKeys.HARVESTFALL)) {
+            if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HarvestfallBiomeKeys.IS_HARVESTFALL)) {
                 continue;
             }
             boolean storm = DustStorm.isRaging(level);
@@ -63,7 +63,7 @@ public final class TumbleweedSpawner {
                 continue;
             }
             BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-            if (!level.getBiome(pos).is(HarvestfallBiomeKeys.HARVESTFALL) || !level.getFluidState(pos.below()).isEmpty() || !level.canSeeSky(pos)) {
+            if (!level.getBiome(pos).is(HarvestfallBiomeKeys.IS_HARVESTFALL) || !level.getFluidState(pos.below()).isEmpty() || !level.canSeeSky(pos)) {
                 continue;
             }
             Tumbleweed tumbleweed = EntityTypeRegistry.TUMBLEWEED.get().create(level);

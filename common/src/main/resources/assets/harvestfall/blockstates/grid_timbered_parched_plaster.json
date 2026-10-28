@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/grid_timbered_parched_plaster",
+        "weight": 1
+      }
+    ]
+  }
+}

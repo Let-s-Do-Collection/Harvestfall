@@ -2,6 +2,7 @@ package net.satisfy.harvestfall.core.entity;
 
 import net.minecraft.nbt.CompoundTag;
 import net.satisfy.harvestfall.client.sound.OccludedSounds;
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -55,7 +56,7 @@ public class Raver extends AbstractIllager {
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 24.0D)
+                .add(Attributes.MAX_HEALTH, PlatformHelper.getRaverHealth())
                 .add(Attributes.MOVEMENT_SPEED, 0.0D)
                 .add(Attributes.FOLLOW_RANGE, 16.0D);
     }
@@ -147,12 +148,12 @@ public class Raver extends AbstractIllager {
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
-        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurt(source, amount);
+        return (PlatformHelper.isRaverDamageEnabled() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) && super.hurt(source, amount);
     }
 
     @Override
     public boolean isPickable() {
-        return false;
+        return PlatformHelper.isRaverDamageEnabled();
     }
 
     @Override

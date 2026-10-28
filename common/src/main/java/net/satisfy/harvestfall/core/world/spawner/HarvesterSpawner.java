@@ -41,7 +41,7 @@ public final class HarvesterSpawner {
             return;
         }
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HarvestfallBiomeKeys.HARVESTFALL)) {
+            if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HarvestfallBiomeKeys.IS_HARVESTFALL)) {
                 continue;
             }
             RandomSource random = level.getRandom();
@@ -72,7 +72,7 @@ public final class HarvesterSpawner {
                 continue;
             }
             BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-            if (level.hasChunkAt(pos) && level.getBiome(pos).is(HarvestfallBiomeKeys.HARVESTFALL) && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) {
+            if (level.hasChunkAt(pos) && level.getBiome(pos).is(HarvestfallBiomeKeys.IS_HARVESTFALL) && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) {
                 return pos;
             }
         }

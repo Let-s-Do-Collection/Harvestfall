@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:diagonal_timbered_parched_plaster"
+      }
+    },
+    "has_parched_plaster": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:parched_plaster"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_parched_plaster"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:diagonal_timbered_parched_plaster"
+    ]
+  }
+}

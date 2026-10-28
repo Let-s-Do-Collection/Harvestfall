@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "harvestfall:mesquite_log",
+    "harvestfall:water_trough",
     "harvestfall:sliding_barn_door",
     "harvestfall:mesquite_wood",
     "harvestfall:stripped_mesquite_wood",
@@ -34,13 +35,15 @@
     "harvestfall:windmill_bearing",
     "harvestfall:windmill_sail",
     "harvestfall:hoedown_floor",
-    "harvestfall:cellar_door",
+    "harvestfall:iron_banded_door",
     "harvestfall:mailbox",
     "harvestfall:battered_banner",
     "harvestfall:battered_wall_banner",
     "harvestfall:mesquite_sign",
     "harvestfall:mesquite_wall_sign",
     "harvestfall:mesquite_hanging_sign",
-    "harvestfall:mesquite_wall_hanging_sign"
+    "harvestfall:mesquite_wall_hanging_sign",
+    "harvestfall:saddle_rack",
+    "harvestfall:settlers_bed"
   ]
 }

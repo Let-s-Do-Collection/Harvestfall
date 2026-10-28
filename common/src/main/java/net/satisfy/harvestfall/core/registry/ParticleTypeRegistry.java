@@ -10,7 +10,7 @@ import net.satisfy.harvestfall.Harvestfall;
 public class ParticleTypeRegistry {
     private static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(Harvestfall.MOD_ID, Registries.PARTICLE_TYPE);
 
-    public static final RegistrySupplier<SimpleParticleType> GOLDEN_SPARK = PARTICLE_TYPES.register("golden_spark", () -> new SimpleParticleType(false) {});
+    public static final RegistrySupplier<SimpleParticleType> ELECTRIC_SPARK = PARTICLE_TYPES.register("electric_spark", () -> new SimpleParticleType(false) {});
 
     public static final RegistrySupplier<SimpleParticleType> STRAW = PARTICLE_TYPES.register("straw", () -> new SimpleParticleType(false) {});
 

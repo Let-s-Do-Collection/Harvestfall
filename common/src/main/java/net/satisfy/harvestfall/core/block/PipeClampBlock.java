@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,13 +40,17 @@ public class PipeClampBlock extends Block {
     public static final DirectionProperty FACING = DirectionalBlock.FACING;
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
     public static final BooleanProperty PIPE = BooleanProperty.create("pipe");
-    private static final double[][] CLAMP = {{2, 2, 7, 4, 12, 9}, {2, 12, 6, 14, 16, 10}, {12, 2, 7, 14, 12, 9}, {1, 0, 1, 15, 2, 15}};
+    public static final BooleanProperty SUPPORTED = BooleanProperty.create("supported");
+    private static final double[][] CLAMP = {{2, 2, 7, 4, 12, 9}, {2, 12, 6, 14, 16, 10}, {12, 2, 7, 14, 12, 9}};
+    private static final double[][] BASE = {{1, 0, 1, 15, 2, 15}};
+    private static final double[][] FEET = {{0, 0, 6, 4, 2, 10}, {12, 0, 6, 16, 2, 10}, {4, 0, 7, 12, 2, 9}};
+    private static final double[][] FEET_X = {{0, 0, 6, 4, 2, 10}, {12, 0, 6, 16, 2, 10}, {4, 2, 7, 12, 4, 9}};
     private static final double[] PIPE_BOX = {4, 4, 0, 12, 12, 16};
     private final Map<BlockState, VoxelShape> shapes = new HashMap<>();
 
     public PipeClampBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(AXIS, Direction.Axis.Z).setValue(PIPE, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(AXIS, Direction.Axis.Z).setValue(PIPE, false).setValue(SUPPORTED, false));
         for (BlockState state : stateDefinition.getPossibleStates()) {
             Direction facing = state.getValue(FACING);
             Direction.Axis axis = state.getValue(AXIS);
@@ -54,6 +59,9 @@ public class PipeClampBlock extends Block {
             }
             VoxelShape shape = Shapes.empty();
             for (double[] box : CLAMP) {
+                shape = Shapes.or(shape, transform(box, facing, axis));
+            }
+            for (double[] box : state.getValue(SUPPORTED) ? (usesXModel(facing, axis) ? FEET_X : FEET) : BASE) {
                 shape = Shapes.or(shape, transform(box, facing, axis));
             }
             if (state.getValue(PIPE)) {
@@ -83,6 +91,10 @@ public class PipeClampBlock extends Block {
         return Block.box(min[0], min[1], min[2], max[0], max[1], max[2]);
     }
 
+    private static boolean usesXModel(Direction facing, Direction.Axis axis) {
+        return facing.getAxis().isVertical() ? axis == Direction.Axis.X : axis != Direction.Axis.Y;
+    }
+
     private static Direction.Axis third(Direction.Axis a, Direction.Axis b) {
         for (Direction.Axis axis : Direction.Axis.values()) {
             if (axis != a && axis != b) {
@@ -99,7 +111,7 @@ public class PipeClampBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, AXIS, PIPE);
+        builder.add(FACING, AXIS, PIPE, SUPPORTED);
     }
 
     @Override
@@ -113,7 +125,7 @@ public class PipeClampBlock extends Block {
         } else {
             axis = facing.getClockWise().getAxis();
         }
-        return defaultBlockState().setValue(FACING, facing).setValue(AXIS, axis);
+        return defaultBlockState().setValue(FACING, facing).setValue(AXIS, axis).setValue(SUPPORTED, isSupport(context.getLevel(), context.getClickedPos().relative(facing.getOpposite())));
     }
 
     @Override
@@ -128,6 +140,18 @@ public class PipeClampBlock extends Block {
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected @NotNull BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (direction == state.getValue(FACING).getOpposite()) {
+            return state.setValue(SUPPORTED, neighborState.getBlock() instanceof PipeSupportBlock);
+        }
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+    }
+
+    private static boolean isSupport(BlockGetter level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof PipeSupportBlock;
     }
 
     @Override

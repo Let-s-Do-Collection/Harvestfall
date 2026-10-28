@@ -1,213 +1,52 @@
 {
-  "parent": "block/block",
-  "textures": {
-    "0": "harvestfall:block/paper_stack",
-    "particle": "harvestfall:block/paper_stack"
-  },
-  "elements": [
-    {
-      "from": [
-        5.75,
-        0,
-        4
-      ],
-      "to": [
-        13.75,
-        12,
-        12
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            2,
-            2,
-            10,
-            14
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            2,
-            2,
-            10,
-            14
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            0,
-            2,
-            8,
-            14
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            0,
-            2,
-            8,
-            14
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            0,
-            2,
-            8,
-            10
-          ],
-          "texture": "#0"
-        }
-      }
-    },
-    {
-      "from": [
-        3.75,
-        0,
-        1
-      ],
-      "to": [
-        8.75,
-        8,
-        5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            3,
-            0,
-            8,
-            8
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            4,
-            0,
-            8,
-            8
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            5,
-            8
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            8
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            5,
-            4
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            0,
-            4,
-            5,
-            8
-          ],
-          "texture": "#0"
-        }
-      }
-    },
-    {
-      "from": [
-        1.75,
-        0,
-        3
-      ],
-      "to": [
-        13.75,
-        2,
-        15
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            4,
-            12,
-            6
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            0,
-            4,
-            12,
-            6
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            0,
-            4,
-            12,
-            6
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            0,
-            4,
-            12,
-            6
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            12,
-            12
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            12,
-            12
-          ],
-          "texture": "#0"
-        }
-      }
-    }
-  ]
+	"format_version": "26.3",
+	"credit": "Made by Satisfy",
+	"textures": {
+		"0": "harvestfall:block/paper_stack_side",
+		"2": "harvestfall:block/paper_stack_1_top",
+		"3": "harvestfall:block/paper_stack_2_top",
+		"4": "harvestfall:block/paper_stack_bottom",
+		"particle": "harvestfall:block/paper_stack_side"
+	},
+	"elements": [
+		{
+			"from": [5.75, 0, 4],
+			"to": [13.75, 12, 12],
+			"rotation": {"angle": 0, "axis": "y", "origin": [5.75, 0, 4]},
+			"faces": {
+				"north": {"uv": [2, 2, 10, 14], "texture": "#0"},
+				"east": {"uv": [3, 2, 11, 14], "texture": "#0"},
+				"south": {"uv": [0, 2, 8, 14], "texture": "#0"},
+				"west": {"uv": [0, 2, 8, 14], "texture": "#0"},
+				"up": {"uv": [9, 9, 1, 1], "texture": "#2"},
+				"down": {"uv": [4, 3, 12, 11], "texture": "#4"}
+			}
+		},
+		{
+			"from": [3.75, 0, 1],
+			"to": [8.75, 8, 5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [3.75, 0, 1]},
+			"faces": {
+				"north": {"uv": [0, 0, 5, 8], "texture": "#0"},
+				"east": {"uv": [0, 0, 4, 8], "texture": "#0"},
+				"south": {"uv": [0, 0, 5, 8], "texture": "#0"},
+				"west": {"uv": [0, 0, 4, 8], "texture": "#0"},
+				"up": {"uv": [11, 0, 16, 4], "texture": "#2"},
+				"down": {"uv": [2, 10, 7, 14], "texture": "#4"}
+			}
+		},
+		{
+			"from": [1.75, 0, 3],
+			"to": [13.75, 2, 15],
+			"rotation": {"angle": 0, "axis": "y", "origin": [1.75, 0, 3]},
+			"faces": {
+				"north": {"uv": [0, 4, 12, 6], "texture": "#0"},
+				"east": {"uv": [0, 12, 12, 14], "texture": "#0"},
+				"south": {"uv": [0, 4, 12, 6], "texture": "#0"},
+				"west": {"uv": [0, 4, 12, 6], "texture": "#0"},
+				"up": {"uv": [0, 12, 12, 0], "texture": "#3"},
+				"down": {"uv": [0, 0, 12, 12], "texture": "#4"}
+			}
+		}
+	]
 }

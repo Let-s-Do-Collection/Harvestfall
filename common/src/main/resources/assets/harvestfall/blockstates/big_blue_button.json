@@ -1,0 +1,238 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cable_up": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cable_down": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_down"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cable_left": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cable_right": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cable_up": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cable_down": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cable_left": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cable_right": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cable_up": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cable_down": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cable_left": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cable_right": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cable_up": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cable_down": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cable_left": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cable_right": "true"
+      },
+      "apply": {
+        "model": "harvestfall:block/big_blue_button_cable_right",
+        "y": 270
+      }
+    }
+  ]
+}

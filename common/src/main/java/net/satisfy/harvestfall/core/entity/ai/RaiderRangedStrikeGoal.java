@@ -31,7 +31,7 @@ public class RaiderRangedStrikeGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = raider.getTarget();
-        if (raider.isHidden() || raider.isRangedStrikeUsed() || target == null || !target.isAlive() || !raider.onGround()) {
+        if (raider.isHidden() || raider.isArcher() || raider.isRangedStrikeUsed() || target == null || !target.isAlive() || !raider.onGround()) {
             return false;
         }
         double distance = raider.distanceTo(target);

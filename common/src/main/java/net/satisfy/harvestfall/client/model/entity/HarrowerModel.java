@@ -37,6 +37,8 @@ public class HarrowerModel<T extends Harrower> extends HierarchicalModel<T> impl
     private boolean blowing;
     private boolean cowering;
     private boolean seller;
+    private boolean dying;
+    private boolean affected;
 
     public HarrowerModel(ModelPart root) {
         this.root = root;
@@ -86,20 +88,28 @@ public class HarrowerModel<T extends Harrower> extends HierarchicalModel<T> impl
     @Override
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
+        Motion motion = Motion.of(entity, ageInTicks);
         this.blowing = entity.isBlowingHorn();
         this.cowering = entity.isCowering() && !this.blowing;
         this.seller = entity.isTicketSeller() && !this.blowing && !this.cowering;
-        if (!this.blowing && !this.cowering) {
-            this.animateWalk(RaiderAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 2.5F);
+        this.dying = DeathPose.apply(entity, ageInTicks, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        if (this.dying) {
+            this.affected = false;
+            setOverlayPass(false);
+            return;
         }
-        this.animate(entity.idleAnimationState, RaiderAnimation.idle, ageInTicks, 1.0F);
-        this.animate(entity.hornAnimationState, HarrowerAnimation.horn, ageInTicks, 1.0F);
+        if (!this.blowing && !this.cowering) {
+            Gait.walk(limbSwing, limbSwingAmount, 2.5F, motion, this.waist, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        }
+        HumanoidPoses.idle(ageInTicks, !this.blowing ? 1.0F - Gait.weight(limbSwingAmount) : 0.0F, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        HumanoidPoses.horn(Pose.seconds(entity.hornAnimationState, ageInTicks), ageInTicks, this.waist, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
         this.head.yRot += netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot += headPitch * Mth.DEG_TO_RAD;
         if (this.seller) {
             this.sell(ageInTicks + (entity.getId() % 97));
         }
         CowerPose.apply(CowerPose.amount(entity.getCowerTicks(), Courier.COWER_LENGTH, ageInTicks - entity.tickCount), ageInTicks, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        this.affected = StatusPose.apply(entity, ageInTicks, this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
         setOverlayPass(false);
     }
 
@@ -118,7 +128,7 @@ public class HarrowerModel<T extends Harrower> extends HierarchicalModel<T> impl
     }
 
     public void setOverlayPass(boolean overlay) {
-        boolean free = this.blowing || this.seller || this.cowering;
+        boolean free = this.blowing || this.seller || this.cowering || this.dying || this.affected;
         this.hat.visible = overlay;
         this.arms.visible = !free;
         this.rightArm.visible = free && !overlay;

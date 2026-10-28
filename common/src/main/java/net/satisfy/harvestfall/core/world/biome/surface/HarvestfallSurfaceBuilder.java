@@ -266,7 +266,7 @@ public class HarvestfallSurfaceBuilder {
                     int blockX = chunkPos.getMinBlockX() - EDGE_REACH + (stepX * EDGE_STEP);
                     int blockZ = chunkPos.getMinBlockZ() - EDGE_REACH + (stepZ * EDGE_STEP);
                     Holder<Biome> sampled = biomeManager.getNoiseBiomeAtQuart(QuartPos.fromBlock(blockX), quartY, QuartPos.fromBlock(blockZ));
-                    if (!sampled.is(HarvestfallBiomeKeys.HARVESTFALL)) {
+                    if (!sampled.is(HarvestfallBiomeKeys.IS_HARVESTFALL)) {
                         xs[count] = blockX;
                         zs[count] = blockZ;
                         count++;

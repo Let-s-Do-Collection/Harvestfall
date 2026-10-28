@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "harvestfall:item/harvest_bell"
-  }
+  "parent": "harvestfall:block/harvest_bell_inventory"
 }

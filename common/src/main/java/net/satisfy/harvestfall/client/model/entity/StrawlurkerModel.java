@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.util.Mth;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.entity.Strawlurker;
 import org.jetbrains.annotations.NotNull;
@@ -20,11 +21,17 @@ import org.jetbrains.annotations.NotNull;
 public class StrawlurkerModel<T extends Strawlurker> extends HierarchicalModel<T> implements HeadedModel {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Harvestfall.identifier("strawlurker"), "main");
     private final ModelPart root;
+    private final ModelPart waist;
     private final ModelPart head;
+    private final ModelPart rightArm;
+    private final ModelPart leftArm;
 
     public StrawlurkerModel(ModelPart root) {
         this.root = root;
-        this.head = root.getChild("waist").getChild("head");
+        this.waist = root.getChild("waist");
+        this.head = this.waist.getChild("head");
+        this.rightArm = this.waist.getChild("RightArm");
+        this.leftArm = this.waist.getChild("LeftArm");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -62,15 +69,48 @@ public class StrawlurkerModel<T extends Strawlurker> extends HierarchicalModel<T
     @Override
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
-        if (entity.getAction() == Strawlurker.ACTION_NONE) {
-            this.animateWalk(StrawlurkerAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 2.5F);
+        boolean free = entity.getAction() == Strawlurker.ACTION_NONE;
+        if (entity.getAction() != Strawlurker.ACTION_JUMP) {
+            Pose.play(this, StrawlurkerPoses.WALK, limbSwing * 0.125F % StrawlurkerPoses.WALK_LENGTH, Gait.weight(limbSwingAmount));
         }
-        this.animate(entity.idleAnimationState, StrawlurkerAnimation.idle, ageInTicks, 1.0F);
-        this.animate(entity.attackAnimationState, StrawlurkerAnimation.attack, ageInTicks, 1.0F);
-        this.animate(entity.criticalAnimationState, StrawlurkerAnimation.critical_attack, ageInTicks, 1.0F);
-        this.animate(entity.jumpAnimationState, StrawlurkerAnimation.jump, ageInTicks, 1.0F);
+        float stand = free ? 1.0F - Gait.weight(limbSwingAmount) : 0.0F;
+        Pose.play(this, StrawlurkerPoses.IDLE, ageInTicks / 20.0F % StrawlurkerPoses.IDLE_LENGTH, stand);
+        Pose.play(this, StrawlurkerPoses.ATTACK, Pose.seconds(entity.attackAnimationState, ageInTicks), 1.0F);
+        Pose.play(this, StrawlurkerPoses.CRITICAL_ATTACK, Pose.seconds(entity.criticalAnimationState, ageInTicks), 1.0F);
+        float jump = Pose.seconds(entity.jumpAnimationState, ageInTicks);
+        Pose.play(this, StrawlurkerPoses.JUMP, jump, Mth.clamp(jump / 0.15F, 0.0F, 1.0F));
         this.head.yRot += netHeadYaw * ((float) Math.PI / 180.0F);
         this.head.xRot += headPitch * ((float) Math.PI / 180.0F);
+        this.creep(entity, ageInTicks, stand);
+        float feint = entity.getFeint(ageInTicks - entity.tickCount);
+        if (feint > 0.0F) {
+            this.waist.xRot -= 0.25F * feint;
+            this.head.xRot -= 0.2F * feint;
+            this.rightArm.xRot -= 1.6F * feint;
+            this.leftArm.xRot -= 1.6F * feint;
+            this.rightArm.zRot += 0.3F * feint;
+            this.leftArm.zRot -= 0.3F * feint;
+        }
+        HitFlinch.apply(entity, ageInTicks - entity.tickCount, this.waist, this.head, this.rightArm, this.leftArm);
+        if (entity.isOnFire()) {
+            StatusPose.blind(1.0F, ageInTicks * 2.5F + entity.getId() * 0.71F, this.head, this.waist, this.leftArm, this.rightArm, 1.0F);
+        }
+    }
+
+    private void creep(T entity, float ageInTicks, float stand) {
+        if (stand <= 0.0F) {
+            return;
+        }
+        float time = ageInTicks + entity.getId() * 37;
+        this.head.zRot += Mth.sin(time * 0.045F) * 0.18F * stand;
+        float cycle = time % 140.0F;
+        if (cycle < 5.0F) {
+            float snap = Mth.sin(cycle / 5.0F * Mth.PI);
+            this.head.zRot += (entity.getId() % 2 == 0 ? 0.4F : -0.4F) * snap * stand;
+            this.head.xRot -= 0.15F * snap * stand;
+        }
+        this.rightArm.zRot += 0.2F * stand;
+        this.leftArm.zRot -= 0.2F * stand;
     }
 
     @Override

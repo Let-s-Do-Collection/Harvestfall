@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "S S",
+    " P ",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "P": {
+      "item": "harvestfall:parched_plaster"
+    }
+  },
+  "result": {
+    "id": "harvestfall:cross_timbered_parched_plaster",
+    "count": 1
+  }
+}

@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.satisfy.harvestfall.core.block.entity.WaterPumpBlockEntity;
@@ -24,11 +23,9 @@ import org.jetbrains.annotations.Nullable;
 
 public class WaterPumpBlock extends FacingShapeBlock implements EntityBlock {
     public static final MapCodec<WaterPumpBlock> CODEC = simpleCodec(WaterPumpBlock::new);
-    public static final BooleanProperty WHEEL = BooleanProperty.create("wheel");
 
     public WaterPumpBlock(Properties properties) {
-        super(properties, Shapes.or(Block.box(0, 0, 0, 16, 4, 16), Block.box(2, 4, 2, 14, 16, 14), Block.box(0, 5, 3, 2, 15, 13), Block.box(14, 5, 3, 16, 15, 13), Block.box(3, 16, 3, 13, 20, 13)));
-        registerDefaultState(defaultBlockState().setValue(WHEEL, false));
+        super(properties, Shapes.or(Block.box(0, 0, 0, 16, 4, 16), Block.box(2, 4, 2, 14, 16, 14), Block.box(0, 4, 3, 2, 14, 13), Block.box(14, 4, 3, 16, 14, 13), Block.box(6, 16, 6, 10, 18, 10), Block.box(3, 18, 3, 13, 20, 13)));
     }
 
     @Override
@@ -38,7 +35,7 @@ public class WaterPumpBlock extends FacingShapeBlock implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, WHEEL);
+        builder.add(FACING);
     }
 
     @Override

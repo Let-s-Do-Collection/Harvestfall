@@ -20,10 +20,14 @@ public class WindmillSoundInstance extends AbstractTickableSoundInstance {
         this.bearing = bearing;
         this.looping = true;
         this.delay = 0;
-        this.volume = 1.0F;
+        this.volume = 0.75F;
         this.x = bearing.getBlockPos().getX() + 0.5;
         this.y = bearing.getBlockPos().getY() + 0.5;
         this.z = bearing.getBlockPos().getZ() + 0.5;
+    }
+
+    public static void clear() {
+        PLAYING.clear();
     }
 
     public static void ensurePlaying(WindmillBearingBlockEntity bearing) {
@@ -45,7 +49,7 @@ public class WindmillSoundInstance extends AbstractTickableSoundInstance {
             return;
         }
         float speed = bearing.getSpeed();
-        this.volume = 0.3F + 0.7F * Math.min(1.0F, speed / 3.0F);
+        this.volume = 0.22F + 0.53F * Math.min(1.0F, speed / 3.0F);
         this.pitch = 0.8F + 0.3F * Math.min(1.0F, speed / 6.0F);
     }
 }

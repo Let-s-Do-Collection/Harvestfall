@@ -18,6 +18,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.satisfy.harvestfall.core.block.CandlelitLanternBlock;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 
@@ -108,14 +109,14 @@ public class RoadWallFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos from = new BlockPos(Math.max(ground.getX() - LAMP_SPACING, chunkX - 16), ground.getY() - 4, Math.max(ground.getZ() - LAMP_SPACING, chunkZ - 16));
         BlockPos to = new BlockPos(Math.min(ground.getX() + LAMP_SPACING, chunkX + 31), ground.getY() + 8, Math.min(ground.getZ() + LAMP_SPACING, chunkZ + 31));
         for (BlockPos near : BlockPos.betweenClosed(from, to)) {
-            if (level.getBlockState(near).is(Blocks.LANTERN)) {
+            if (level.getBlockState(near).is(ObjectRegistry.CANDLELIT_LANTERN.get())) {
                 return false;
             }
         }
         level.setBlock(ground.above(1), ObjectRegistry.CALICHE_BRICK_WALL.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         level.setBlock(ground.above(2), ObjectRegistry.MESQUITE_FENCE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         level.setBlock(ground.above(3), ObjectRegistry.MESQUITE_FENCE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(ground.above(4), Blocks.LANTERN.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(ground.above(4), ObjectRegistry.CANDLELIT_LANTERN.get().defaultBlockState().setValue(CandlelitLanternBlock.LIT, true), Block.UPDATE_CLIENTS);
         return true;
     }
 

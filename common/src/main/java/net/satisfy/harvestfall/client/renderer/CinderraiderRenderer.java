@@ -22,6 +22,11 @@ public class CinderraiderRenderer extends MobRenderer<Cinderraider, Cinderraider
     }
 
     @Override
+    protected float getFlipDegrees(@NotNull Cinderraider entity) {
+        return 0.0F;
+    }
+
+    @Override
     protected int getBlockLightLevel(@NotNull Cinderraider entity, @NotNull BlockPos pos) {
         return entity.isCasting() ? 15 : super.getBlockLightLevel(entity, pos);
     }

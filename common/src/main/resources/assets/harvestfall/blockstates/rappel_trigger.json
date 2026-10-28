@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ambush=false": {
+      "model": "minecraft:block/air"
+    },
+    "ambush=true": {
+      "model": "minecraft:block/air"
+    }
+  }
+}

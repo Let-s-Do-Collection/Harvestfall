@@ -11,25 +11,7 @@ public class HarvestfallFabricConfig implements ConfigData {
     public WindmillSettings windmill = new WindmillSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
-    public RaidersSettings raiders = new RaidersSettings();
-
-    @ConfigEntry.Gui.CollapsibleObject
-    public CinderraidersSettings cinderraiders = new CinderraidersSettings();
-
-    @ConfigEntry.Gui.CollapsibleObject
-    public IronwardensSettings ironwardens = new IronwardensSettings();
-
-    @ConfigEntry.Gui.CollapsibleObject
-    public HarrowersSettings harrowers = new HarrowersSettings();
-
-    @ConfigEntry.Gui.CollapsibleObject
-    public BigCheeseSettings bigCheese = new BigCheeseSettings();
-
-    @ConfigEntry.Gui.CollapsibleObject
-    public HarvestersSettings harvesters = new HarvestersSettings();
-
-    @ConfigEntry.Gui.CollapsibleObject
-    public StrawlurkersSettings strawlurkers = new StrawlurkersSettings();
+    public MobsSettings mobs = new MobsSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
     public DustStormsSettings dustStorms = new DustStormsSettings();
@@ -70,6 +52,29 @@ public class HarvestfallFabricConfig implements ConfigData {
         public boolean enableWeatherWind = true;
     }
 
+    public static class MobsSettings {
+        @ConfigEntry.Gui.CollapsibleObject
+        public RaidersSettings raiders = new RaidersSettings();
+
+        @ConfigEntry.Gui.CollapsibleObject
+        public CinderraidersSettings cinderraiders = new CinderraidersSettings();
+
+        @ConfigEntry.Gui.CollapsibleObject
+        public IronwardensSettings ironwardens = new IronwardensSettings();
+
+        @ConfigEntry.Gui.CollapsibleObject
+        public HarrowersSettings harrowers = new HarrowersSettings();
+
+        @ConfigEntry.Gui.CollapsibleObject
+        public BigCheeseSettings bigCheese = new BigCheeseSettings();
+
+        @ConfigEntry.Gui.CollapsibleObject
+        public HarvestersSettings harvesters = new HarvestersSettings();
+
+        @ConfigEntry.Gui.CollapsibleObject
+        public StrawlurkersSettings strawlurkers = new StrawlurkersSettings();
+    }
+
     public static class RaidersSettings {
         @ConfigEntry.Gui.Tooltip
         public boolean enableRaiderPatrols = true;
@@ -91,6 +96,14 @@ public class HarvestfallFabricConfig implements ConfigData {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
         public int raiderCriticalChance = 20;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 8, max = 128)
+        public int raiderReinforcementRange = 32;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 64)
+        public int raiderReinforcementMaxNearby = 4;
     }
 
     public static class CinderraidersSettings {
@@ -194,6 +207,14 @@ public class HarvestfallFabricConfig implements ConfigData {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 200, max = 24000)
         public int harvesterCompanionDuration = 1800;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 20, max = 6000)
+        public int harvesterArrowChargeCost = 320;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 10, max = 200)
+        public int shockedArrowDuration = 60;
     }
 
     public static class StrawlurkersSettings {
@@ -326,6 +347,25 @@ public class HarvestfallFabricConfig implements ConfigData {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
         public int bigCheeseArmor = 8;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int speakerHealth = 12;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int courierHealth = 20;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int raverHealth = 24;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableRaverDamage = false;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
+        public int dustDevilHealth = 30;
     }
 
     public static class InfoTooltipsSettings {
@@ -334,6 +374,12 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         public boolean showWindmillInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showWindVaneInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showRaidDeckInfo = true;
 
         @ConfigEntry.Gui.Tooltip
         public boolean showWaterPumpInfo = true;
@@ -348,6 +394,9 @@ public class HarvestfallFabricConfig implements ConfigData {
         public boolean showMailboxInfo = true;
 
         @ConfigEntry.Gui.Tooltip
+        public boolean showSaddleRackInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
         public boolean showHarvesterInfo = true;
 
         @ConfigEntry.Gui.Tooltip
@@ -358,6 +407,9 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         public boolean showWarningLightInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showBigButtonInfo = true;
     }
 
     public static class EffectsSettings {
@@ -382,6 +434,8 @@ public class HarvestfallFabricConfig implements ConfigData {
     public static class MiscSettings {
         @ConfigEntry.Gui.Tooltip
         public boolean enableFireflies = true;
+        @ConfigEntry.Gui.Tooltip
+        public boolean reduceFlashingLights = false;
     }
 
     public static class FoodSettings {

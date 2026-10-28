@@ -1,5 +1,22 @@
 package net.satisfy.harvestfall.core.entity;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.satisfy.harvestfall.Harvestfall;
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -14,7 +31,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -52,8 +68,9 @@ public class Courier extends PathfinderMob {
     private static final float MAX_RIDING_HEAD_TURN = 75.0F;
     private static final String HORSE_TAG = "harvestfall_courier_horse";
     private static final int ESCORT_MISSING_LIMIT = 20 * 30;
+    private static final int CHEST_SEARCH_RANGE = 3;
+    private static final ResourceKey<LootTable> CHEST_LOOT = ResourceKey.create(Registries.LOOT_TABLE, Harvestfall.identifier("chests/courier_chest"));
 
-    public final AnimationState idleAnimationState = new AnimationState();
 
     @Nullable
     private UUID escortLeaderId;
@@ -67,7 +84,7 @@ public class Courier extends PathfinderMob {
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0D)
+                .add(Attributes.MAX_HEALTH, PlatformHelper.getCourierHealth())
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D)
                 .add(Attributes.STEP_HEIGHT, 1.0D);
@@ -158,10 +175,19 @@ public class Courier extends PathfinderMob {
     }
 
     @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        return this.isDeadOrDying() ? animStep : super.tickHeadTurn(yRot, animStep);
+    }
+
+    @Override
+    protected void tickDeath() {
+        HumanoidDeath.tick(this);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            this.idleAnimationState.animateWhen(!isCowering() && !this.walkAnimation.isMoving(), this.tickCount);
             return;
         }
         if (this.tickCount % SHIELD_CHECK_INTERVAL == 0) {
@@ -222,6 +248,27 @@ public class Courier extends PathfinderMob {
                 raider.setTarget(attacker);
             }
         }
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        BlockPos.findClosestMatch(this.blockPosition(), CHEST_SEARCH_RANGE, CHEST_SEARCH_RANGE, pos -> canPlaceChest(level, pos)).ifPresentOrElse(pos -> {
+            BlockState chest = Blocks.CHEST.defaultBlockState()
+                    .setValue(ChestBlock.FACING, Direction.fromYRot(this.yBodyRot).getOpposite())
+                    .setValue(ChestBlock.WATERLOGGED, level.getFluidState(pos).is(Fluids.WATER));
+            level.setBlock(pos, chest, Block.UPDATE_ALL);
+            RandomizableContainer.setBlockEntityLootTable(level, this.random, pos, CHEST_LOOT);
+        }, () -> {
+            LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, this.position()).create(LootContextParamSets.CHEST);
+            level.getServer().reloadableRegistries().getLootTable(CHEST_LOOT).getRandomItems(params, this.random.nextLong()).forEach(this::spawnAtLocation);
+        });
+    }
+
+    private static boolean canPlaceChest(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        FluidState fluid = level.getFluidState(pos);
+        return state.canBeReplaced() && (fluid.isEmpty() || fluid.isSourceOfType(Fluids.WATER)) && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
     }
 
     public @Nullable UUID getEscortLeaderId() {

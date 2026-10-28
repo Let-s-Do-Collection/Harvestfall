@@ -12,10 +12,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
-import net.satisfy.harvestfall.core.block.entity.LockedCellarDoorBlockEntity;
+import net.satisfy.harvestfall.Harvestfall;
+import net.satisfy.harvestfall.core.block.entity.LockedIronBandedDoorBlockEntity;
 
-public class LockedCellarRenderer implements BlockEntityRenderer<LockedCellarDoorBlockEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither_armor.png");
+public class LockedCellarRenderer implements BlockEntityRenderer<LockedIronBandedDoorBlockEntity> {
+    public static final ResourceLocation SWIRL = Harvestfall.identifier("textures/entity/swirl.png");
     private static final float INFLATE = 0.02F;
     private static final float UV_SCALE = 0.25F;
 
@@ -23,20 +24,23 @@ public class LockedCellarRenderer implements BlockEntityRenderer<LockedCellarDoo
     }
 
     @Override
-    public void render(LockedCellarDoorBlockEntity door, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
+    public void render(LockedIronBandedDoorBlockEntity door, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
         if (door.getLevel() == null) {
             return;
         }
-        float ticks = door.getLevel().getGameTime() + partialTick;
-        float offset = Mth.cos(ticks * 0.02F) * 3.0F;
-        VertexConsumer consumer = buffers.getBuffer(RenderType.energySwirl(TEXTURE, offset % 1.0F, ticks * 0.01F % 1.0F));
+        VertexConsumer consumer = swirl(buffers, door.getLevel().getGameTime() + partialTick);
         PoseStack.Pose pose = poseStack.last();
-        for (LockedCellarDoorBlockEntity.Face face : door.getFaces()) {
+        for (LockedIronBandedDoorBlockEntity.Face face : door.getFaces()) {
             renderFace(pose, consumer, face.box(), face.direction());
         }
     }
 
-    private static void renderFace(PoseStack.Pose pose, VertexConsumer consumer, AABB box, Direction direction) {
+    public static VertexConsumer swirl(MultiBufferSource buffers, float ticks) {
+        float offset = Mth.cos(ticks * 0.02F) * 3.0F;
+        return buffers.getBuffer(RenderType.energySwirl(SWIRL, offset % 1.0F, ticks * 0.01F % 1.0F));
+    }
+
+    public static void renderFace(PoseStack.Pose pose, VertexConsumer consumer, AABB box, Direction direction) {
         float x0 = (float) box.minX - INFLATE, y0 = (float) box.minY - INFLATE, z0 = (float) box.minZ - INFLATE;
         float x1 = (float) box.maxX + INFLATE, y1 = (float) box.maxY + INFLATE, z1 = (float) box.maxZ + INFLATE;
         switch (direction) {
@@ -70,7 +74,7 @@ public class LockedCellarRenderer implements BlockEntityRenderer<LockedCellarDoo
     }
 
     @Override
-    public boolean shouldRenderOffScreen(LockedCellarDoorBlockEntity door) {
+    public boolean shouldRenderOffScreen(LockedIronBandedDoorBlockEntity door) {
         return true;
     }
 

@@ -1,6 +1,7 @@
 package net.satisfy.harvestfall.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -9,19 +10,48 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.client.sound.WindmillSoundInstance;
 import net.satisfy.harvestfall.core.block.WindmillSailBlock;
 import net.satisfy.harvestfall.core.block.entity.WindmillBearingBlockEntity;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+
 public class WindmillBearingRenderer implements BlockEntityRenderer<WindmillBearingBlockEntity> {
+    private static final float GEAR_Z = 13.0F;
+    private static final Gear[] GEARS = {
+            new Gear(Harvestfall.identifier("block/windmill_bearing_cogwheel_0"), 2.0F, 14.0F, 14.0F, 1.0F, 1.0F, 15.0F, 15.0F, 1.0F),
+            new Gear(Harvestfall.identifier("block/windmill_bearing_cogwheel_1"), 14.5F, 13.5F, 11.0F, 3.0F, 3.0F, 14.0F, 14.0F, -14.0F / 11.0F),
+            new Gear(Harvestfall.identifier("block/windmill_bearing_cogwheel_3"), 10.0F, 4.0F, 8.0F, 4.0F, 4.0F, 12.0F, 12.0F, 14.0F / 8.0F),
+            new Gear(Harvestfall.identifier("block/windmill_bearing_cogwheel_2"), 1.5F, 2.5F, 7.0F, 5.0F, 4.0F, 12.0F, 11.0F, -2.0F)
+    };
+
+    private static final ResourceLocation SHAFT_TEXTURE = Harvestfall.identifier("block/ward_beacon_top");
+    private static final float[][] SHAFT_FACES = {
+            {6, 10, 16, 10, 10, 16, 10, 6, 16, 6, 6, 16, 0, 0, 1, 9, 2, 13, 6},
+            {10, 10, 16, 10, 10, 12, 10, 6, 12, 10, 6, 16, 1, 0, 0, 8, 11, 12, 15},
+            {6, 10, 12, 6, 10, 16, 6, 6, 16, 6, 6, 12, -1, 0, 0, 1, 11, 5, 15},
+            {6, 10, 12, 10, 10, 12, 10, 10, 16, 6, 10, 16, 0, 1, 0, 9, 1, 13, 5},
+            {6, 6, 16, 10, 6, 16, 10, 6, 12, 6, 6, 12, 0, -1, 0, 2, 3, 6, 7}
+    };
+
+    private record Gear(ResourceLocation texture, float x, float y, float size, float u0, float v0, float u1, float v1, float ratio) {
+    }
+
     public WindmillBearingRenderer(BlockEntityRendererProvider.Context context) {
     }
 
@@ -41,7 +71,11 @@ public class WindmillBearingRenderer implements BlockEntityRenderer<WindmillBear
         poseStack.mulPose(WindmillBearingBlockEntity.rotation(facing, bearing.getAngle(partialTick)));
         poseStack.pushPose();
         poseStack.translate(-0.5F, -0.5F, -0.5F);
-        dispatcher.getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(RenderType.solid()), bearingState, dispatcher.getBlockModel(bearingState), 1.0F, 1.0F, 1.0F, light, OverlayTexture.NO_OVERLAY);
+        int bearingLight = surroundingLight(bearing, light);
+        dispatcher.getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(RenderType.solid()), bearingState, dispatcher.getBlockModel(bearingState), 1.0F, 1.0F, 1.0F, bearingLight, OverlayTexture.NO_OVERLAY);
+        float gearAngle = bearing.getGearAngle(partialTick);
+        renderGears(gearAngle, poseStack.last(), buffers.getBuffer(RenderType.cutout()), bearingLight);
+        renderShaft(gearAngle, poseStack, buffers.getBuffer(RenderType.cutout()), bearingLight);
         poseStack.popPose();
         if (!bearing.isRunning() || bearing.getSails().isEmpty()) {
             poseStack.popPose();
@@ -58,6 +92,111 @@ public class WindmillBearingRenderer implements BlockEntityRenderer<WindmillBear
             poseStack.popPose();
         }
         poseStack.popPose();
+    }
+
+    private static void renderGears(float angle, PoseStack.Pose pose, VertexConsumer consumer, int light) {
+        Function<ResourceLocation, TextureAtlasSprite> atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+        for (Gear gear : GEARS) {
+            TextureAtlasSprite sprite = atlas.apply(gear.texture());
+            float radians = angle * gear.ratio() * Mth.DEG_TO_RAD;
+            float cos = Mth.cos(radians);
+            float sin = Mth.sin(radians);
+            float half = gear.size() / 2.0F;
+            List<float[]> polygon = new ArrayList<>(4);
+            float[][] corners = {{-half, -half}, {half, -half}, {half, half}, {-half, half}};
+            for (float[] corner : corners) {
+                float x = gear.x() + corner[0] * cos - corner[1] * sin;
+                float y = gear.y() + corner[0] * sin + corner[1] * cos;
+                float u = gear.u0() + (corner[0] + half) / gear.size() * (gear.u1() - gear.u0());
+                float v = gear.v0() + (half - corner[1]) / gear.size() * (gear.v1() - gear.v0());
+                polygon.add(new float[]{x, y, u, v});
+            }
+            polygon = clip(polygon, 0, 0.0F, true);
+            polygon = clip(polygon, 0, 16.0F, false);
+            polygon = clip(polygon, 1, 0.0F, true);
+            polygon = clip(polygon, 1, 16.0F, false);
+            if (polygon.size() < 3) {
+                continue;
+            }
+            for (int i = 1; i < polygon.size() - 1; i++) {
+                float[] a = polygon.get(0);
+                float[] b = polygon.get(i);
+                float[] c = polygon.get(i + 1);
+                vertex(consumer, pose, sprite, a, 1.0F, light, 0.0F);
+                vertex(consumer, pose, sprite, b, 1.0F, light, 0.0F);
+                vertex(consumer, pose, sprite, c, 1.0F, light, 0.0F);
+                vertex(consumer, pose, sprite, c, 1.0F, light, 0.0F);
+                vertex(consumer, pose, sprite, c, -1.0F, light, gear.u0() + gear.u1());
+                vertex(consumer, pose, sprite, c, -1.0F, light, gear.u0() + gear.u1());
+                vertex(consumer, pose, sprite, b, -1.0F, light, gear.u0() + gear.u1());
+                vertex(consumer, pose, sprite, a, -1.0F, light, gear.u0() + gear.u1());
+            }
+        }
+    }
+
+    private static void renderShaft(float angle, PoseStack poseStack, VertexConsumer consumer, int light) {
+        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(SHAFT_TEXTURE);
+        poseStack.pushPose();
+        poseStack.translate(0.5F, 0.5F, 0.0F);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(angle));
+        poseStack.translate(-0.5F, -0.5F, 0.0F);
+        PoseStack.Pose pose = poseStack.last();
+        for (float[] face : SHAFT_FACES) {
+            float[][] uvs = {{face[15], face[16]}, {face[17], face[16]}, {face[17], face[18]}, {face[15], face[18]}};
+            for (int corner = 3; corner >= 0; corner--) {
+                consumer.addVertex(pose, face[corner * 3] / 16.0F, face[corner * 3 + 1] / 16.0F, face[corner * 3 + 2] / 16.0F)
+                        .setColor(-1)
+                        .setUv(sprite.getU(uvs[corner][0] / 16.0F), sprite.getV(uvs[corner][1] / 16.0F))
+                        .setLight(light)
+                        .setNormal(pose, face[12], face[13], face[14]);
+            }
+        }
+        poseStack.popPose();
+    }
+
+    private static List<float[]> clip(List<float[]> polygon, int axis, float bound, boolean keepAbove) {
+        List<float[]> result = new ArrayList<>(polygon.size() + 4);
+        for (int i = 0; i < polygon.size(); i++) {
+            float[] current = polygon.get(i);
+            float[] next = polygon.get((i + 1) % polygon.size());
+            boolean currentInside = keepAbove ? current[axis] >= bound : current[axis] <= bound;
+            boolean nextInside = keepAbove ? next[axis] >= bound : next[axis] <= bound;
+            if (currentInside) {
+                result.add(current);
+            }
+            if (currentInside != nextInside) {
+                float t = (bound - current[axis]) / (next[axis] - current[axis]);
+                float[] cut = new float[4];
+                for (int j = 0; j < 4; j++) {
+                    cut[j] = current[j] + (next[j] - current[j]) * t;
+                }
+                result.add(cut);
+            }
+        }
+        return result;
+    }
+
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, TextureAtlasSprite sprite, float[] point, float normal, int light, float mirror) {
+        float u = mirror == 0.0F ? point[2] : mirror - point[2];
+        consumer.addVertex(pose, point[0] / 16.0F, point[1] / 16.0F, GEAR_Z / 16.0F)
+                .setColor(-1)
+                .setUv(sprite.getU(u / 16.0F), sprite.getV(point[3] / 16.0F))
+                .setLight(light)
+                .setNormal(pose, 0.0F, 0.0F, normal);
+    }
+
+    private static int surroundingLight(WindmillBearingBlockEntity bearing, int fallback) {
+        if (bearing.getLevel() == null) {
+            return fallback;
+        }
+        int block = 0;
+        int sky = 0;
+        for (Direction direction : Direction.values()) {
+            int packed = LevelRenderer.getLightColor(bearing.getLevel(), bearing.getBlockPos().relative(direction));
+            block = Math.max(block, LightTexture.block(packed));
+            sky = Math.max(sky, LightTexture.sky(packed));
+        }
+        return LightTexture.pack(block, sky);
     }
 
     @Override

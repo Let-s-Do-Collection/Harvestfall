@@ -1,9 +1,12 @@
 {
+  "format_version": "26.3",
+  "credit": "Made by Satisfy",
   "parent": "minecraft:block/block",
   "textures": {
-    "base": "harvestfall:block/metal_block",
-    "lamp": "harvestfall:block/warning_light",
-    "particle": "harvestfall:block/metal_block"
+    "2": "harvestfall:block/warning_light_base",
+    "3": "harvestfall:block/warning_light_side",
+    "4": "harvestfall:block/warning_light_top",
+    "particle": "harvestfall:block/warning_light_base"
   },
   "elements": [
     {
@@ -17,60 +20,69 @@
         2,
         13
       ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3,
+          0,
+          3
+        ]
+      },
       "faces": {
         "north": {
           "uv": [
             3,
-            0,
+            12,
             13,
-            2
+            14
           ],
-          "texture": "#base"
+          "texture": "#2"
         },
         "east": {
           "uv": [
             3,
-            0,
+            12,
             13,
-            2
+            14
           ],
-          "texture": "#base"
+          "texture": "#2"
         },
         "south": {
           "uv": [
             3,
-            0,
+            12,
             13,
-            2
+            14
           ],
-          "texture": "#base"
+          "texture": "#2"
         },
         "west": {
           "uv": [
             3,
-            0,
+            12,
             13,
-            2
+            14
           ],
-          "texture": "#base"
+          "texture": "#2"
         },
         "up": {
           "uv": [
             3,
-            3,
+            2,
             13,
-            13
+            12
           ],
-          "texture": "#base"
+          "texture": "#2"
         },
         "down": {
           "uv": [
             3,
-            3,
+            2,
             13,
-            13
+            12
           ],
-          "texture": "#base"
+          "texture": "#2"
         }
       }
     },
@@ -85,127 +97,62 @@
         12,
         12
       ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4,
+          2,
+          4
+        ]
+      },
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            8,
-            10
+            4,
+            3,
+            12,
+            13
           ],
-          "texture": "#lamp"
+          "texture": "#3"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            8,
-            10
+            4,
+            3,
+            12,
+            13
           ],
-          "texture": "#lamp"
+          "texture": "#3"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            8,
-            10
+            4,
+            3,
+            12,
+            13
           ],
-          "texture": "#lamp"
+          "texture": "#3"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            8,
-            10
+            4,
+            3,
+            12,
+            13
           ],
-          "texture": "#lamp"
+          "texture": "#3"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            16,
-            8
+            4,
+            4,
+            12,
+            12
           ],
-          "texture": "#lamp"
+          "texture": "#4"
         }
       }
     }
-  ],
-  "display": {
-    "gui": {
-      "rotation": [
-        30,
-        225,
-        0
-      ],
-      "scale": [
-        0.625,
-        0.625,
-        0.625
-      ]
-    },
-    "ground": {
-      "translation": [
-        0,
-        3,
-        0
-      ],
-      "scale": [
-        0.25,
-        0.25,
-        0.25
-      ]
-    },
-    "fixed": {
-      "scale": [
-        0.5,
-        0.5,
-        0.5
-      ]
-    },
-    "thirdperson_righthand": {
-      "rotation": [
-        75,
-        45,
-        0
-      ],
-      "translation": [
-        0,
-        2.5,
-        0
-      ],
-      "scale": [
-        0.375,
-        0.375,
-        0.375
-      ]
-    },
-    "firstperson_righthand": {
-      "rotation": [
-        0,
-        45,
-        0
-      ],
-      "scale": [
-        0.4,
-        0.4,
-        0.4
-      ]
-    },
-    "firstperson_lefthand": {
-      "rotation": [
-        0,
-        225,
-        0
-      ],
-      "scale": [
-        0.4,
-        0.4,
-        0.4
-      ]
-    }
-  }
+  ]
 }

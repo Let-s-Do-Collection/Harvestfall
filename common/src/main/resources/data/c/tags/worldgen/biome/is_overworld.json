@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "harvestfall:harvestfall"
+    "harvestfall:harvestfall",
+    "harvestfall:harvestfall_river"
   ]
 }

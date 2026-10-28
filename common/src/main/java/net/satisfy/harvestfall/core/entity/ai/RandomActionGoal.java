@@ -1,16 +1,17 @@
 package net.satisfy.harvestfall.core.entity.ai;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.EnumSet;
 import java.util.Objects;
-import java.util.Random;
 
 public class RandomActionGoal extends Goal {
     private final RandomAction action;
+    private final RandomSource random = RandomSource.create();
     int counter;
 
     public RandomActionGoal(RandomAction mob) {
@@ -30,7 +31,7 @@ public class RandomActionGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        var r = new Random().nextFloat();
+        var r = random.nextFloat();
         return r < action.chance() && action.isPossible();
     }
 

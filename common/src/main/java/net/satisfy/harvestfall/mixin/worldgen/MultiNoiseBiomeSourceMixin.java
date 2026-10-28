@@ -61,19 +61,16 @@ public abstract class MultiNoiseBiomeSourceMixin implements HarvestfallRegionSou
         return harvestfall$regionSource;
     }
 
-    // this one still guesses "looks like an overworld" because it runs in ChunkMap's constructor (createState) before ChunkMapMixin can mark us.
-    // adding the biome as "possible" somewhere it never generates is harmless, missing it would break features and /locate
-    // without this minecraft does not know our biome can exist here, so no features, no mob spawns, no /locate
     @Inject(method = "collectPossibleBiomes", at = @At("RETURN"), cancellable = true)
     private void harvestfall$addBiome(CallbackInfoReturnable<Stream<Holder<Biome>>> cir) {
         Holder<Biome> harvestfall = harvestfall$biome();
         if (harvestfall != null && harvestfall$isOverworld()) {
-            cir.setReturnValue(Stream.concat(cir.getReturnValue(), Stream.of(harvestfall)).distinct());
+            Holder<Biome> river = harvestfall$river();
+            Stream<Holder<Biome>> added = river != null ? Stream.of(harvestfall, river) : Stream.of(harvestfall);
+            cir.setReturnValue(Stream.concat(cir.getReturnValue(), added).distinct());
         }
     }
 
-    // the actual biome stamping. this overload is what chunks and /locate use.
-    // caves and oceans near the edge are special cased on purpose, see below
     @Inject(method = "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;", at = @At("RETURN"), cancellable = true)
     private void harvestfall$forceRegion(int x, int y, int z, Climate.Sampler sampler, CallbackInfoReturnable<Holder<Biome>> cir) {
         Holder<Biome> harvestfall = harvestfall$biome();
@@ -81,36 +78,43 @@ public abstract class MultiNoiseBiomeSourceMixin implements HarvestfallRegionSou
             return;
         }
         Holder<Biome> original = cir.getReturnValue();
-        if (original.is(HarvestfallBiomeKeys.HARVESTFALL)) {
+        if (original.is(HarvestfallBiomeKeys.IS_HARVESTFALL)) {
             return;
         }
         int blockX = QuartPos.toBlock(x);
         int blockZ = QuartPos.toBlock(z);
-        // keep cave biomes underground. only near the surface inside the region they become harvestfall,
-        // so lush caves dont poke out of the flattened terrain. outside the biome nothing is touched anymore
         if (harvestfall$keepsUnderground(original)) {
             if (QuartPos.toBlock(y) >= HarvestfallTerrain.BASE_HEIGHT - HARVESTFALL$SURFACE_DEPTH && HarvestfallRegions.isInside(blockX, blockZ)) {
                 cir.setReturnValue(harvestfall);
             }
             return;
         }
-        // rivers keep their biome only where they run out at the entrance, deeper inside it is harvestfall again
-        if (original.is(BiomeTags.IS_RIVER) && HarvestfallRegions.keepsRiver(blockX, blockZ)) {
+        double edge = HarvestfallRegions.edgeDistance(blockX, blockZ);
+        if (original.is(BiomeTags.IS_RIVER) && edge < HarvestfallRegions.RIVER_FADE) {
+            Holder<Biome> river = harvestfall$river();
+            if (river != null && edge >= 0.0D) {
+                cir.setReturnValue(river);
+            }
             return;
         }
-        if (original.is(BiomeTags.IS_OCEAN) && HarvestfallRegions.edgeDistance(blockX, blockZ) < HarvestfallRegions.OCEAN_MARGIN) {
+        if (original.is(BiomeTags.IS_OCEAN) && edge < HarvestfallRegions.OCEAN_MARGIN) {
             return;
         }
-        if (HarvestfallRegions.isInside(blockX, blockZ)) {
+        if (edge >= 0.0D) {
             cir.setReturnValue(harvestfall);
         }
     }
 
     @Unique
-    // BiomeSource has no registry access, so we try the holder from the parameter list first and fall back to the static one from server start
     private Holder<Biome> harvestfall$biome() {
         Holder<Biome> fromPreset = parameters.right().map(holder -> holder.isBound() ? ((HarvestfallBiomeSource) (Object) holder.value()).harvestfall$biome() : null).orElse(null);
         return fromPreset != null ? fromPreset : HarvestfallRegions.biome();
+    }
+
+    @Unique
+    private Holder<Biome> harvestfall$river() {
+        Holder<Biome> fromPreset = parameters.right().map(holder -> holder.isBound() ? ((HarvestfallBiomeSource) (Object) holder.value()).harvestfall$river() : null).orElse(null);
+        return fromPreset != null ? fromPreset : HarvestfallRegions.river();
     }
 
     @Unique

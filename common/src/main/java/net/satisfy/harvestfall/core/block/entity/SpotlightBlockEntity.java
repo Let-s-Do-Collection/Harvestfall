@@ -31,6 +31,7 @@ import net.satisfy.foundation.overlay.BlockNotice;
 import net.satisfy.harvestfall.core.block.SpotlightBlock;
 import net.satisfy.harvestfall.core.entity.BigCheese;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -74,6 +75,7 @@ public class SpotlightBlockEntity extends BlockEntity {
     private @Nullable Vec3 manualTarget;
     private @Nullable UUID aimer;
     private int followed = -1;
+    private int motifTarget = -1;
     private float yaw;
     private float pitch = 0.55F;
     private float prevYaw;
@@ -153,8 +155,8 @@ public class SpotlightBlockEntity extends BlockEntity {
             return 1.0F;
         }
         return switch (this.cue) {
-            case STROBE -> (this.level.getGameTime() / STROBE_TICKS) % 2 == 0 ? 1.4F : 0.1F;
-            case BLAST -> 2.2F;
+            case STROBE -> PlatformHelper.reduceFlashingLights() ? 1.0F : (this.level.getGameTime() / STROBE_TICKS) % 2 == 0 ? 1.4F : 0.1F;
+            case BLAST -> PlatformHelper.reduceFlashingLights() ? 1.0F : 2.2F;
             default -> 1.0F;
         };
     }
@@ -171,9 +173,13 @@ public class SpotlightBlockEntity extends BlockEntity {
             return Vec3.atCenterOf(this.helperTarget).add(0.0D, 0.5D, 0.0D);
         }
         if (motif && (hash(this.worldPosition) & 1) == 0) {
-            Vec3 center = Vec3.atCenterOf(this.worldPosition);
-            BigCheese cheese = level.getEntitiesOfClass(BigCheese.class, new AABB(this.worldPosition).inflate(MOTIF_RANGE), BigCheese::isAlive)
-                    .stream().min(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).orElse(null);
+            BigCheese cheese = this.motifTarget >= 0 && level.getEntity(this.motifTarget) instanceof BigCheese found && found.isAlive() ? found : null;
+            if (cheese == null || level.getGameTime() % SEARCH_INTERVAL == 0) {
+                Vec3 center = Vec3.atCenterOf(this.worldPosition);
+                cheese = level.getEntitiesOfClass(BigCheese.class, new AABB(this.worldPosition).inflate(MOTIF_RANGE), BigCheese::isAlive)
+                        .stream().min(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).orElse(null);
+                this.motifTarget = cheese == null ? -1 : cheese.getId();
+            }
             if (cheese != null) {
                 return cheese.position().add(0.0D, 1.6D, 0.0D);
             }
@@ -300,6 +306,10 @@ public class SpotlightBlockEntity extends BlockEntity {
         BlockNotice.send(player, this.worldPosition, Component.translatable("notice.harvestfall.spotlight.mode." + this.mode.getSerializedName()));
     }
 
+    public static void clearAiming() {
+        AIMING.clear();
+    }
+
     public void toggleAiming(ServerPlayer player) {
         if (player.getUUID().equals(this.aimer)) {
             stopAiming();
@@ -307,7 +317,8 @@ public class SpotlightBlockEntity extends BlockEntity {
             return;
         }
         GlobalPos previous = AIMING.get(player.getUUID());
-        if (previous != null && player.serverLevel().getBlockEntity(previous.pos()) instanceof SpotlightBlockEntity other && other != this) {
+        ServerLevel previousLevel = previous != null ? player.server.getLevel(previous.dimension()) : null;
+        if (previousLevel != null && previousLevel.isLoaded(previous.pos()) && previousLevel.getBlockEntity(previous.pos()) instanceof SpotlightBlockEntity other && other != this) {
             other.stopAiming();
         }
         this.aimer = player.getUUID();

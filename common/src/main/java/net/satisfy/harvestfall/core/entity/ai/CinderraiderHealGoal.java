@@ -78,8 +78,10 @@ public class CinderraiderHealGoal extends Goal {
         }
         LivingEntity target = this.mob.getTarget();
         if (target != null && this.mob.distanceTo(target) < FLEE_DISTANCE) {
-            Vec3 away = this.mob.position().subtract(target.position()).normalize().scale(6.0D).add(this.mob.position());
-            this.mob.getNavigation().moveTo(away.x, away.y, away.z, 1.2D);
+            if (this.mob.getNavigation().isDone() || this.mob.tickCount % 10 == 0) {
+                Vec3 away = this.mob.position().subtract(target.position()).normalize().scale(6.0D).add(this.mob.position());
+                this.mob.getNavigation().moveTo(away.x, away.y, away.z, 1.2D);
+            }
             return;
         }
         if (this.cooldown > 0) {

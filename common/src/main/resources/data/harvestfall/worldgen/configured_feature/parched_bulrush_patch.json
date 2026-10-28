@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 2,
+          "data": {
+            "Name": "harvestfall:parched_bulrush"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "harvestfall:tall_parched_bulrush",
+            "Properties": {
+              "half": "lower"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

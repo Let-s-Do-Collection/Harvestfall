@@ -24,6 +24,9 @@ public class HarvesterInfoProvider implements EntityInfoProvider {
         if (harvester.isCompanion()) {
             sections.add(InfoSection.title(Component.translatable("hud.harvestfall.harvester.fighting").withStyle(ChatFormatting.GREEN)));
             sections.add(InfoSection.title(Component.translatable("hud.harvestfall.harvester.time_left", (harvester.getCompanionTicks() + 19) / 20).withStyle(ChatFormatting.YELLOW)));
+            if (!harvester.isWaking() && harvester.getCompanionTicks() > PlatformHelper.getHarvesterArrowChargeCost()) {
+                sections.add(InfoSection.title(Component.translatable("hud.harvestfall.harvester.charge_hint").withStyle(ChatFormatting.GRAY)));
+            }
             return sections;
         }
         Harvester.RepairStep step = harvester.getRepairStep();

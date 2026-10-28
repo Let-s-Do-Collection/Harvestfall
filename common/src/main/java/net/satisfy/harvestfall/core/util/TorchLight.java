@@ -1,8 +1,10 @@
 package net.satisfy.harvestfall.core.util;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.satisfy.harvestfall.core.entity.SignalFlare;
@@ -26,13 +28,12 @@ public final class TorchLight {
         BlockPos pos = BlockPos.containing(entity.getX(), entity.getEyeY(), entity.getZ());
         BlockState state = level.getBlockState(pos);
         if (state.isAir() && !state.is(ObjectRegistry.TORCH_LIGHT.get())) {
-            level.setBlock(pos, ObjectRegistry.TORCH_LIGHT.get().defaultBlockState(), 3);
+            level.setBlock(pos, ObjectRegistry.TORCH_LIGHT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 
     public static boolean isCarriedAt(Level level, BlockPos pos) {
         AABB area = new AABB(pos).inflate(CARRY_RANGE);
-        return !level.getEntitiesOfClass(LivingEntity.class, area, TorchLight::isCarrying).isEmpty()
-                || !level.getEntitiesOfClass(SignalFlare.class, area, SignalFlare::isBurst).isEmpty();
+        return !level.getEntities((Entity) null, area, entity -> entity instanceof LivingEntity living ? isCarrying(living) : entity instanceof SignalFlare flare && flare.isBurst()).isEmpty();
     }
 }

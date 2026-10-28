@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "harvestfall:polished_dustclay_bricks"
+  },
+  "result": {
+    "id": "harvestfall:polished_dustclay_brick_slab",
+    "count": 2
+  }
+}

@@ -16,7 +16,7 @@ public final class StormPose {
     }
 
     public static float amount(LivingEntity entity, float partialTick) {
-        if (!(entity.level() instanceof ClientLevel level) || entity.isPassenger() || !level.getBiome(entity.blockPosition()).is(HarvestfallBiomeKeys.HARVESTFALL) || !DustStormClient.isOutdoors(level, entity)) {
+        if (!(entity.level() instanceof ClientLevel level) || entity.isPassenger() || !level.getBiome(entity.blockPosition()).is(HarvestfallBiomeKeys.IS_HARVESTFALL) || !DustStormClient.isOutdoors(level, entity)) {
             return 0.0F;
         }
         return DustStorm.strength(level, partialTick);

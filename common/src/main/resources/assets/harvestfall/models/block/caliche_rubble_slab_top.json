@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "harvestfall:block/caliche_rubble",
+    "top": "harvestfall:block/caliche_rubble",
+    "side": "harvestfall:block/caliche_rubble"
+  }
+}

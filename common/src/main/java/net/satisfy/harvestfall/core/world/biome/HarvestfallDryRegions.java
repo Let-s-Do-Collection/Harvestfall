@@ -5,7 +5,6 @@ import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
-// pushes aquifer floodedness to -1 inside regions, otherwise random water lakes pop up in the middle of the dry fields
 public final class HarvestfallDryRegions implements DensityFunction {
     private static final double DRY_VALUE = -1.0D;
 

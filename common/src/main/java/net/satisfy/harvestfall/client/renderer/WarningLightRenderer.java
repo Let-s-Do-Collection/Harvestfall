@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.satisfy.harvestfall.core.block.WarningLightBlock;
 import net.satisfy.harvestfall.core.block.entity.WarningLightBlockEntity;
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -47,7 +48,7 @@ public class WarningLightRenderer implements BlockEntityRenderer<WarningLightBlo
         }
         Direction facing = state.getValue(WarningLightBlock.FACING);
         Quaternionf mount = new Quaternionf().rotationTo(0.0F, 1.0F, 0.0F, facing.getStepX(), facing.getStepY(), facing.getStepZ());
-        float angle = (light.getLevel().getGameTime() + partialTick) * SPEED;
+        float angle = PlatformHelper.reduceFlashingLights() ? 0.0F : (light.getLevel().getGameTime() + partialTick) * SPEED;
         VertexConsumer consumer = buffer.getBuffer(RenderType.dragonRays());
         Vec3 center = Vec3.atCenterOf(light.getBlockPos());
         Vector3f offset = mount.transform(new Vector3f(0.0F, CENTER - 0.5F, 0.0F));

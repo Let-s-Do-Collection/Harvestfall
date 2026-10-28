@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "harvestfall:block/cellar_bricks",
-    "top": "harvestfall:block/cellar_bricks",
-    "side": "harvestfall:block/cellar_bricks"
-  }
-}

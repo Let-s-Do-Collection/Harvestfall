@@ -18,6 +18,8 @@ import net.satisfy.foundation.armor.TexturedArmorItem;
 import net.satisfy.harvestfall.core.registry.EnchantmentRegistry;
 
 public class TruesightGogglesItem extends TexturedArmorItem {
+    private static final int NIGHT_VISION_DURATION = 260;
+
     public TruesightGogglesItem(Holder<ArmorMaterial> material, Properties properties, ResourceLocation texture) {
         super(material, Type.HELMET, properties.component(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY), texture);
     }
@@ -28,8 +30,22 @@ public class TruesightGogglesItem extends TexturedArmorItem {
             level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(EnchantmentRegistry.TRUESIGHT)
                     .ifPresent(holder -> EnchantmentHelper.updateEnchantments(stack, mutable -> mutable.set(holder, 1)));
         }
-        if (!level.isClientSide() && entity instanceof LivingEntity living && living.getItemBySlot(EquipmentSlot.HEAD) == stack && level.getGameTime() % 20 == 0) {
-            living.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));
+        if (level.isClientSide() || !(entity instanceof LivingEntity living)) {
+            return;
+        }
+        if (living.getItemBySlot(EquipmentSlot.HEAD) != stack) {
+            if (!(living.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof TruesightGogglesItem)) {
+                unequip(living);
+            }
+        } else if (level.getGameTime() % 20 == 0) {
+            living.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, NIGHT_VISION_DURATION, 0, true, false, true));
+        }
+    }
+
+    private static void unequip(LivingEntity living) {
+        MobEffectInstance effect = living.getEffect(MobEffects.NIGHT_VISION);
+        if (effect != null && effect.isAmbient() && !effect.isVisible() && effect.getDuration() <= NIGHT_VISION_DURATION) {
+            living.removeEffect(MobEffects.NIGHT_VISION);
         }
     }
 

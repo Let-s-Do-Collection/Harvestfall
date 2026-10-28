@@ -14,6 +14,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.entity.Raider;
@@ -27,6 +28,7 @@ public class RaiderModel<T extends Raider> extends HierarchicalModel<T> implemen
     private final ModelPart body;
     private final ModelPart head;
     private final ModelPart rightArm;
+    private final ModelPart armor;
     private final ModelPart leftArm;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
@@ -37,6 +39,7 @@ public class RaiderModel<T extends Raider> extends HierarchicalModel<T> implemen
         this.body = this.waist.getChild("Body");
         this.head = this.body.getChild("head");
         this.rightArm = this.body.getChild("RightArm");
+        this.armor = this.rightArm.getChild("armor");
         this.leftArm = this.body.getChild("LeftArm");
         this.rightLeg = this.body.getChild("RightLeg");
         this.leftLeg = this.body.getChild("LeftLeg");
@@ -77,33 +80,56 @@ public class RaiderModel<T extends Raider> extends HierarchicalModel<T> implemen
     @Override
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
-        if (!entity.isHidden() && entity.getAction() == Raider.ACTION_NONE) {
-            this.animateWalk(RaiderAnimation.walk, limbSwing, limbSwingAmount, 2.0F, 2.5F);
+        this.armor.visible = !entity.isArcher();
+        Motion motion = Motion.of(entity, ageInTicks);
+        if (DeathPose.apply(entity, ageInTicks, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
+            return;
         }
-        this.animate(entity.idleAnimationState, RaiderAnimation.idle, ageInTicks, 1.0F);
-        this.animate(entity.attackAnimationState, RaiderAnimation.attack, ageInTicks, 1.0F);
-        this.animate(entity.criticalAnimationState, RaiderAnimation.critical_attack, ageInTicks, 1.0F);
-        this.animate(entity.rangedAnimationState, RaiderAnimation.ranged_attack, ageInTicks, 1.0F);
+        if (!entity.isHidden() && entity.getAction() != Raider.ACTION_RANGED) {
+            Gait.walk(limbSwing, limbSwingAmount, 2.5F, motion, this.waist, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        }
+        HumanoidPoses.idle(ageInTicks, !entity.isHidden() && entity.getAction() == Raider.ACTION_NONE ? 1.0F - Gait.weight(limbSwingAmount) : 0.0F, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        HumanoidPoses.attack(Pose.seconds(entity.attackAnimationState, ageInTicks), this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        HumanoidPoses.critical(Pose.seconds(entity.criticalAnimationState, ageInTicks), this.waist, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+        HumanoidPoses.ranged(Pose.seconds(entity.rangedAnimationState, ageInTicks), this.waist, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
         Gait.sneak(entity.getSneak(ageInTicks - entity.tickCount), limbSwing, limbSwingAmount, ageInTicks, this.waist, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
         if (!entity.isHidden() && entity.getAction() == Raider.ACTION_NONE) {
-            Gait.run(limbSwing, limbSwingAmount, 2.5F, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
-            Gait.turn(entity, limbSwingAmount, this.body);
+            Gait.run(limbSwing, limbSwingAmount, 2.5F, motion, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+            Gait.turn(motion, limbSwingAmount, this.body);
         }
         this.head.yRot += netHeadYaw * ((float) Math.PI / 180.0F);
         this.head.xRot += headPitch * ((float) Math.PI / 180.0F);
+        if (entity.isArcher() && entity.isUsingItem()) {
+            this.rightArm.xRot = -Mth.HALF_PI + this.head.xRot;
+            this.rightArm.yRot = -0.1F + this.head.yRot;
+            this.rightArm.zRot = 0.0F;
+            this.leftArm.xRot = -Mth.HALF_PI + this.head.xRot;
+            this.leftArm.yRot = 0.5F + this.head.yRot;
+            this.leftArm.zRot = 0.0F;
+        }
+        HumanoidPoses.feint(entity.getFeint(ageInTicks - entity.tickCount), this.waist, this.head, this.rightArm, this.leftArm);
         HitFlinch.apply(entity, ageInTicks - entity.tickCount, this.body, this.head, this.rightArm, this.leftArm);
+        StatusPose.apply(entity, ageInTicks, this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
         if (!entity.isHidden()) {
-            float storm = StormPose.amount(entity, ageInTicks - entity.tickCount);
+            float storm = StormPose.amount(entity, ageInTicks - entity.tickCount) * motion.calm();
             StormPose.hunch(storm, this.body, this.head);
             if (entity.getAction() == Raider.ACTION_NONE) {
                 StormPose.shieldEyes(storm, ageInTicks, this.leftArm);
             }
         }
+        RappelPose.apply(entity, ageInTicks, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
     }
 
     @Override
     public @NotNull ModelPart root() {
         return this.root;
+    }
+
+    public void translateToHead(PoseStack poseStack) {
+        this.root.translateAndRotate(poseStack);
+        this.waist.translateAndRotate(poseStack);
+        this.body.translateAndRotate(poseStack);
+        this.head.translateAndRotate(poseStack);
     }
 
     @Override

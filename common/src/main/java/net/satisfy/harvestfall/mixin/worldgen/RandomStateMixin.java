@@ -21,8 +21,6 @@ public abstract class RandomStateMixin implements HarvestfallRegionRouter {
     @Unique
     private boolean harvestfall$flattened;
 
-    // swap the noise router functions with our wrappers. called from ChunkMapMixin only for the real overworld,
-    // which is fine because the router is only read later when chunks generate
     @Override
     public void harvestfall$flattenRegions() {
         if (harvestfall$flattened) {

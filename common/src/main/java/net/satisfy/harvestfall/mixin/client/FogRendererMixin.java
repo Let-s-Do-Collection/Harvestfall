@@ -45,7 +45,7 @@ public class FogRendererMixin {
         }
 
         BlockPos cameraPos = camera.getBlockPosition();
-        boolean isHarvestfall = level.getBiome(cameraPos).is(HarvestfallBiomeKeys.HARVESTFALL);
+        boolean isHarvestfall = level.getBiome(cameraPos).is(HarvestfallBiomeKeys.IS_HARVESTFALL);
         float storm = DustStormClient.fogStrength(partialTick);
 
         if (!isHarvestfall) {
@@ -107,7 +107,7 @@ public class FogRendererMixin {
     @Inject(method = "setupColor", at = @At("TAIL"))
     private static void harvestfall_applyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistanceChunks, float bossColorModifier, CallbackInfo ci) {
         float storm = DustStormClient.fogStrength(partialTick);
-        boolean isHarvestfall = level.getBiome(camera.getBlockPosition()).is(HarvestfallBiomeKeys.HARVESTFALL);
+        boolean isHarvestfall = level.getBiome(camera.getBlockPosition()).is(HarvestfallBiomeKeys.IS_HARVESTFALL);
         float haze = isHarvestfall ? harvestfall_getHaze(camera, level, partialTick) * 0.40F : 0.0F;
         if (storm <= 0.001F && haze <= 0.001F) {
             return;

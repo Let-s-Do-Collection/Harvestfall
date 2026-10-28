@@ -30,6 +30,11 @@ public class IronwardenRenderer extends MobRenderer<Ironwarden, IronwardenModel<
     }
 
     @Override
+    protected float getFlipDegrees(@NotNull Ironwarden entity) {
+        return 0.0F;
+    }
+
+    @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull Ironwarden entity) {
         return TEXTURE;
     }

@@ -107,28 +107,52 @@ public class WaterTankBlockEntity extends BlockEntity {
         }
 
         public int fill(int amount) {
-            int left = amount;
-            for (WaterTankBlockEntity tank : tanks) {
-                int added = Math.min(left, CAPACITY - tank.water);
-                if (added > 0) {
-                    tank.setWater(tank.water + added);
-                    left -= added;
-                }
+            int added = Math.min(amount, space());
+            if (added > 0) {
+                distribute(amount() + added);
             }
-            return amount - left;
+            return added;
         }
 
         public int drain(int amount) {
-            int left = amount;
-            for (int i = tanks.size() - 1; i >= 0 && left > 0; i--) {
-                WaterTankBlockEntity tank = tanks.get(i);
-                int taken = Math.min(left, tank.water);
-                if (taken > 0) {
-                    tank.setWater(tank.water - taken);
-                    left -= taken;
+            int taken = Math.min(amount, amount());
+            if (taken > 0) {
+                distribute(amount() - taken);
+            }
+            return taken;
+        }
+
+        public float layerFill(int y) {
+            int water = 0, count = 0;
+            for (WaterTankBlockEntity tank : tanks) {
+                if (tank.getBlockPos().getY() == y) {
+                    water += tank.water;
+                    count++;
                 }
             }
-            return amount - left;
+            return count == 0 ? 0.0F : (float) water / (count * CAPACITY);
+        }
+
+        public void distribute(int total) {
+            int start = 0;
+            while (start < tanks.size()) {
+                int y = tanks.get(start).getBlockPos().getY();
+                int end = start;
+                while (end < tanks.size() && tanks.get(end).getBlockPos().getY() == y) {
+                    end++;
+                }
+                int count = end - start;
+                int layer = Math.min(total, count * CAPACITY);
+                total -= layer;
+                for (int i = start; i < end; i++) {
+                    int water = layer / count + (i - start < layer % count ? 1 : 0);
+                    WaterTankBlockEntity tank = tanks.get(i);
+                    if (tank.water != water) {
+                        tank.setWater(water);
+                    }
+                }
+                start = end;
+            }
         }
     }
 }

@@ -4,8 +4,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
 
-import java.lang.reflect.Method;
-
 import static net.satisfy.harvestfall.core.registry.ObjectRegistry.*;
 
 public class FlammableBlockRegistry {
@@ -24,18 +22,10 @@ public class FlammableBlockRegistry {
         );
     }
 
-    @SuppressWarnings("all")
     public static void addFlammable(int burnOdd, int igniteOdd, Block... blocks) {
         FireBlock fireBlock = (FireBlock) Blocks.FIRE;
-        try {
-            Method setFlammableMethod = FireBlock.class.getDeclaredMethod("setFlammable", Block.class, int.class, int.class);
-            setFlammableMethod.setAccessible(true);
-
-            for (Block block : blocks) {
-                setFlammableMethod.invoke(fireBlock, block, burnOdd, igniteOdd);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+        for (Block block : blocks) {
+            fireBlock.setFlammable(block, burnOdd, igniteOdd);
         }
     }
 }

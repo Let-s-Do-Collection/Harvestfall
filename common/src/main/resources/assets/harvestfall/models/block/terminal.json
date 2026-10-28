@@ -1,0 +1,83 @@
+{
+  "format_version": "26.3",
+  "credit": "Made by Satisfy",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "harvestfall:block/terminal_front",
+    "1": "harvestfall:block/terminal_side",
+    "2": "harvestfall:block/terminal_back",
+    "3": "harvestfall:block/terminal_top",
+    "4": "harvestfall:block/terminal_bottom",
+    "particle": "harvestfall:block/terminal_side"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#4"
+        }
+      }
+    }
+  ]
+}

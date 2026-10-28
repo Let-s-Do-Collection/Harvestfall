@@ -1,0 +1,27 @@
+package net.satisfy.harvestfall.client;
+
+import dev.architectury.injectables.annotations.ExpectPlatform;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.resources.ResourceLocation;
+import net.satisfy.harvestfall.Harvestfall;
+
+import java.util.List;
+
+public final class ExtraModels {
+    public static final ResourceLocation WIND_VANE_ARROW = Harvestfall.identifier("block/wind_vane_arrow");
+    public static final ResourceLocation WATER_PUMP_WHEEL = Harvestfall.identifier("block/water_pump_wheel");
+    public static final ResourceLocation CANDLELIT_LANTERN_HANGING = Harvestfall.identifier("block/candlelit_lantern_hanging");
+    public static final ResourceLocation CANDLELIT_LANTERN_HANGING_LIT = Harvestfall.identifier("block/candlelit_lantern_hanging_lit");
+    public static final ResourceLocation SPOTLIGHT_BRACKET = Harvestfall.identifier("block/spotlight_bracket");
+    public static final ResourceLocation SPOTLIGHT_LAMP = Harvestfall.identifier("block/spotlight_lamp");
+    public static final ResourceLocation SPOTLIGHT_GLOW = Harvestfall.identifier("block/spotlight_glow");
+    public static final List<ResourceLocation> ALL = List.of(WIND_VANE_ARROW, WATER_PUMP_WHEEL, CANDLELIT_LANTERN_HANGING, CANDLELIT_LANTERN_HANGING_LIT, SPOTLIGHT_BRACKET, SPOTLIGHT_LAMP, SPOTLIGHT_GLOW);
+
+    private ExtraModels() {
+    }
+
+    @ExpectPlatform
+    public static BakedModel get(ResourceLocation id) {
+        throw new AssertionError();
+    }
+}

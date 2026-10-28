@@ -29,9 +29,11 @@ import net.satisfy.harvestfall.core.entity.ai.DustDevilDriftGoal;
 import net.satisfy.harvestfall.core.entity.ai.DustDevilShootGoal;
 import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
 import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
 
 public class DustDevil extends Monster {
+
     private static final double HUNT_RANGE = 16.0D;
     private static final double NIGHT_HUNT_RANGE = 24.0D;
     private static final float CHARGE_SPEED = 0.7F;
@@ -63,7 +65,7 @@ public class DustDevil extends Monster {
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 30.0D)
+                .add(Attributes.MAX_HEALTH, PlatformHelper.getDustDevilHealth())
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
                 .add(Attributes.FOLLOW_RANGE, NIGHT_HUNT_RANGE)
                 .add(Attributes.ATTACK_DAMAGE, 3.0D);

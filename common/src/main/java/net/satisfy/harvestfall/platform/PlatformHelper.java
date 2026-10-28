@@ -44,6 +44,16 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static int getRaiderReinforcementRange() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getRaiderReinforcementMaxNearby() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static float getCinderraiderChance() {
         throw new AssertionError();
     }
@@ -150,6 +160,16 @@ public class PlatformHelper {
 
     @ExpectPlatform
     public static int getHarvesterCompanionDuration() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getHarvesterArrowChargeCost() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getShockedArrowDuration() {
         throw new AssertionError();
     }
 
@@ -284,12 +304,47 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static int getSpeakerHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getCourierHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getRaverHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getDustDevilHealth() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isRaverDamageEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static boolean showSettlersBowlInfo() {
         throw new AssertionError();
     }
 
     @ExpectPlatform
     public static boolean showWindmillInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showWindVaneInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showRaidDeckInfo() {
         throw new AssertionError();
     }
 
@@ -310,6 +365,11 @@ public class PlatformHelper {
 
     @ExpectPlatform
     public static boolean showMailboxInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showSaddleRackInfo() {
         throw new AssertionError();
     }
 
@@ -340,6 +400,16 @@ public class PlatformHelper {
 
     @ExpectPlatform
     public static boolean isFirefliesEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean reduceFlashingLights() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static void setReduceFlashingLights(boolean reduce) {
         throw new AssertionError();
     }
 
@@ -400,6 +470,11 @@ public class PlatformHelper {
 
     @ExpectPlatform
     public static boolean showWarningLightInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showBigButtonInfo() {
         throw new AssertionError();
     }
 }

@@ -16,10 +16,12 @@ public class SoundEventRegistry {
     public static final RegistrySupplier<SoundEvent> MUSIC_BIG_CHEESE = create("music.big_cheese");
     public static final RegistrySupplier<SoundEvent> MUSIC_BIG_CHEESE_BASS = create("music.big_cheese_bass");
     public static final RegistrySupplier<SoundEvent> MUSIC_BIG_CHEESE_AFTERHOUR = create("music.big_cheese_afterhour");
+    public static final RegistrySupplier<SoundEvent> MUSIC_MINE = create("music.mine");
     public static final RegistrySupplier<SoundEvent> SPEAKER_BASS = create("entity.speaker.bass");
     public static final RegistrySupplier<SoundEvent> HARVEST_BELL_RING_1 = create("block.harvest_bell.ring_1");
     public static final RegistrySupplier<SoundEvent> HARVEST_BELL_RING_2 = create("block.harvest_bell.ring_2");
     public static final RegistrySupplier<SoundEvent> WINDMILL_RUN = create("block.windmill_bearing.run");
+    public static final RegistrySupplier<SoundEvent> WIND_VANE_CREAK = create("block.wind_vane.creak");
     public static final RegistrySupplier<SoundEvent> PAPER_STACK_BREAK = create("block.paper_stack.break");
     public static final RegistrySupplier<SoundEvent> WATER_PUMP_CRANK = create("block.water_pump.crank");
     public static final RegistrySupplier<SoundEvent> WATER_PIPE_SPRAY = create("block.pipe.spray");
@@ -37,7 +39,13 @@ public class SoundEventRegistry {
     public static final RegistrySupplier<SoundEvent> HARVESTER_ATTACK = create("entity.harvester.attack");
     public static final RegistrySupplier<SoundEvent> HARVESTER_CRITICAL = create("entity.harvester.critical");
     public static final RegistrySupplier<SoundEvent> AMBIENT_DUST_STORM = create("ambient.dust_storm");
+    public static final RegistrySupplier<SoundEvent> RAIDER_LAUGH = create("entity.raider.laugh");
     public static final RegistrySupplier<SoundEvent> RAIDER_STEALTH = create("entity.raider.stealth");
+    public static final RegistrySupplier<SoundEvent> BIG_CHEESE_RAVE_STAB = create("entity.big_cheese.rave_stab");
+    public static final RegistrySupplier<SoundEvent> BIG_CHEESE_RAVE_SPIN_DOWN = create("entity.big_cheese.rave_spin_down");
+    public static final RegistrySupplier<SoundEvent> MUSIC_DISC_BASSAGEDDON = create("music_disc.bassageddon");
+    public static final RegistrySupplier<SoundEvent> MUSIC_DISC_BAD_OMEN = create("music_disc.bad_omen");
+    public static final RegistrySupplier<SoundEvent> TRUESIGHT_GOGGLES_EQUIP = create("item.truesight_goggles.equip");
 
     private static RegistrySupplier<SoundEvent> create(String name) {
         ResourceLocation id = Harvestfall.identifier(name);

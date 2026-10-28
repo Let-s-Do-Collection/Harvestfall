@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "SGS",
+    "SGS"
+  ],
+  "key": {
+    "S": {
+      "item": "harvestfall:rusty_plates"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "id": "harvestfall:arched_window",
+    "count": 2
+  }
+}

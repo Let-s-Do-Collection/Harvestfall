@@ -26,6 +26,10 @@ public class TorchFlightSoundInstance extends AbstractTickableSoundInstance {
         this.z = torch.getZ();
     }
 
+    public static void clear() {
+        PLAYING.clear();
+    }
+
     public static void ensurePlaying(ThrownTorch torch) {
         TorchFlightSoundInstance current = PLAYING.get(torch.getId());
         if (current != null && !current.isStopped() && current.torch == torch) {

@@ -104,7 +104,7 @@ public class DustDevilDriftGoal extends Goal {
                 continue;
             }
             BlockPos target = devil.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-            if (devil.level().getBiome(target).is(HarvestfallBiomeKeys.HARVESTFALL) && devil.level().getFluidState(target.below()).isEmpty() && !isAvoided(target)) {
+            if (devil.level().getBiome(target).is(HarvestfallBiomeKeys.IS_HARVESTFALL) && devil.level().getFluidState(target.below()).isEmpty() && !isAvoided(target)) {
                 return Vec3.atBottomCenterOf(target);
             }
         }

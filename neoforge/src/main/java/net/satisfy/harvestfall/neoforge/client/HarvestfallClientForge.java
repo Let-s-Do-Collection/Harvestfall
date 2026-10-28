@@ -5,15 +5,18 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.satisfy.foundation.neoforge.client.FoundationArmorExtensions;
 import net.satisfy.harvestfall.Harvestfall;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.satisfy.harvestfall.client.ExtraModels;
 import net.satisfy.harvestfall.client.HarvestfallClient;
-import net.satisfy.harvestfall.client.particle.GoldenSparkParticle;
 import net.satisfy.harvestfall.client.particle.DustStormParticle;
 import net.satisfy.harvestfall.client.particle.DustSwirlParticle;
+import net.satisfy.harvestfall.client.particle.ElectricSparkParticle;
 import net.satisfy.harvestfall.client.particle.StrawParticle;
 import net.satisfy.harvestfall.client.particle.WaterSprayParticle;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
@@ -41,8 +44,13 @@ public class HarvestfallClientForge {
     }
 
     @SubscribeEvent
+    public static void registerExtraModels(ModelEvent.RegisterAdditional event) {
+        ExtraModels.ALL.forEach(id -> event.register(ModelResourceLocation.standalone(id)));
+    }
+
+    @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(ParticleTypeRegistry.GOLDEN_SPARK.get(), GoldenSparkParticle.Provider::new);
+        event.registerSpriteSet(ParticleTypeRegistry.ELECTRIC_SPARK.get(), ElectricSparkParticle.Provider::new);
         event.registerSpriteSet(ParticleTypeRegistry.STRAW.get(), StrawParticle.Provider::new);
         event.registerSpriteSet(ParticleTypeRegistry.DUST_STORM.get(), DustStormParticle.Provider::new);
         event.registerSpriteSet(ParticleTypeRegistry.DUST_SWIRL.get(), DustSwirlParticle.Provider::new);

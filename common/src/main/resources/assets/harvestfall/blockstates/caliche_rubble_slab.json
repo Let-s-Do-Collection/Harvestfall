@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "harvestfall:block/caliche_rubble_slab"
+    },
+    "type=double": {
+      "model": "harvestfall:block/caliche_rubble"
+    },
+    "type=top": {
+      "model": "harvestfall:block/caliche_rubble_slab_top"
+    }
+  }
+}

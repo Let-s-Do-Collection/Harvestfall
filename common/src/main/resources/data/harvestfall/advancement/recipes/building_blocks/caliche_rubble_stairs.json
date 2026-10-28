@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:caliche_rubble_stairs"
+      }
+    },
+    "has_caliche_rubble": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:caliche_rubble"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_caliche_rubble"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:caliche_rubble_stairs"
+    ]
+  }
+}

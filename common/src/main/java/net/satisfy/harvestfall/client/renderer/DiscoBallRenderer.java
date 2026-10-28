@@ -30,9 +30,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.block.entity.DiscoBallBlockEntity;
 import net.satisfy.harvestfall.core.entity.BigCheese;
+import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class DiscoBallRenderer implements BlockEntityRenderer<DiscoBallBlockEntity> {
@@ -46,7 +46,7 @@ public class DiscoBallRenderer implements BlockEntityRenderer<DiscoBallBlockEnti
     private static final double RANGE = 24.0D;
     private static final double GOLDEN = Math.PI * (3.0D - Math.sqrt(5.0D));
     private static final float SPOT_ALPHA = 0.7F;
-    private static final int SIDES = 10;
+    private static final double PIXEL = 16.0D;
 
     private final ModelPart ball;
 
@@ -76,11 +76,12 @@ public class DiscoBallRenderer implements BlockEntityRenderer<DiscoBallBlockEnti
         poseStack.mulPose(Axis.YP.rotation(spin));
         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         this.ball.render(poseStack, buffer.getBuffer(RenderType.entityCutout(TEXTURE)), packedLight, packedOverlay);
-        boolean lit = !DiscoBallBlockEntity.motif || flicker(level.getGameTime(), disco);
+        boolean calm = PlatformHelper.reduceFlashingLights();
+        boolean lit = calm || !DiscoBallBlockEntity.motif || flicker(level.getGameTime(), disco);
         if (lit) {
             float beat = BigCheese.beats(level.getGameTime(), partialTick);
             float glint = Mth.sin(beat * Mth.PI);
-            int shade = DiscoBallBlockEntity.motif ? 255 : (int) (GLINT_MIN + glint * glint * (255.0F - GLINT_MIN));
+            int shade = calm || DiscoBallBlockEntity.motif ? 255 : (int) (GLINT_MIN + glint * glint * (255.0F - GLINT_MIN));
             this.ball.render(poseStack, buffer.getBuffer(RenderType.eyes(GLOW)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFF000000 | shade << 16 | shade << 8 | shade);
         }
         poseStack.popPose();
@@ -101,7 +102,7 @@ public class DiscoBallRenderer implements BlockEntityRenderer<DiscoBallBlockEnti
                 continue;
             }
             int color = color(disco.getMood(), i, time);
-            float size = 0.1F + (float) hit.getLocation().distanceTo(center) * 0.012F;
+            float size = Math.max(1.0F, Math.round((0.1F + (float) hit.getLocation().distanceTo(center) * 0.012F) * (float) PIXEL * 0.5F)) / (float) PIXEL;
             spot(hit, size, color, disco, poseStack, light);
         }
     }
@@ -122,9 +123,11 @@ public class DiscoBallRenderer implements BlockEntityRenderer<DiscoBallBlockEnti
         };
     }
 
-    private static void spot(BlockHitResult hit, float radius, int color, DiscoBallBlockEntity disco, PoseStack poseStack, VertexConsumer consumer) {
+    private static void spot(BlockHitResult hit, float cell, int color, DiscoBallBlockEntity disco, PoseStack poseStack, VertexConsumer consumer) {
         Direction face = hit.getDirection();
-        Vec3 at = hit.getLocation().subtract(Vec3.atLowerCornerOf(disco.getBlockPos())).add(face.getStepX() * 0.01D, face.getStepY() * 0.01D, face.getStepZ() * 0.01D);
+        Vec3 hitAt = hit.getLocation();
+        Vec3 snapped = new Vec3(Math.round(hitAt.x * PIXEL) / PIXEL, Math.round(hitAt.y * PIXEL) / PIXEL, Math.round(hitAt.z * PIXEL) / PIXEL);
+        Vec3 at = snapped.subtract(Vec3.atLowerCornerOf(disco.getBlockPos())).add(face.getStepX() * 0.01D, face.getStepY() * 0.01D, face.getStepZ() * 0.01D);
         float r = ((color >> 16) & 0xFF) / 255.0F;
         float g = ((color >> 8) & 0xFF) / 255.0F;
         float b = (color & 0xFF) / 255.0F;
@@ -132,19 +135,26 @@ public class DiscoBallRenderer implements BlockEntityRenderer<DiscoBallBlockEnti
         poseStack.translate(at.x, at.y, at.z);
         poseStack.mulPose(face.getRotation());
         Matrix4f matrix = poseStack.last().pose();
-        for (int i = 0; i < SIDES; i++) {
-            float a0 = Mth.TWO_PI * i / SIDES;
-            float a1 = Mth.TWO_PI * (i + 1) / SIDES;
-            Vector3f edge0 = new Vector3f(Mth.cos(a0) * radius, 0.0F, Mth.sin(a0) * radius);
-            Vector3f edge1 = new Vector3f(Mth.cos(a1) * radius, 0.0F, Mth.sin(a1) * radius);
-            consumer.addVertex(matrix, 0.0F, 0.0F, 0.0F).setColor(r, g, b, SPOT_ALPHA);
-            consumer.addVertex(matrix, edge0.x, edge0.y, edge0.z).setColor(r, g, b, 0.0F);
-            consumer.addVertex(matrix, edge1.x, edge1.y, edge1.z).setColor(r, g, b, 0.0F);
-            consumer.addVertex(matrix, 0.0F, 0.0F, 0.0F).setColor(r, g, b, SPOT_ALPHA);
-            consumer.addVertex(matrix, edge1.x, edge1.y, edge1.z).setColor(r, g, b, 0.0F);
-            consumer.addVertex(matrix, edge0.x, edge0.y, edge0.z).setColor(r, g, b, 0.0F);
-        }
+        float half = cell * 2.0F;
+        quad(matrix, consumer, -cell, -half, cell, half, r, g, b);
+        quad(matrix, consumer, -half, -cell, -cell, cell, r, g, b);
+        quad(matrix, consumer, cell, -cell, half, cell, r, g, b);
         poseStack.popPose();
+    }
+
+    private static void quad(Matrix4f matrix, VertexConsumer consumer, float x0, float z0, float x1, float z1, float r, float g, float b) {
+        consumer.addVertex(matrix, x0, 0.0F, z0).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x0, 0.0F, z1).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x1, 0.0F, z1).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x0, 0.0F, z0).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x1, 0.0F, z1).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x1, 0.0F, z0).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x0, 0.0F, z0).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x1, 0.0F, z1).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x0, 0.0F, z1).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x0, 0.0F, z0).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x1, 0.0F, z0).setColor(r, g, b, SPOT_ALPHA);
+        consumer.addVertex(matrix, x1, 0.0F, z1).setColor(r, g, b, SPOT_ALPHA);
     }
 
     @Override

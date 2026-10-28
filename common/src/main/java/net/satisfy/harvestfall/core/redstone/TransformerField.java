@@ -97,6 +97,10 @@ public final class TransformerField {
         return false;
     }
 
+    public static void suppress(boolean suppress) {
+        suppressed = suppress;
+    }
+
     public static boolean hasInput(Level level, BlockPos pos) {
         suppressed = true;
         try {

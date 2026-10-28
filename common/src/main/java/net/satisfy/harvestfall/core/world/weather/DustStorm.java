@@ -35,7 +35,7 @@ public final class DustStorm {
     }
 
     public static boolean isRaging(Level level, BlockPos pos) {
-        return isRaging(level) && level.getBiome(pos).is(HarvestfallBiomeKeys.HARVESTFALL);
+        return isRaging(level) && level.getBiome(pos).is(HarvestfallBiomeKeys.IS_HARVESTFALL);
     }
 
     public static float strength(Level level, float partialTick) {

@@ -18,8 +18,11 @@
     "reinforced=false,facing=north,connected=false,rest=true,extended=false": {
       "model": "harvestfall:block/mesquite_support"
     },
-    "reinforced=false,facing=north,connected=true,rest=true,extended=false": {
+    "reinforced=false,facing=north,connected=true,rest=true,extended=false,chain=false": {
       "model": "harvestfall:block/mesquite_support_connected"
+    },
+    "reinforced=false,facing=north,connected=true,rest=true,extended=false,chain=true": {
+      "model": "harvestfall:block/mesquite_support_chain"
     },
     "reinforced=false,facing=north,connected=false,rest=false,extended=false": {
       "model": "harvestfall:block/mesquite_support_no_rest"
@@ -43,8 +46,12 @@
       "model": "harvestfall:block/mesquite_support",
       "y": 180
     },
-    "reinforced=false,facing=south,connected=true,rest=true,extended=false": {
+    "reinforced=false,facing=south,connected=true,rest=true,extended=false,chain=false": {
       "model": "harvestfall:block/mesquite_support_connected",
+      "y": 180
+    },
+    "reinforced=false,facing=south,connected=true,rest=true,extended=false,chain=true": {
+      "model": "harvestfall:block/mesquite_support_chain",
       "y": 180
     },
     "reinforced=false,facing=south,connected=false,rest=false,extended=false": {
@@ -75,8 +82,12 @@
       "model": "harvestfall:block/mesquite_support",
       "y": 270
     },
-    "reinforced=false,facing=west,connected=true,rest=true,extended=false": {
+    "reinforced=false,facing=west,connected=true,rest=true,extended=false,chain=false": {
       "model": "harvestfall:block/mesquite_support_connected",
+      "y": 270
+    },
+    "reinforced=false,facing=west,connected=true,rest=true,extended=false,chain=true": {
+      "model": "harvestfall:block/mesquite_support_chain",
       "y": 270
     },
     "reinforced=false,facing=west,connected=false,rest=false,extended=false": {
@@ -107,8 +118,12 @@
       "model": "harvestfall:block/mesquite_support",
       "y": 90
     },
-    "reinforced=false,facing=east,connected=true,rest=true,extended=false": {
+    "reinforced=false,facing=east,connected=true,rest=true,extended=false,chain=false": {
       "model": "harvestfall:block/mesquite_support_connected",
+      "y": 90
+    },
+    "reinforced=false,facing=east,connected=true,rest=true,extended=false,chain=true": {
+      "model": "harvestfall:block/mesquite_support_chain",
       "y": 90
     },
     "reinforced=false,facing=east,connected=false,rest=false,extended=false": {

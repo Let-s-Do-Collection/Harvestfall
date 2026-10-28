@@ -1,31 +1,19 @@
 {
   "variants": {
-    "facing=north,wheel=false": {
+    "facing=north": {
       "model": "harvestfall:block/water_pump"
     },
-    "facing=north,wheel=true": {
-      "model": "harvestfall:block/water_pump_wheel"
-    },
-    "facing=east,wheel=false": {
+    "facing=east": {
       "model": "harvestfall:block/water_pump",
       "y": 90
     },
-    "facing=east,wheel=true": {
-      "model": "harvestfall:block/water_pump_wheel"
-    },
-    "facing=south,wheel=false": {
+    "facing=south": {
       "model": "harvestfall:block/water_pump",
       "y": 180
     },
-    "facing=south,wheel=true": {
-      "model": "harvestfall:block/water_pump_wheel"
-    },
-    "facing=west,wheel=false": {
+    "facing=west": {
       "model": "harvestfall:block/water_pump",
       "y": 270
-    },
-    "facing=west,wheel=true": {
-      "model": "harvestfall:block/water_pump_wheel"
     }
   }
 }

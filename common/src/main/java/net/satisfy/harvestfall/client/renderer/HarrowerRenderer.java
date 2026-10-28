@@ -38,6 +38,11 @@ public class HarrowerRenderer extends MobRenderer<Harrower, HarrowerModel<Harrow
     }
 
     @Override
+    protected float getFlipDegrees(@NotNull Harrower entity) {
+        return 0.0F;
+    }
+
+    @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull Harrower entity) {
         return TEXTURES.get(entity);
     }

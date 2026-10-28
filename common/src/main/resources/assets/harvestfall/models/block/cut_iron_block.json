@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "harvestfall:block/cut_iron_block"
+  }
+}
