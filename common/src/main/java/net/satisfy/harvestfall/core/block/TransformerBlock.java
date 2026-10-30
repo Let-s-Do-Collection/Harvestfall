@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
+import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -130,12 +131,12 @@ public class TransformerBlock extends BaseEntityBlock {
         return true;
     }
 
-    private static double mufflerX(BlockState state, BlockPos pos) {
+    public static double mufflerX(BlockState state, BlockPos pos) {
         Direction facing = state.getValue(FACING);
         return pos.getX() + 0.5D - facing.getStepX() * 6.0D / 16.0D + facing.getCounterClockWise().getStepX() * 2.0D / 16.0D;
     }
 
-    private static double mufflerZ(BlockState state, BlockPos pos) {
+    public static double mufflerZ(BlockState state, BlockPos pos) {
         Direction facing = state.getValue(FACING);
         return pos.getZ() + 0.5D - facing.getStepZ() * 6.0D / 16.0D + facing.getCounterClockWise().getStepZ() * 2.0D / 16.0D;
     }
@@ -147,7 +148,7 @@ public class TransformerBlock extends BaseEntityBlock {
                 level.addParticle(ParticleTypes.LARGE_SMOKE, mufflerX(state, pos), pos.getY() + 1.0D, mufflerZ(state, pos), 0.0D, 0.04D, 0.0D);
             }
             if (random.nextInt(6) == 0) {
-                level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.getX() + random.nextDouble(), pos.getY() + 0.3D + random.nextDouble() * 0.5D, pos.getZ() + random.nextDouble(), 0.0D, 0.0D, 0.0D);
+                level.addParticle(random.nextBoolean() ? ParticleTypeRegistry.ELECTRIC_SPARK.get() : ParticleTypes.ELECTRIC_SPARK, pos.getX() + random.nextDouble(), pos.getY() + 0.3D + random.nextDouble() * 0.5D, pos.getZ() + random.nextDouble(), 0.0D, 0.0D, 0.0D);
                 if (level.getBlockEntity(pos) instanceof TransformerBlockEntity transformer) {
                     transformer.jolt(random, 1.4F);
                 }
@@ -164,7 +165,7 @@ public class TransformerBlock extends BaseEntityBlock {
             Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
             double x = pos.getX() + 0.5D + side.getStepX() * 0.4D + (side.getStepX() == 0 ? random.nextDouble() * 0.6D - 0.3D : 0.0D);
             double z = pos.getZ() + 0.5D + side.getStepZ() * 0.4D + (side.getStepZ() == 0 ? random.nextDouble() * 0.6D - 0.3D : 0.0D);
-            level.addParticle(ParticleTypes.ELECTRIC_SPARK, x, pos.getY() + 0.2D + random.nextDouble() * 0.6D, z, side.getStepX() * 0.05D, 0.02D, side.getStepZ() * 0.05D);
+            level.addParticle(random.nextBoolean() ? ParticleTypeRegistry.ELECTRIC_SPARK.get() : ParticleTypes.ELECTRIC_SPARK, x, pos.getY() + 0.2D + random.nextDouble() * 0.6D, z, side.getStepX() * 0.05D, 0.02D, side.getStepZ() * 0.05D);
         }
     }
 

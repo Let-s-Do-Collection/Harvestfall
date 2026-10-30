@@ -39,9 +39,13 @@ public class WaterTankBlockEntity extends BlockEntity {
     }
 
     private void setWater(int water) {
+        boolean toggled = (this.water > 0) != (water > 0);
         this.water = water;
         setChanged();
         if (level != null && !level.isClientSide) {
+            if (toggled) {
+                level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+            }
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
             level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
         }

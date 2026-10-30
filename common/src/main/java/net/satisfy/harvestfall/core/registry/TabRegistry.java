@@ -40,8 +40,10 @@ public class TabRegistry {
         output.accept(ObjectRegistry.MESQUITE_BEAM.get());
         output.accept(ObjectRegistry.MESQUITE_BOARD.get());
         output.accept(ObjectRegistry.MESQUITE_RAILING.get());
+        output.accept(ObjectRegistry.MESQUITE_SHUTTER.get());
         output.accept(ObjectRegistry.MESQUITE_WINDOW_PANE.get());
         output.accept(ObjectRegistry.ARCHED_WINDOW.get());
+        output.accept(ObjectRegistry.ARCHED_GLASS.get());
     }
 
     public static void acceptWorld(CreativeModeTab.Output output) {
@@ -148,6 +150,7 @@ public class TabRegistry {
     public static void acceptHomestead(CreativeModeTab.Output output) {
         acceptFurniture(output);
         output.accept(ObjectRegistry.MAILBOX.get());
+        output.accept(ObjectRegistry.WINDOWSILL_LEDGE.get());
         output.accept(ObjectRegistry.PAPER_STACK.get());
         output.accept(ObjectRegistry.HARVEST_BELL.get());
         output.accept(ObjectRegistry.HOEDOWN_FLOOR.get());

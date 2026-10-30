@@ -342,6 +342,12 @@
       "harvestfall:block/warning_light_alarm"
     ]
   },
+  "block.transformer.backfire": {
+    "subtitle": "subtitles.harvestfall.block.transformer.backfire",
+    "sounds": [
+      "harvestfall:block/transformer_backfire"
+    ]
+  },
   "block.transformer.run": {
     "subtitle": "subtitles.harvestfall.block.transformer.run",
     "sounds": [
@@ -377,6 +383,15 @@
     "subtitle": "subtitles.harvestfall.entity.big_cheese.rave_spin_down",
     "sounds": [
       "harvestfall:entity/big_cheese/rave_spin_down"
+    ]
+  },
+  "block.shutter.creak": {
+    "subtitle": "subtitles.harvestfall.block.shutter.creak",
+    "sounds": [
+      {
+        "name": "harvestfall:block/shutter_creak",
+        "volume": 0.6
+      }
     ]
   }
 }

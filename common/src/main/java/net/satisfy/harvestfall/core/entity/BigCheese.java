@@ -160,6 +160,10 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
         }
         if (!this.crowded) {
             this.crowded = true;
+            if (!this.dance.isDancing()) {
+                this.stage.collectSpotlights();
+                this.stage.releaseSpotlights();
+            }
             if (level.getBlockState(this.blockPosition().below()).is(Blocks.REDSTONE_LAMP)) {
                 this.crowd.spawnRavers(level);
             }
@@ -198,7 +202,7 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
 
     @Override
     public void setHealth(float health) {
-        if (this.afterhour) {
+        if (this.afterhour || this.dance == null) {
             super.setHealth(health);
             return;
         }
@@ -593,8 +597,10 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
 
     @Override
     public void remove(@NotNull RemovalReason reason) {
-        if (!this.level().isClientSide && this.dance.isDancing() && !this.isDeadOrDying()) {
-            this.stage.paintAll((ServerLevel) this.level(), Tile.NEUTRAL, false);
+        if (!this.level().isClientSide && !this.isDeadOrDying()) {
+            if (this.dance.isDancing()) {
+                this.stage.paintAll((ServerLevel) this.level(), Tile.NEUTRAL, false);
+            }
             this.stage.releaseSpotlights();
         }
         super.remove(reason);

@@ -464,6 +464,16 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static boolean isShutterSwingingEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isShutterBreakingPotsEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static int getWarningLightRange() {
         throw new AssertionError();
     }
@@ -475,6 +485,16 @@ public class PlatformHelper {
 
     @ExpectPlatform
     public static boolean showBigButtonInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showShutterInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showWindowsillLedgeInfo() {
         throw new AssertionError();
     }
 }

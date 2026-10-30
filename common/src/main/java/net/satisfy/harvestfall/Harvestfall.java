@@ -7,7 +7,11 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Donkey;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.animal.horse.Mule;
+import net.satisfy.harvestfall.core.entity.ai.BreakShutterGoal;
 import net.satisfy.harvestfall.core.entity.ai.HorseDrinkFromTroughGoal;
+import net.satisfy.harvestfall.core.entity.Cinderraider;
+import net.satisfy.harvestfall.core.entity.Raider;
+import net.minecraft.world.entity.PathfinderMob;
 import net.satisfy.harvestfall.mixin.MobAccessor;
 import dev.architectury.event.events.common.InteractionEvent;
 import net.satisfy.harvestfall.core.emote.Emotes;
@@ -86,6 +90,9 @@ public final class Harvestfall {
         EntityEvent.ADD.register((entity, level) -> {
             if (!level.isClientSide && (entity instanceof Horse || entity instanceof Donkey || entity instanceof Mule)) {
                 ((MobAccessor) entity).harvestfall$getGoalSelector().addGoal(4, new HorseDrinkFromTroughGoal((AbstractHorse) entity));
+            }
+            if (!level.isClientSide && entity instanceof PathfinderMob mob && (entity instanceof net.minecraft.world.entity.raid.Raider || entity instanceof Raider || entity instanceof Cinderraider)) {
+                ((MobAccessor) mob).harvestfall$getGoalSelector().addGoal(2, new BreakShutterGoal(mob));
             }
             return EventResult.pass();
         });

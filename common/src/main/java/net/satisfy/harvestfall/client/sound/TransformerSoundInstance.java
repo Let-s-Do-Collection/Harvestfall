@@ -20,7 +20,7 @@ public class TransformerSoundInstance extends AbstractTickableSoundInstance {
         this.transformer = transformer;
         this.looping = true;
         this.delay = 0;
-        this.volume = 0.6F;
+        this.volume = 0.42F;
         this.x = transformer.getBlockPos().getX() + 0.5;
         this.y = transformer.getBlockPos().getY() + 0.5;
         this.z = transformer.getBlockPos().getZ() + 0.5;

@@ -373,6 +373,14 @@ public class PlatformHelperImpl {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showTransformerInfo;
     }
 
+    public static boolean isShutterSwingingEnabled() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().shutters.enableShutterSwinging;
+    }
+
+    public static boolean isShutterBreakingPotsEnabled() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().shutters.enableShutterBreakingPots;
+    }
+
     public static int getWarningLightRange() {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().warningLight.warningLightRange;
     }
@@ -383,5 +391,13 @@ public class PlatformHelperImpl {
 
     public static boolean showBigButtonInfo() {
         return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showBigButtonInfo;
+    }
+
+    public static boolean showShutterInfo() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showShutterInfo;
+    }
+
+    public static boolean showWindowsillLedgeInfo() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showWindowsillLedgeInfo;
     }
 }

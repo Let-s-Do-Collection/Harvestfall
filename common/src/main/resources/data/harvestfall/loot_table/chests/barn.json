@@ -206,6 +206,22 @@
           "weight": 3
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:i_win_button"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.02
+        }
+      ]
     }
   ],
   "random_sequence": "harvestfall:chests/barn"

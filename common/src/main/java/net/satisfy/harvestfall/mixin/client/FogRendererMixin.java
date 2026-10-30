@@ -6,7 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.satisfy.harvestfall.client.weather.DustStormClient;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
@@ -36,6 +38,14 @@ public class FogRendererMixin {
     private static float harvestfall_cachedFogEnd = -1.0F;
     @Unique
     private static float harvestfall_biomeFogFactor = 0.0F;
+    @Unique
+    private static ClientLevel harvestfall_biomeLevel;
+    @Unique
+    private static long harvestfall_biomePos = Long.MIN_VALUE;
+    @Unique
+    private static boolean harvestfall_inHarvestfall;
+    @Unique
+    private static boolean harvestfall_inGrove;
 
     @Inject(method = "setupFog", at = @At("TAIL"))
     private static void harvestfall_applyFog(Camera camera, FogRenderer.FogMode fogMode, float viewDistance, boolean thickFog, float partialTick, CallbackInfo ci) {
@@ -45,7 +55,8 @@ public class FogRendererMixin {
         }
 
         BlockPos cameraPos = camera.getBlockPosition();
-        boolean isHarvestfall = level.getBiome(cameraPos).is(HarvestfallBiomeKeys.IS_HARVESTFALL);
+        harvestfall_updateBiome(level, cameraPos);
+        boolean isHarvestfall = harvestfall_inHarvestfall;
         float storm = DustStormClient.fogStrength(partialTick);
 
         if (!isHarvestfall) {
@@ -77,7 +88,7 @@ public class FogRendererMixin {
         }
 
         float targetEnd = Mth.lerp(1.0F - harvestfall_getClamped(sunHeight), minEnd, maxEnd);
-        if (level.getBiome(cameraPos).is(Biomes.GROVE)) {
+        if (harvestfall_inGrove) {
             targetEnd *= 0.82F;
         }
         targetEnd *= 1.0F - harvestfall_getHaze(camera, level, partialTick) * 0.03F;
@@ -107,7 +118,8 @@ public class FogRendererMixin {
     @Inject(method = "setupColor", at = @At("TAIL"))
     private static void harvestfall_applyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistanceChunks, float bossColorModifier, CallbackInfo ci) {
         float storm = DustStormClient.fogStrength(partialTick);
-        boolean isHarvestfall = level.getBiome(camera.getBlockPosition()).is(HarvestfallBiomeKeys.IS_HARVESTFALL);
+        harvestfall_updateBiome(level, camera.getBlockPosition());
+        boolean isHarvestfall = harvestfall_inHarvestfall;
         float haze = isHarvestfall ? harvestfall_getHaze(camera, level, partialTick) * 0.40F : 0.0F;
         if (storm <= 0.001F && haze <= 0.001F) {
             return;
@@ -130,6 +142,19 @@ public class FogRendererMixin {
 
         RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);
         RenderSystem.setShaderFogColor(fogRed, fogGreen, fogBlue, 1.0F);
+    }
+
+    @Unique
+    private static void harvestfall_updateBiome(ClientLevel level, BlockPos pos) {
+        long packed = pos.asLong();
+        if (level == harvestfall_biomeLevel && packed == harvestfall_biomePos) {
+            return;
+        }
+        harvestfall_biomeLevel = level;
+        harvestfall_biomePos = packed;
+        Holder<Biome> biome = level.getBiome(pos);
+        harvestfall_inHarvestfall = biome.is(HarvestfallBiomeKeys.IS_HARVESTFALL);
+        harvestfall_inGrove = biome.is(Biomes.GROVE);
     }
 
     @Unique

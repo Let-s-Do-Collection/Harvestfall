@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "harvestfall:i_win_button"
+    }
+  ],
+  "result": {
+    "id": "harvestfall:rusty_plates",
+    "count": 3
+  }
+}

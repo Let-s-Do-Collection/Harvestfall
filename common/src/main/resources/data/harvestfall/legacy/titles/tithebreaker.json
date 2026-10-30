@@ -1,0 +1,13 @@
+{
+  "id": "harvestfall_tithebreaker",
+  "translation_key": "title.harvestfall.tithebreaker",
+  "category": "exploration",
+  "icon": "harvestfall:battered_banner",
+  "rarity": "epic",
+  "placement": "prefix",
+  "display_priority": 175,
+  "trigger": {
+    "type": "advancement",
+    "id": "harvestfall:harvestfall/battered_banner"
+  }
+}

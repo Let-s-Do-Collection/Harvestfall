@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_noside",
+  "textures": {
+    "pane": "harvestfall:block/arched_window_connected_left",
+    "edge": "harvestfall:block/arched_window_side"
+  }
+}

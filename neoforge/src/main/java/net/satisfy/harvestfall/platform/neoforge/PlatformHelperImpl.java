@@ -373,6 +373,14 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.showTransformerInfo;
     }
 
+    public static boolean isShutterSwingingEnabled() {
+        return HarvestfallNeoForgeConfig.enableShutterSwinging;
+    }
+
+    public static boolean isShutterBreakingPotsEnabled() {
+        return HarvestfallNeoForgeConfig.enableShutterBreakingPots;
+    }
+
     public static int getWarningLightRange() {
         return HarvestfallNeoForgeConfig.warningLightRange;
     }
@@ -383,5 +391,13 @@ public class PlatformHelperImpl {
 
     public static boolean showBigButtonInfo() {
         return HarvestfallNeoForgeConfig.showBigButtonInfo;
+    }
+
+    public static boolean showShutterInfo() {
+        return HarvestfallNeoForgeConfig.showShutterInfo;
+    }
+
+    public static boolean showWindowsillLedgeInfo() {
+        return HarvestfallNeoForgeConfig.showWindowsillLedgeInfo;
     }
 }

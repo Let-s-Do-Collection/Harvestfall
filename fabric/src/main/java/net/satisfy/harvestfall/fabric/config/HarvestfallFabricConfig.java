@@ -23,6 +23,9 @@ public class HarvestfallFabricConfig implements ConfigData {
     public WarningLightSettings warningLight = new WarningLightSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
+    public ShuttersSettings shutters = new ShuttersSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
     public MobStatsSettings mobStats = new MobStatsSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
@@ -146,7 +149,7 @@ public class HarvestfallFabricConfig implements ConfigData {
     public static class BigCheeseSettings {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 20, max = 400)
-        public int bigCheeseWarningTime = 150;
+        public int bigCheeseWarningTime = 80;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
@@ -277,6 +280,14 @@ public class HarvestfallFabricConfig implements ConfigData {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 1, max = 32)
         public int warningLightRange = 8;
+    }
+
+    public static class ShuttersSettings {
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableShutterSwinging = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableShutterBreakingPots = true;
     }
 
     public static class MobStatsSettings {
@@ -410,6 +421,12 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         public boolean showBigButtonInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showShutterInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showWindowsillLedgeInfo = true;
     }
 
     public static class EffectsSettings {

@@ -34,6 +34,7 @@ import net.satisfy.harvestfall.core.item.HarvestfallStewItem;
 import net.satisfy.harvestfall.core.item.RunestoneItem;
 import net.satisfy.harvestfall.core.item.TruesightGogglesItem;
 import net.satisfy.harvestfall.core.item.ClueItem;
+import net.satisfy.harvestfall.core.item.IWinButtonItem;
 import net.satisfy.harvestfall.core.item.FlareGunItem;
 import net.satisfy.harvestfall.core.item.ShockedArrowItem;
 import net.satisfy.harvestfall.core.item.HomestoneItem;
@@ -146,6 +147,7 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Block> MESQUITE_WALL_HANGING_SIGN = registerBlockWithoutItem("mesquite_wall_hanging_sign", () -> new WoodWallHangingSignBlock(HarvestfallWoodType.MESQUITE, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WALL_HANGING_SIGN), EntityTypeRegistry.MOD_HANGING_SIGN));
     public static final RegistrySupplier<Block> MESQUITE_WINDOW_PANE = registerBlockWithBlockItem("mesquite_window_pane", () -> new WindowBlock(BlockBehaviour.Properties.of().strength(0.2f).randomTicks().sound(SoundType.GLASS).noOcclusion().isViewBlocking((state, world, pos) -> false).isSuffocating((state, world, pos) -> false).mapColor(MapColor.GRASS).pushReaction(PushReaction.IGNORE)));
     public static final RegistrySupplier<Block> ARCHED_WINDOW = registerBlockWithBlockItem("arched_window", () -> new ArchedWindowBlock(BlockBehaviour.Properties.of().strength(0.3f).sound(SoundType.GLASS).noOcclusion().isViewBlocking((state, world, pos) -> false).isSuffocating((state, world, pos) -> false).mapColor(MapColor.STONE).pushReaction(PushReaction.IGNORE)));
+    public static final RegistrySupplier<Block> ARCHED_GLASS = registerBlockWithBlockItem("arched_glass", () -> new ArchedGlassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)));
     public static final RegistrySupplier<Block> MESQUITE_LEAVES = registerBlockWithBlockItem("mesquite_leaves", () -> new LeavesBlock(BlockBehaviour.Properties.of().strength(0.2f).randomTicks().sound(SoundType.GRASS).noOcclusion().isViewBlocking((state, world, pos) -> false).isSuffocating((state, world, pos) -> false).mapColor(MapColor.GRASS)));
     public static final RegistrySupplier<Block> SAGEBRUSH = registerBlockWithBlockItem("sagebrush", () -> new SagebrushBlock(BlockBehaviour.Properties.of().strength(0.2f).randomTicks().sound(SoundType.GRASS).noOcclusion().isViewBlocking((state, world, pos) -> false).isSuffocating((state, world, pos) -> false).mapColor(MapColor.GRASS)));
     public static final RegistrySupplier<Block> MESQUITE_SAPLING = registerBlockWithBlockItem("mesquite_sapling", () -> new SaplingBlock(MESQUITE_TREE, BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_SAPLING)));
@@ -169,6 +171,7 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Block> SPENT_FARMLAND = registerBlockWithBlockItem("spent_farmland", () -> new SpentFarmlandBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FARMLAND)));
 
     public static final RegistrySupplier<Block> WEATHERED_SMOKEHOUSE = registerBlockWithBlockItem("weathered_smokehouse", () -> new WeatheredSmokehouseBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SMOKER)));
+    public static final RegistrySupplier<Block> WINDOWSILL_LEDGE = registerBlockWithBlockItem("windowsill_ledge", () -> new WindowsillLedgeBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(1.5F, 3.0F).noOcclusion()));
     public static final RegistrySupplier<Block> MAILBOX = registerBlockWithBlockItem("mailbox", () -> new MailBoxBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
     public static final RegistrySupplier<Block> MESQUITE_TABLE = registerBlockWithBlockItem("mesquite_table", () -> new TableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).pushReaction(PushReaction.IGNORE)));
     public static final RegistrySupplier<Block> SADDLE_RACK = registerBlockWithBlockItem("saddle_rack", () -> new SaddleRackBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion().pushReaction(PushReaction.IGNORE)));
@@ -200,6 +203,7 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Block> MOUNTED_REDSTONE_CABLE = registerBlockWithoutItem("mounted_redstone_cable", () -> new MountedRedstoneCableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_WIRE).sound(SoundType.WOOL)));
     public static final RegistrySupplier<Block> DISCO_BALL = registerBlockWithBlockItem("disco_ball", () -> new DiscoBallBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(1.5F, 3.0F).sound(SoundType.GLASS).noOcclusion()));
     public static final RegistrySupplier<Block> SLIDING_GLASS_DOOR = registerBlockWithBlockItem("sliding_glass_door", () -> new SlidingGlassDoorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_DOOR).strength(5.0F, 6.0F).sound(SoundType.GLASS).noOcclusion().pushReaction(PushReaction.BLOCK)));
+    public static final RegistrySupplier<Block> MESQUITE_SHUTTER = registerBlockWithBlockItem("mesquite_shutter", () -> new ShutterBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_TRAPDOOR).strength(2.0F, 3.0F).noOcclusion()));
     public static final RegistrySupplier<Block> SLIDING_BARN_DOOR = registerBlockWithBlockItem("sliding_barn_door", () -> new SlidingBarnDoorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_DOOR).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.BLOCK)));
     public static final RegistrySupplier<Block> STEAM_GRATE = registerBlockWithBlockItem("steam_grate", () -> new SteamGrateBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.0F, 6.0F).noOcclusion().sound(SoundType.COPPER_GRATE)));
     public static final RegistrySupplier<Block> IRON_BANDED_DOOR = registerBlockWithBlockItem("iron_banded_door", () -> new DoorBlock(BlockSetType.OAK, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_DOOR).noOcclusion()));
@@ -265,6 +269,7 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Item> MUSIC_DISC_BASSAGEDDON = registerItem("music_disc_bassageddon", () -> new Item(getSettings().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG, Harvestfall.identifier("bassageddon")))));
     public static final RegistrySupplier<Item> MUSIC_DISC_BAD_OMEN = registerItem("music_disc_bad_omen", () -> new Item(getSettings().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG, Harvestfall.identifier("bad_omen")))));
     public static final RegistrySupplier<Item> MYSTERIOUS_TICKET = registerItem("mysterious_ticket", () -> new Item(getSettings().rarity(Rarity.EPIC)));
+    public static final RegistrySupplier<Item> I_WIN_BUTTON = registerItem("i_win_button", () -> new IWinButtonItem(getSettings().stacksTo(1).rarity(Rarity.EPIC).craftRemainder(Items.DIAMOND)));
     public static final RegistrySupplier<Item> MESQUITE_SIGN_ITEM = registerItem("mesquite_sign", () -> new SignItem(getSettings().stacksTo(16), MESQUITE_SIGN.get(), MESQUITE_WALL_SIGN.get()));
     public static final RegistrySupplier<Item> MESQUITE_HANGING_SIGN_ITEM = registerItem("mesquite_hanging_sign", () -> new HangingSignItem(MESQUITE_HANGING_SIGN.get(), MESQUITE_WALL_HANGING_SIGN.get(), getSettings().stacksTo(16)));
     public static final RegistrySupplier<Item> MESQUITE_BOAT = registerItem("mesquite_boat", () -> new WoodBoatItem(EntityTypeRegistry.MESQUITE_BOAT, HarvestfallWoodType.MESQUITE_ID, getSettings().stacksTo(1)));

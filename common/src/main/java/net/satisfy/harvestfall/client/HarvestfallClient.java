@@ -60,6 +60,9 @@ import net.satisfy.harvestfall.client.renderer.ThrownTorchRenderer;
 import net.satisfy.harvestfall.client.renderer.ShockedArrowRenderer;
 import net.satisfy.harvestfall.client.renderer.TransformerRenderer;
 import net.satisfy.harvestfall.client.renderer.DiscoBallRenderer;
+import net.satisfy.harvestfall.client.renderer.ShutterRenderer;
+import net.satisfy.harvestfall.client.renderer.SlidingWindowRenderer;
+import net.satisfy.harvestfall.client.renderer.WindowsillLedgeRenderer;
 import net.satisfy.harvestfall.client.renderer.SlidingBarnDoorRenderer;
 import net.satisfy.harvestfall.client.renderer.SlidingGlassDoorRenderer;
 import net.satisfy.harvestfall.client.renderer.StrawlurkerRenderer;
@@ -68,6 +71,8 @@ import net.satisfy.harvestfall.client.renderer.RaiderRenderer;
 import net.satisfy.foundation.client.armor.ArmorModels;
 import net.satisfy.foundation.overlay.BlockInfoOverlay;
 import net.satisfy.harvestfall.client.gui.overlay.BigButtonInfoProvider;
+import net.satisfy.harvestfall.client.gui.overlay.ShutterInfoProvider;
+import net.satisfy.harvestfall.client.gui.overlay.WindowsillLedgeInfoProvider;
 import net.satisfy.harvestfall.client.gui.overlay.CellarInfoProvider;
 import net.satisfy.harvestfall.client.gui.overlay.BigCheeseHud;
 import net.satisfy.harvestfall.client.gui.overlay.HarvesterInfoProvider;
@@ -128,8 +133,8 @@ public class HarvestfallClient {
         });
         ItemPropertiesRegistry.register(HARVESTFALL_COMPASS.get(), ResourceLocation.withDefaultNamespace("angle"), new CompassItemPropertyFunction((level, stack, entity) -> HarvestfallCompassItem.getTarget(stack)));
 
-        RenderTypeRegistry.register(RenderType.translucent(), ARCHED_WINDOW.get());
-        RenderTypeRegistry.register(RenderType.cutout(), HAY_PILE_CARPET.get(), BUFFALO_GRASS.get(), TALL_BUFFALO_GRASS.get(), MESQUITE_WINDOW_PANE.get(), DROPPED_RAIDER_TORCH.get(), SUNTHORN_BLOSSOM.get(), STRAWFLOWER.get(), DUSTBLOOM.get(), GRAMA_GRASS.get(), TALL_GRAMA_GRASS.get(), PARCHED_BULRUSH.get(), TALL_PARCHED_BULRUSH.get(), MESQUITE_DOOR.get(), IRON_BANDED_DOOR.get(), LOCKED_IRON_BANDED_DOOR.get(), METAL_DOOR.get(), MESQUITE_TRAPDOOR.get(), MESQUITE_SAPLING.get(), HAY_PILE.get(), HAY_PILE_BLOCK.get(), RUSTY_METAL_FENCE.get(), SETTLERS_BOWL.get(), PAPER_STACK.get(), PIPE.get(), PIPE_CLAMP.get(), PIPE_SUPPORT.get(), MESQUITE_SUPPORT.get(), WATER_PUMP.get(), MESQUITE_TABLE.get(), MESQUITE_CHAIR.get(), MESQUITE_WARDROBE.get(), WINDMILL_SAIL.get(), WIND_VANE.get(), STEAM_GRATE.get(), REDSTONE_CABLE.get(), MOUNTED_REDSTONE_CABLE.get(), RAPPEL_ANCHOR.get(), RAPPEL_ROPE.get(), WARD_BEACON.get(), CANDELABER.get(), CANDLELIT_LANTERN.get(), WATER_TROUGH.get(), SADDLE_RACK.get(), SETTLERS_BED.get());
+        RenderTypeRegistry.register(RenderType.translucent(), ARCHED_WINDOW.get(), ARCHED_GLASS.get());
+        RenderTypeRegistry.register(RenderType.cutout(), HAY_PILE_CARPET.get(), BUFFALO_GRASS.get(), TALL_BUFFALO_GRASS.get(), MESQUITE_WINDOW_PANE.get(), DROPPED_RAIDER_TORCH.get(), SUNTHORN_BLOSSOM.get(), STRAWFLOWER.get(), DUSTBLOOM.get(), GRAMA_GRASS.get(), TALL_GRAMA_GRASS.get(), PARCHED_BULRUSH.get(), TALL_PARCHED_BULRUSH.get(), MESQUITE_DOOR.get(), IRON_BANDED_DOOR.get(), LOCKED_IRON_BANDED_DOOR.get(), METAL_DOOR.get(), MESQUITE_TRAPDOOR.get(), MESQUITE_SAPLING.get(), HAY_PILE.get(), HAY_PILE_BLOCK.get(), RUSTY_METAL_FENCE.get(), SETTLERS_BOWL.get(), PAPER_STACK.get(), PIPE.get(), PIPE_CLAMP.get(), PIPE_SUPPORT.get(), MESQUITE_SUPPORT.get(), WATER_PUMP.get(), MESQUITE_TABLE.get(), MESQUITE_CHAIR.get(), MESQUITE_WARDROBE.get(), WINDMILL_SAIL.get(), WIND_VANE.get(), STEAM_GRATE.get(), REDSTONE_CABLE.get(), MOUNTED_REDSTONE_CABLE.get(), RAPPEL_ANCHOR.get(), RAPPEL_ROPE.get(), WARD_BEACON.get(), CANDELABER.get(), CANDLELIT_LANTERN.get(), WATER_TROUGH.get(), SADDLE_RACK.get(), SETTLERS_BED.get(), WINDOWSILL_LEDGE.get());
 
         ColorHandlerRegistry.registerBlockColors((state, level, pos, tintIndex) -> HarvestfallGrassColor.plantTint(level, pos), GRAMA_GRASS.get(), TALL_GRAMA_GRASS.get(), BUFFALO_GRASS.get(), TALL_BUFFALO_GRASS.get(), SUNTHORN_BLOSSOM.get());
 
@@ -157,6 +162,9 @@ public class HarvestfallClient {
         BlockEntityRendererRegistry.register(EntityTypeRegistry.DISCO_BALL.get(), DiscoBallRenderer::new);
         BlockEntityRendererRegistry.register(EntityTypeRegistry.SLIDING_GLASS_DOOR.get(), SlidingGlassDoorRenderer::new);
         BlockEntityRendererRegistry.register(EntityTypeRegistry.SLIDING_BARN_DOOR.get(), SlidingBarnDoorRenderer::new);
+        BlockEntityRendererRegistry.register(EntityTypeRegistry.SHUTTER.get(), ShutterRenderer::new);
+        BlockEntityRendererRegistry.register(EntityTypeRegistry.SLIDING_WINDOW.get(), SlidingWindowRenderer::new);
+        BlockEntityRendererRegistry.register(EntityTypeRegistry.WINDOWSILL_LEDGE.get(), WindowsillLedgeRenderer::new);
         WoodClient.registerSignMaterials(HarvestfallWoodType.MESQUITE);
         WoodClient.registerSignRenderers(EntityTypeRegistry.MOD_SIGN.get(), EntityTypeRegistry.MOD_HANGING_SIGN.get());
 
@@ -174,6 +182,8 @@ public class HarvestfallClient {
         BlockInfoOverlay.registerProvider(new TransformerInfoProvider());
         BlockInfoOverlay.registerProvider(new WarningLightInfoProvider());
         BlockInfoOverlay.registerProvider(new BigButtonInfoProvider());
+        BlockInfoOverlay.registerProvider(new ShutterInfoProvider());
+        BlockInfoOverlay.registerProvider(new WindowsillLedgeInfoProvider());
         BlockInfoOverlay.registerEntityProvider(new HarvesterInfoProvider());
 
         CreativeSideTabs.register(TabRegistry.HARVESTFALL_TAB.getKey(),

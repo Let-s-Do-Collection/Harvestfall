@@ -49,7 +49,12 @@ public final class TransformerField {
         }
         int best = 0;
         for (Map.Entry<BlockPos, Integer> source : sources.entrySet()) {
-            int strength = strength(Math.sqrt(source.getKey().distSqr(pos)), source.getValue());
+            int reach = source.getValue() + FALLOFF;
+            double distSqr = source.getKey().distSqr(pos);
+            if (distSqr >= (double) reach * reach) {
+                continue;
+            }
+            int strength = strength(Math.sqrt(distSqr), source.getValue());
             if (strength > best) {
                 best = strength;
                 if (best == 15) {

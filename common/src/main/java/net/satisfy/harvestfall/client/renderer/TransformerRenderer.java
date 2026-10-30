@@ -24,6 +24,10 @@ import net.satisfy.harvestfall.core.block.entity.TransformerBlockEntity;
 @Environment(EnvType.CLIENT)
 public class TransformerRenderer implements BlockEntityRenderer<TransformerBlockEntity> {
     private static final float SHAKE = 0.25F / 16.0F;
+    private static final float PURR_BUZZ = 0.12F / 16.0F;
+    private static final float PURR_SQUASH = 0.02F;
+    private static final float PUFF_HOP = 0.6F / 16.0F;
+    private static final float PUFF_SQUASH = 0.06F;
     private static final float NEEDLE_REST = -50.0F;
     private static final float NEEDLE_SWING = 100.0F;
 
@@ -46,6 +50,23 @@ public class TransformerRenderer implements BlockEntityRenderer<TransformerBlock
         poseStack.pushPose();
         float shake = transformer.getShake(partialTick) * SHAKE;
         poseStack.translate(Mth.sin(time * 2.9F) * shake + transformer.getJoltX(partialTick) * SHAKE, Math.abs(Mth.sin(time * 4.3F)) * shake * 0.5F, Mth.cos(time * 3.7F) * shake + transformer.getJoltZ(partialTick) * SHAKE);
+        float purr = Mth.clamp(transformer.getShake(partialTick) * 2.0F, 0.0F, 1.0F);
+        if (purr > 0.01F && !state.getValue(TransformerBlock.BROKEN)) {
+            float buzz = Mth.sin(time * 9.0F) * PURR_BUZZ * purr;
+            float squash = Mth.sin(time * 0.9F) * PURR_SQUASH * purr;
+            poseStack.translate(buzz, 0.0F, -buzz);
+            poseStack.translate(0.5F, 0.0F, 0.5F);
+            poseStack.scale(1.0F - squash * 0.5F, 1.0F + squash, 1.0F - squash * 0.5F);
+            poseStack.translate(-0.5F, 0.0F, -0.5F);
+        }
+        float puff = transformer.getPuff(partialTick);
+        if (puff > 0.01F) {
+            float hop = puff * (1.0F - puff) * 4.0F;
+            poseStack.translate(0.0F, hop * PUFF_HOP, 0.0F);
+            poseStack.translate(0.5F, 0.0F, 0.5F);
+            poseStack.scale(1.0F + puff * PUFF_SQUASH, 1.0F - puff * PUFF_SQUASH * 1.5F + hop * PUFF_SQUASH * 2.0F, 1.0F + puff * PUFF_SQUASH);
+            poseStack.translate(-0.5F, 0.0F, -0.5F);
+        }
         float danger = transformer.getDanger(partialTick);
         if (danger > 0.01F) {
             float beat = transformer.getHeartbeat(partialTick) % 1.0F;

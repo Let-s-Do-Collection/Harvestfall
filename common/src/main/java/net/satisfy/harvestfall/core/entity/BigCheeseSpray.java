@@ -17,12 +17,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Comparator;
 
 final class BigCheeseSpray {
-    static final int SPRAY_WINDUP = 12;
+    static final int SPRAY_WINDUP = 24;
     private static final double SPRAY_RANGE = 20.0D;
     private static final double SPRAY_HEIGHT = 1.6D;
     private static final double SPRAY_KNOCKBACK = 0.6D;
     private static final int SPRAY_LENGTH = 14;
-    private static final int SPRAY_REACH = 5;
+    private static final int SPRAY_REACH = 8;
     private static final int SPRAY_PARTICLES = 10;
     private static final double SPRAY_SIDE = 0.35D;
     private static final int CHAMPAGNE_COLOR = 0xFFF2C14E;

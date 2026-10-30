@@ -91,7 +91,11 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.BooleanValue SHOW_TRANSFORMER_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_WARNING_LIGHT_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_BIG_BUTTON_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_SHUTTER_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_WINDOWSILL_LEDGE_INFO;
     public static final ModConfigSpec.IntValue WARNING_LIGHT_RANGE;
+    public static final ModConfigSpec.BooleanValue ENABLE_SHUTTER_SWINGING;
+    public static final ModConfigSpec.BooleanValue ENABLE_SHUTTER_BREAKING_POTS;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_DURATION;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_INTERVAL;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_DAMAGE;
@@ -118,7 +122,7 @@ public class HarvestfallNeoForgeConfig {
     public static int ironwardenBlockChance = 50;
     public static boolean enableHarrowerAlarm = true;
     public static int harrowerAlarmCooldown = 1800;
-    public static int bigCheeseWarningTime = 150;
+    public static int bigCheeseWarningTime = 80;
     public static int bigCheeseSteamDamage = 12;
     public static int bigCheeseSprayInterval = 120;
     public static int bigCheeseSprayDamage = 4;
@@ -157,7 +161,11 @@ public class HarvestfallNeoForgeConfig {
     public static boolean showTransformerInfo = true;
     public static boolean showWarningLightInfo = true;
     public static boolean showBigButtonInfo = true;
+    public static boolean showShutterInfo = true;
+    public static boolean showWindowsillLedgeInfo = true;
     public static int warningLightRange = 8;
+    public static boolean enableShutterSwinging = true;
+    public static boolean enableShutterBreakingPots = true;
     public static int transformerRange = 8;
     public static boolean enableTransformerOverload = true;
     public static int transformerMaxLoad = 24;
@@ -210,7 +218,7 @@ public class HarvestfallNeoForgeConfig {
         builder.pop();
 
         builder.comment("The Big Cheese and his Hoedown Floor.").push("Big Cheese");
-        BIG_CHEESE_WARNING_TIME = builder.comment("How many ticks players have to step onto a green tile before the steam blasts out. 20 ticks = 1 second.").defineInRange("bigCheeseWarningTime", 150, 20, 400);
+        BIG_CHEESE_WARNING_TIME = builder.comment("How many ticks players have to step onto a green tile before the steam blasts out. 20 ticks = 1 second.").defineInRange("bigCheeseWarningTime", 80, 20, 400);
         BIG_CHEESE_STEAM_DAMAGE = builder.comment("Damage of the steam blasting out of a red tile in health points. 2 points = 1 heart.").defineInRange("bigCheeseSteamDamage", 12, 0, 100);
         BIG_CHEESE_SPRAY_INTERVAL = builder.comment("Every how many ticks the Big Cheese sprays a player with champagne. 20 ticks = 1 second.").defineInRange("bigCheeseSprayInterval", 120, 20, 1200);
         BIG_CHEESE_SPRAY_DAMAGE = builder.comment("Damage of a champagne spray in health points. 2 points = 1 heart.").defineInRange("bigCheeseSprayDamage", 4, 0, 100);
@@ -262,6 +270,11 @@ public class HarvestfallNeoForgeConfig {
         WARNING_LIGHT_RANGE = builder.comment("Radius in blocks in which a powered Warning Light notices players, monsters, raiders or strangers, depending on its mode.").defineInRange("warningLightRange", 8, 1, 32);
         builder.pop();
 
+        builder.comment("Window shutters swinging in the wind.").push("Shutters");
+        ENABLE_SHUTTER_SWINGING = builder.comment("Open shutters swing in the wind and bang against walls and flower pots. When off, they simply open and close.").define("enableShutterSwinging", true);
+        ENABLE_SHUTTER_BREAKING_POTS = builder.comment("During thunderstorms, a swinging shutter can knock flower pots off a Windowsill Ledge and break them.").define("enableShutterBreakingPots", true);
+        builder.pop();
+
         startup.comment("Health, damage and armor of the creatures. Changes need a game restart.").push("Mob Stats");
         RAIDER_HEALTH = startup.comment("Health points of a Raider. 2 points = 1 heart. Changes need a game restart.").defineInRange("raiderHealth", 24, 1, 1024);
         RAIDER_ATTACK_DAMAGE = startup.comment("Damage of a normal Raider attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("raiderAttackDamage", 5, 0, 100);
@@ -301,6 +314,8 @@ public class HarvestfallNeoForgeConfig {
         SHOW_TRANSFORMER_INFO = builder.comment("Shows whether a Transformer is running, how much it powers and what a broken one needs to be repaired.").define("showTransformerInfo", true);
         SHOW_WARNING_LIGHT_INFO = builder.comment("Shows the mode of a Warning Light, whether it is sounding the alarm and how to change the mode.").define("showWarningLightInfo", true);
         SHOW_BIG_BUTTON_INFO = builder.comment("Shows whether the Big R.E.D. Button or the Big B.L.U.E. Button has been pressed and how to press it.").define("showBigButtonInfo", true);
+        SHOW_SHUTTER_INFO = builder.comment("Shows whether a Shutter is latched or barred, whether it swings in the wind and how to use it.").define("showShutterInfo", true);
+        SHOW_WINDOWSILL_LEDGE_INFO = builder.comment("Shows what stands on a Windowsill Ledge and how to place or take items.").define("showWindowsillLedgeInfo", true);
         SHOW_SPOTLIGHT_INFO = builder.comment("Shows what a Spotlight is doing and how to change its mode or aim it.").define("showSpotlightInfo", true);
         builder.pop();
 
@@ -384,7 +399,11 @@ public class HarvestfallNeoForgeConfig {
         showTransformerInfo = SHOW_TRANSFORMER_INFO.get();
         showWarningLightInfo = SHOW_WARNING_LIGHT_INFO.get();
         showBigButtonInfo = SHOW_BIG_BUTTON_INFO.get();
+        showShutterInfo = SHOW_SHUTTER_INFO.get();
+        showWindowsillLedgeInfo = SHOW_WINDOWSILL_LEDGE_INFO.get();
         warningLightRange = WARNING_LIGHT_RANGE.get();
+        enableShutterSwinging = ENABLE_SHUTTER_SWINGING.get();
+        enableShutterBreakingPots = ENABLE_SHUTTER_BREAKING_POTS.get();
         transformerRange = TRANSFORMER_RANGE.get();
         enableTransformerOverload = ENABLE_TRANSFORMER_OVERLOAD.get();
         transformerMaxLoad = TRANSFORMER_MAX_LOAD.get();

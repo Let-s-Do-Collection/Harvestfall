@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "harvestfall:sealed_high_order_letter",
-    "harvestfall:high_order_letter"
+    "harvestfall:high_order_letter",
+    "harvestfall:i_win_button"
   ]
 }

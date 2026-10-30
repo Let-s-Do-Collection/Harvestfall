@@ -1,0 +1,220 @@
+{
+  "variants": {
+    "facing=north,half=top,left_pot=false,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge"
+    },
+    "facing=north,half=top,left_pot=false,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=north,half=top,left_pot=false,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge"
+    },
+    "facing=north,half=top,left_pot=false,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=north,half=top,left_pot=true,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge"
+    },
+    "facing=north,half=top,left_pot=true,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=north,half=top,left_pot=true,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge"
+    },
+    "facing=north,half=top,left_pot=true,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=north,half=bottom,left_pot=false,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_bottom"
+    },
+    "facing=north,half=bottom,left_pot=false,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=north,half=bottom,left_pot=false,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_bottom"
+    },
+    "facing=north,half=bottom,left_pot=false,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=north,half=bottom,left_pot=true,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_bottom"
+    },
+    "facing=north,half=bottom,left_pot=true,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=north,half=bottom,left_pot=true,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_bottom"
+    },
+    "facing=north,half=bottom,left_pot=true,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=east,half=top,left_pot=false,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 90
+    },
+    "facing=east,half=top,left_pot=false,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=east,half=top,left_pot=false,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 90
+    },
+    "facing=east,half=top,left_pot=false,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=east,half=top,left_pot=true,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 90
+    },
+    "facing=east,half=top,left_pot=true,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=east,half=top,left_pot=true,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 90
+    },
+    "facing=east,half=top,left_pot=true,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=east,half=bottom,left_pot=false,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 90
+    },
+    "facing=east,half=bottom,left_pot=false,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=east,half=bottom,left_pot=false,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 90
+    },
+    "facing=east,half=bottom,left_pot=false,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=east,half=bottom,left_pot=true,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 90
+    },
+    "facing=east,half=bottom,left_pot=true,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=east,half=bottom,left_pot=true,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 90
+    },
+    "facing=east,half=bottom,left_pot=true,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=south,half=top,left_pot=false,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 180
+    },
+    "facing=south,half=top,left_pot=false,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=south,half=top,left_pot=false,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 180
+    },
+    "facing=south,half=top,left_pot=false,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=south,half=top,left_pot=true,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 180
+    },
+    "facing=south,half=top,left_pot=true,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=south,half=top,left_pot=true,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 180
+    },
+    "facing=south,half=top,left_pot=true,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=south,half=bottom,left_pot=false,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 180
+    },
+    "facing=south,half=bottom,left_pot=false,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=south,half=bottom,left_pot=false,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 180
+    },
+    "facing=south,half=bottom,left_pot=false,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=south,half=bottom,left_pot=true,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 180
+    },
+    "facing=south,half=bottom,left_pot=true,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=south,half=bottom,left_pot=true,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 180
+    },
+    "facing=south,half=bottom,left_pot=true,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=west,half=top,left_pot=false,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 270
+    },
+    "facing=west,half=top,left_pot=false,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=west,half=top,left_pot=false,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 270
+    },
+    "facing=west,half=top,left_pot=false,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=west,half=top,left_pot=true,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 270
+    },
+    "facing=west,half=top,left_pot=true,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=west,half=top,left_pot=true,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge",
+      "y": 270
+    },
+    "facing=west,half=top,left_pot=true,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=west,half=bottom,left_pot=false,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 270
+    },
+    "facing=west,half=bottom,left_pot=false,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=west,half=bottom,left_pot=false,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 270
+    },
+    "facing=west,half=bottom,left_pot=false,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=west,half=bottom,left_pot=true,part=lower,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 270
+    },
+    "facing=west,half=bottom,left_pot=true,part=upper,right_pot=false": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    },
+    "facing=west,half=bottom,left_pot=true,part=lower,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_bottom",
+      "y": 270
+    },
+    "facing=west,half=bottom,left_pot=true,part=upper,right_pot=true": {
+      "model": "harvestfall:block/windowsill_ledge_upper"
+    }
+  }
+}

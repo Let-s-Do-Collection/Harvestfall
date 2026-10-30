@@ -73,6 +73,7 @@ final class BigCheeseDance {
         this.waveTicks = 0;
         this.stage.collectFloor();
         this.stage.collectSpotlights();
+        this.stage.releaseSpotlights();
         this.boss.playSound(SoundEvents.PILLAGER_CELEBRATE, 2.0F, 0.8F);
     }
 

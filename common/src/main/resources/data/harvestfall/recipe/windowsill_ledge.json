@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:mesquite_slab"
+    }
+  },
+  "result": {
+    "id": "harvestfall:windowsill_ledge",
+    "count": 3
+  }
+}

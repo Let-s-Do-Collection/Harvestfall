@@ -2,6 +2,7 @@ package net.satisfy.harvestfall.core.block.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -25,10 +26,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.satisfy.foundation.overlay.BlockNotice;
+import net.satisfy.foundation.registry.FoundationParticles;
 import net.satisfy.harvestfall.core.block.TransformerBlock;
 import net.satisfy.harvestfall.core.redstone.TransformerField;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
+import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
+import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
 import net.satisfy.harvestfall.core.registry.TagRegistry;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
@@ -44,6 +48,10 @@ public class TransformerBlockEntity extends BlockEntity {
     private static final int LOAD_INTERVAL = 40;
     private static final int MAX_LOAD_SCAN = 16;
     private static final double LIGHTNING_RANGE = 10.0D;
+    private static final int LIGHTNING_INTERVAL = 2;
+    private static final int PUFF_MIN = 200;
+    private static final int PUFF_MAX = 600;
+    private static final int SOOT_COLOR = 0xFF1A1A1A;
 
     private int load;
     private int maxLoad = 1;
@@ -53,6 +61,8 @@ public class TransformerBlockEntity extends BlockEntity {
     private int fieldRange;
     private boolean alarm;
     private static final float NEEDLE_STOP = 1.08F;
+    private static final float NEEDLE_IDLE = 0.38F;
+    private static final float NEEDLE_FULL = 0.95F;
     private float needle;
     private float lastNeedle;
     private float needleVelocity;
@@ -66,6 +76,9 @@ public class TransformerBlockEntity extends BlockEntity {
     private float lastDanger;
     private float heartbeat;
     private float lastHeartbeat;
+    private int puffCooldown = -1;
+    private float puff;
+    private float lastPuff;
 
     public TransformerBlockEntity(BlockPos pos, BlockState state) {
         super(EntityTypeRegistry.TRANSFORMER.get(), pos, state);
@@ -115,6 +128,42 @@ public class TransformerBlockEntity extends BlockEntity {
         danger += (dangerTarget - danger) * 0.05F;
         lastHeartbeat = heartbeat;
         heartbeat += 0.035F + 0.12F * danger;
+
+        lastPuff = puff;
+        puff *= 0.8F;
+        if (!isActive() || isBroken()) {
+            puffCooldown = -1;
+            return;
+        }
+        if (puffCooldown < 0) {
+            puffCooldown = PUFF_MIN + random.nextInt(PUFF_MAX - PUFF_MIN);
+        } else if (puffCooldown-- == 0) {
+            backfire(level, random);
+        }
+    }
+
+    private void backfire(Level level, RandomSource random) {
+        puff = 1.0F;
+        jolt(random, 1.0F);
+        BlockState state = getBlockState();
+        double x = TransformerBlock.mufflerX(state, worldPosition);
+        double y = worldPosition.getY() + 1.25D;
+        double z = TransformerBlock.mufflerZ(state, worldPosition);
+        ColorParticleOption soot = ColorParticleOption.create(FoundationParticles.COLORED_STEAM.get(), SOOT_COLOR);
+        for (int i = 0; i < 6; i++) {
+            level.addParticle(soot, x + (random.nextDouble() - 0.5D) * 0.1D, y, z + (random.nextDouble() - 0.5D) * 0.1D, (random.nextDouble() - 0.5D) * 0.04D, 0.06D + random.nextDouble() * 0.05D, (random.nextDouble() - 0.5D) * 0.04D);
+        }
+        for (int i = 0; i < 4; i++) {
+            level.addParticle(ParticleTypes.LARGE_SMOKE, x, y, z, (random.nextDouble() - 0.5D) * 0.03D, 0.08D + random.nextDouble() * 0.04D, (random.nextDouble() - 0.5D) * 0.03D);
+        }
+        for (int i = 0; i < 5; i++) {
+            level.addParticle(ParticleTypeRegistry.ELECTRIC_SPARK.get(), x, y, z, (random.nextDouble() - 0.5D) * 0.15D, 0.1D + random.nextDouble() * 0.1D, (random.nextDouble() - 0.5D) * 0.15D);
+        }
+        level.playLocalSound(x, y, z, SoundEventRegistry.TRANSFORMER_BACKFIRE.get(), SoundSource.BLOCKS, 0.245F, 0.9F + random.nextFloat() * 0.2F, false);
+    }
+
+    public float getPuff(float partialTick) {
+        return Mth.lerp(partialTick, lastPuff, puff);
     }
 
     public void jolt(RandomSource random, float strength) {
@@ -123,12 +172,12 @@ public class TransformerBlockEntity extends BlockEntity {
     }
 
     private void tickServer(Level level, BlockState state) {
-        long time = level.getGameTime();
+        long time = level.getGameTime() + Math.floorMod(worldPosition.hashCode(), LOAD_INTERVAL);
         if (overchargeTicks > 0 && --overchargeTicks == 0) {
             updateActive();
             sync();
         }
-        if (PlatformHelper.isTransformerLightningEnabled() && !level.getEntitiesOfClass(LightningBolt.class, new AABB(worldPosition).inflate(LIGHTNING_RANGE)).isEmpty()) {
+        if (time % LIGHTNING_INTERVAL == 0L && PlatformHelper.isTransformerLightningEnabled() && !level.getEntitiesOfClass(LightningBolt.class, new AABB(worldPosition).inflate(LIGHTNING_RANGE)).isEmpty()) {
             overcharge();
         }
         if (time % LOAD_INTERVAL != 0L) {
@@ -389,7 +438,7 @@ public class TransformerBlockEntity extends BlockEntity {
             return 1.2F;
         }
         float share = Math.min(1.0F, load / (float) Math.max(1, maxLoad));
-        return 0.08F + 0.82F * share + 0.03F * (float) Math.sin(gameTime * 0.35F);
+        return NEEDLE_IDLE + (NEEDLE_FULL - NEEDLE_IDLE) * share + 0.03F * (float) Math.sin(gameTime * 0.35F);
     }
 
     private void sync() {

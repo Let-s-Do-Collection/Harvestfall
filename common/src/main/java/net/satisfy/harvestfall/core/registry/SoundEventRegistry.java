@@ -22,6 +22,7 @@ public class SoundEventRegistry {
     public static final RegistrySupplier<SoundEvent> HARVEST_BELL_RING_2 = create("block.harvest_bell.ring_2");
     public static final RegistrySupplier<SoundEvent> WINDMILL_RUN = create("block.windmill_bearing.run");
     public static final RegistrySupplier<SoundEvent> WIND_VANE_CREAK = create("block.wind_vane.creak");
+    public static final RegistrySupplier<SoundEvent> SHUTTER_CREAK = create("block.shutter.creak");
     public static final RegistrySupplier<SoundEvent> PAPER_STACK_BREAK = create("block.paper_stack.break");
     public static final RegistrySupplier<SoundEvent> WATER_PUMP_CRANK = create("block.water_pump.crank");
     public static final RegistrySupplier<SoundEvent> WATER_PIPE_SPRAY = create("block.pipe.spray");
@@ -31,6 +32,7 @@ public class SoundEventRegistry {
     public static final RegistrySupplier<SoundEvent> MAILBOX_INSERT = create("block.mailbox.insert");
     public static final RegistrySupplier<SoundEvent> MAILBOX_TAKE = create("block.mailbox.take");
     public static final RegistrySupplier<SoundEvent> WARNING_LIGHT_ALARM = create("block.warning_light.alarm");
+    public static final RegistrySupplier<SoundEvent> TRANSFORMER_BACKFIRE = create("block.transformer.backfire");
     public static final RegistrySupplier<SoundEvent> TRANSFORMER_RUN = create("block.transformer.run");
     public static final RegistrySupplier<SoundEvent> HAY_PILE_RUSTLE = create("block.hay_pile.rustle");
     public static final RegistrySupplier<SoundEvent> HARVESTER_AMBIENT = create("entity.harvester.ambient");

@@ -1,0 +1,14 @@
+{
+  "id": "harvestfall_roadwarden",
+  "translation_key": "title.harvestfall.roadwarden",
+  "category": "combat",
+  "icon": "harvestfall:raider_mask",
+  "rarity": "rare",
+  "display_priority": 165,
+  "trigger": {
+    "type": "statistic",
+    "stat_type": "minecraft:killed",
+    "stat": "harvestfall:raider",
+    "value": 150
+  }
+}

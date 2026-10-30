@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "harvestfall:windowsill_ledge"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "harvestfall:windowsill_ledge",
+          "properties": {
+            "part": "lower"
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "harvestfall:blocks/windowsill_ledge"
+}

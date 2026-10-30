@@ -74,7 +74,7 @@ public class WindVaneBlockEntity extends BlockEntity {
             return;
         }
         if (random.nextFloat() < 0.004F + 0.03F * strength * strength + Math.abs(vane.velocity) * 0.004F) {
-            level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.7D, pos.getZ() + 0.5D, SoundEventRegistry.WIND_VANE_CREAK.get(), SoundSource.BLOCKS, 0.2F + 0.6F * strength, 0.9F + random.nextFloat() * 0.2F, false);
+            level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.7D, pos.getZ() + 0.5D, SoundEventRegistry.WIND_VANE_CREAK.get(), SoundSource.BLOCKS, 0.3F + 0.7F * strength, 0.9F + random.nextFloat() * 0.2F, false);
             vane.creakCooldown = 160 + random.nextInt(vane.sheltered ? 600 : 40 + (int) (600.0F * (1.0F - strength)));
         }
     }

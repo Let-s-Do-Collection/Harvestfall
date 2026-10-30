@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:mesquite_trapdoor"
+    }
+  },
+  "result": {
+    "id": "harvestfall:mesquite_shutter",
+    "count": 2
+  }
+}

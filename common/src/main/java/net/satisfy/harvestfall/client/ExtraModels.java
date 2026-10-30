@@ -15,7 +15,9 @@ public final class ExtraModels {
     public static final ResourceLocation SPOTLIGHT_BRACKET = Harvestfall.identifier("block/spotlight_bracket");
     public static final ResourceLocation SPOTLIGHT_LAMP = Harvestfall.identifier("block/spotlight_lamp");
     public static final ResourceLocation SPOTLIGHT_GLOW = Harvestfall.identifier("block/spotlight_glow");
-    public static final List<ResourceLocation> ALL = List.of(WIND_VANE_ARROW, WATER_PUMP_WHEEL, CANDLELIT_LANTERN_HANGING, CANDLELIT_LANTERN_HANGING_LIT, SPOTLIGHT_BRACKET, SPOTLIGHT_LAMP, SPOTLIGHT_GLOW);
+    public static final ResourceLocation WINDOWSILL_POT_LEFT = Harvestfall.identifier("block/windowsill_pot_left");
+    public static final ResourceLocation WINDOWSILL_POT_RIGHT = Harvestfall.identifier("block/windowsill_pot_right");
+    public static final List<ResourceLocation> ALL = List.of(WIND_VANE_ARROW, WATER_PUMP_WHEEL, CANDLELIT_LANTERN_HANGING, CANDLELIT_LANTERN_HANGING_LIT, SPOTLIGHT_BRACKET, SPOTLIGHT_LAMP, SPOTLIGHT_GLOW, WINDOWSILL_POT_LEFT, WINDOWSILL_POT_RIGHT);
 
     private ExtraModels() {
     }

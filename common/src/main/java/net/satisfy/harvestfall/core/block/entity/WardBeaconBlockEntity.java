@@ -2,6 +2,7 @@ package net.satisfy.harvestfall.core.block.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -15,6 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.satisfy.harvestfall.core.block.TransformerBlock;
@@ -59,12 +62,7 @@ public class WardBeaconBlockEntity extends BlockEntity {
     }
 
     private void updateStrands(ServerLevel level) {
-        List<BlockPos> transformers = new ArrayList<>();
-        for (BlockPos pos : BlockPos.betweenClosed(this.worldPosition.offset(-TRANSFORMER_RANGE, -TRANSFORMER_RANGE, -TRANSFORMER_RANGE), this.worldPosition.offset(TRANSFORMER_RANGE, TRANSFORMER_RANGE, TRANSFORMER_RANGE))) {
-            if (level.getBlockState(pos).is(ObjectRegistry.TRANSFORMER.get())) {
-                transformers.add(pos.immutable());
-            }
-        }
+        List<BlockPos> transformers = nearby(level, this.worldPosition, TRANSFORMER_RANGE, ObjectRegistry.TRANSFORMER.get());
         if (transformers.size() != this.transformers.size() || !this.transformers.containsAll(transformers)) {
             transformers.sort(Comparator.comparingDouble(pos -> tankDistance(level, pos)));
             this.transformers = List.copyOf(transformers);
@@ -91,12 +89,32 @@ public class WardBeaconBlockEntity extends BlockEntity {
 
     private static double tankDistance(Level level, BlockPos transformer) {
         double best = Double.MAX_VALUE;
-        for (BlockPos pos : BlockPos.betweenClosed(transformer.offset(-TANK_RANGE, -TANK_RANGE, -TANK_RANGE), transformer.offset(TANK_RANGE, TANK_RANGE, TANK_RANGE))) {
-            if (level.getBlockState(pos).is(ObjectRegistry.WATER_TANK.get())) {
-                best = Math.min(best, pos.distSqr(transformer));
-            }
+        for (BlockPos pos : nearby(level, transformer, TANK_RANGE, ObjectRegistry.WATER_TANK.get())) {
+            best = Math.min(best, pos.distSqr(transformer));
         }
         return best;
+    }
+
+    private static List<BlockPos> nearby(Level level, BlockPos center, int range, Block block) {
+        List<BlockPos> found = new ArrayList<>();
+        int minChunkX = SectionPos.blockToSectionCoord(center.getX() - range);
+        int maxChunkX = SectionPos.blockToSectionCoord(center.getX() + range);
+        int minChunkZ = SectionPos.blockToSectionCoord(center.getZ() - range);
+        int maxChunkZ = SectionPos.blockToSectionCoord(center.getZ() + range);
+        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                if (!(level.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false) instanceof LevelChunk chunk)) {
+                    continue;
+                }
+                for (BlockEntity entity : chunk.getBlockEntities().values()) {
+                    BlockPos pos = entity.getBlockPos();
+                    if (Math.abs(pos.getX() - center.getX()) <= range && Math.abs(pos.getY() - center.getY()) <= range && Math.abs(pos.getZ() - center.getZ()) <= range && entity.getBlockState().is(block)) {
+                        found.add(pos.immutable());
+                    }
+                }
+            }
+        }
+        return found;
     }
 
     public boolean hasWaterStrand() {
