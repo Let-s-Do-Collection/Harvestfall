@@ -26,7 +26,7 @@ public class GlowingItemInHandLayer<T extends LivingEntity, M extends EntityMode
 
     public static boolean glows(ItemStack stack) {
         return stack.is(Items.LANTERN) || stack.is(Items.SOUL_LANTERN) || stack.is(Items.TORCH) || stack.is(Items.SOUL_TORCH)
-                || stack.is(Items.REDSTONE_TORCH) || stack.is(ObjectRegistry.TORCH.get());
+                || stack.is(Items.REDSTONE_TORCH) || stack.is(ObjectRegistry.RAIDER_TORCH.get());
     }
 
     @Override

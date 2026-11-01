@@ -3,6 +3,6 @@
   "textures": {
     "particle": "harvestfall:block/rusty_metal_fence",
     "bars": "harvestfall:block/rusty_metal_fence",
-    "edge": "harvestfall:block/rusty_metal_fence"
+    "edge": "harvestfall:block/rusty_metal_fence_top"
   }
 }

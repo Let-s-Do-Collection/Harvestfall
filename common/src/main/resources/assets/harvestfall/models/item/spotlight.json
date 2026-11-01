@@ -1,365 +1,89 @@
 {
-  "credit": "Made by Satisfy",
-  "parent": "minecraft:block/block",
-  "textures": {
-    "0": "harvestfall:block/spotlight_side",
-    "1": "harvestfall:block/spotlight_base",
-    "particle": "harvestfall:block/spotlight_base"
-  },
-  "elements": [
-    {
-      "name": "cube",
-      "from": [
-        2,
-        0,
-        2
-      ],
-      "to": [
-        14,
-        2,
-        14
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            12,
-            12,
-            14
-          ],
-          "texture": "#1"
-        },
-        "east": {
-          "uv": [
-            0,
-            12,
-            12,
-            14
-          ],
-          "texture": "#1"
-        },
-        "south": {
-          "uv": [
-            0,
-            12,
-            12,
-            14
-          ],
-          "texture": "#1"
-        },
-        "west": {
-          "uv": [
-            0,
-            12,
-            12,
-            14
-          ],
-          "texture": "#1"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            12,
-            12
-          ],
-          "texture": "#1"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            12,
-            12
-          ],
-          "texture": "#1"
-        }
-      }
-    },
-    {
-      "name": "bracket",
-      "from": [
-        2,
-        2,
-        5
-      ],
-      "to": [
-        4,
-        10,
-        11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12,
-            8,
-            10,
-            16
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            10,
-            8,
-            16,
-            16
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            16,
-            8,
-            14,
-            16
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            10,
-            8,
-            16,
-            16
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            10,
-            8,
-            16,
-            10
-          ],
-          "texture": "#0",
-          "rotation": 270
-        },
-        "down": {
-          "uv": [
-            10,
-            8,
-            16,
-            10
-          ],
-          "texture": "#0",
-          "rotation": 270
-        }
-      }
-    },
-    {
-      "name": "bracket",
-      "from": [
-        12,
-        2,
-        5
-      ],
-      "to": [
-        14,
-        10,
-        11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            16,
-            8,
-            14,
-            16
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            10,
-            8,
-            16,
-            16
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            12,
-            8,
-            10,
-            16
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            10,
-            8,
-            16,
-            16
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            10,
-            8,
-            16,
-            10
-          ],
-          "texture": "#0",
-          "rotation": 90
-        },
-        "down": {
-          "uv": [
-            10,
-            8,
-            16,
-            10
-          ],
-          "texture": "#0",
-          "rotation": 90
-        }
-      }
-    },
-    {
-      "name": "light",
-      "from": [
-        4,
-        2,
-        4
-      ],
-      "to": [
-        12,
-        12,
-        12
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            8,
-            10
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            8,
-            10
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            8,
-            10
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            8,
-            10
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            3,
-            3,
-            11,
-            11
-          ],
-          "texture": "#1"
-        }
-      }
-    }
-  ],
-  "display": {
-    "gui": {
-      "rotation": [
-        30,
-        225,
-        0
-      ],
-      "scale": [
-        0.625,
-        0.625,
-        0.625
-      ]
-    },
-    "ground": {
-      "translation": [
-        0,
-        3,
-        0
-      ],
-      "scale": [
-        0.25,
-        0.25,
-        0.25
-      ]
-    },
-    "fixed": {
-      "scale": [
-        0.5,
-        0.5,
-        0.5
-      ]
-    },
-    "thirdperson_righthand": {
-      "rotation": [
-        75,
-        45,
-        0
-      ],
-      "translation": [
-        0,
-        2.5,
-        0
-      ],
-      "scale": [
-        0.375,
-        0.375,
-        0.375
-      ]
-    },
-    "firstperson_righthand": {
-      "rotation": [
-        0,
-        45,
-        0
-      ],
-      "scale": [
-        0.4,
-        0.4,
-        0.4
-      ]
-    },
-    "firstperson_lefthand": {
-      "rotation": [
-        0,
-        225,
-        0
-      ],
-      "scale": [
-        0.4,
-        0.4,
-        0.4
-      ]
-    }
-  }
+	"format_version": "26.3",
+	"credit": "Made by Satisfy",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"0": "harvestfall:block/spotlight_side",
+		"1": "harvestfall:block/spotlight_base",
+		"particle": "harvestfall:block/spotlight_base"
+	},
+	"elements": [
+		{
+			"from": [2, 0, 2],
+			"to": [14, 2, 14],
+			"faces": {
+				"north": {"uv": [2, 13, 14, 15], "texture": "#1"},
+				"east": {"uv": [2, 13, 14, 15], "texture": "#1"},
+				"south": {"uv": [2, 13, 14, 15], "texture": "#1"},
+				"west": {"uv": [2, 13, 14, 15], "texture": "#1"},
+				"up": {"uv": [2, 1, 14, 13], "texture": "#1"},
+				"down": {"uv": [2, 1, 14, 13], "texture": "#1"}
+			}
+		},
+		{
+			"name": "bracket",
+			"from": [2, 2, 5],
+			"to": [4, 10, 11],
+			"faces": {
+				"north": {"uv": [12, 8, 10, 16], "texture": "#0"},
+				"east": {"uv": [10, 8, 16, 16], "texture": "#0"},
+				"south": {"uv": [16, 8, 14, 16], "texture": "#0"},
+				"west": {"uv": [10, 8, 16, 16], "texture": "#0"},
+				"up": {"uv": [10, 8, 16, 10], "rotation": 270, "texture": "#0"},
+				"down": {"uv": [10, 8, 16, 10], "rotation": 270, "texture": "#0"}
+			}
+		},
+		{
+			"name": "bracket",
+			"from": [12, 2, 5],
+			"to": [14, 10, 11],
+			"faces": {
+				"north": {"uv": [16, 8, 14, 16], "texture": "#0"},
+				"east": {"uv": [10, 8, 16, 16], "texture": "#0"},
+				"south": {"uv": [12, 8, 10, 16], "texture": "#0"},
+				"west": {"uv": [10, 8, 16, 16], "texture": "#0"},
+				"up": {"uv": [10, 8, 16, 10], "rotation": 90, "texture": "#0"},
+				"down": {"uv": [10, 8, 16, 10], "rotation": 90, "texture": "#0"}
+			}
+		},
+		{
+			"name": "light",
+			"from": [4, 2, 4],
+			"to": [12, 12, 12],
+			"faces": {
+				"north": {"uv": [0, 0, 8, 10], "texture": "#0"},
+				"east": {"uv": [0, 0, 8, 10], "texture": "#0"},
+				"south": {"uv": [0, 0, 8, 10], "texture": "#0"},
+				"west": {"uv": [0, 0, 8, 10], "texture": "#0"},
+				"up": {"uv": [8, 0, 16, 8], "texture": "#0"},
+				"down": {"uv": [3, 3, 11, 11], "texture": "#1"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [75, 45, 0],
+			"translation": [0, 2.5, 0],
+			"scale": [0.375, 0.375, 0.375]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 45, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, -135, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"ground": {
+			"translation": [0, 3, 0],
+			"scale": [0.25, 0.25, 0.25]
+		},
+		"gui": {
+			"rotation": [30, -135, 0],
+			"scale": [0.625, 0.625, 0.625]
+		},
+		"fixed": {
+			"scale": [0.5, 0.5, 0.5]
+		}
+	}
 }

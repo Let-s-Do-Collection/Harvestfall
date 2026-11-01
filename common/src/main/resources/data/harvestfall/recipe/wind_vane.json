@@ -3,15 +3,12 @@
   "category": "redstone",
   "pattern": [
     " P ",
-    "NPN",
+    "PPP",
     " P "
   ],
   "key": {
     "P": {
       "item": "harvestfall:rusty_plates"
-    },
-    "N": {
-      "item": "minecraft:iron_nugget"
     }
   },
   "result": {

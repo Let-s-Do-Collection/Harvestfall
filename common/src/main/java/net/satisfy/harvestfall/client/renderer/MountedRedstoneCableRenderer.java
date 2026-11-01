@@ -28,6 +28,7 @@ public class MountedRedstoneCableRenderer implements BlockEntityRenderer<Mounted
     private static final float MIN = 5.0F / 16.0F;
     private static final float MAX = 11.0F / 16.0F;
     private static final float MID = 0.5F;
+    private static final float HOUSING_REACH = 3.0F / 16.0F;
     private static final Map<Direction, Direction[]> PLANES = new EnumMap<>(Direction.class);
 
     static {
@@ -78,6 +79,18 @@ public class MountedRedstoneCableRenderer implements BlockEntityRenderer<Mounted
             if (w) {
                 face.quad(pose, consumer, line1, 0.0F, MIN, MID, MAX, ARM_HEIGHT, true, packedLight);
             }
+            if (n && MountedRedstoneCableBlock.reachesHousing(level, pos, side, north)) {
+                face.quad(pose, consumer, line0, MIN, -HOUSING_REACH, MAX, 0.0F, ARM_HEIGHT, false, 0.0F, 1.0F, packedLight);
+            }
+            if (s && MountedRedstoneCableBlock.reachesHousing(level, pos, side, north.getOpposite())) {
+                face.quad(pose, consumer, line0, MIN, 1.0F, MAX, 1.0F + HOUSING_REACH, ARM_HEIGHT, false, 0.0F, -1.0F, packedLight);
+            }
+            if (e && MountedRedstoneCableBlock.reachesHousing(level, pos, side, east)) {
+                face.quad(pose, consumer, line1, 1.0F, MIN, 1.0F + HOUSING_REACH, MAX, ARM_HEIGHT, true, -1.0F, 0.0F, packedLight);
+            }
+            if (w && MountedRedstoneCableBlock.reachesHousing(level, pos, side, east.getOpposite())) {
+                face.quad(pose, consumer, line1, -HOUSING_REACH, MIN, 0.0F, MAX, ARM_HEIGHT, true, 1.0F, 0.0F, packedLight);
+            }
             boolean straight = (n && s && !e && !w) || (e && w && !n && !s);
             if (!straight) {
                 face.quad(pose, consumer, dot, MIN, MIN, MAX, MAX, DOT_HEIGHT, false, packedLight);
@@ -101,12 +114,16 @@ public class MountedRedstoneCableRenderer implements BlockEntityRenderer<Mounted
         }
 
         private void quad(PoseStack.Pose pose, VertexConsumer consumer, TextureAtlasSprite sprite, float x0, float z0, float x1, float z1, float height, boolean rotated, int light) {
+            quad(pose, consumer, sprite, x0, z0, x1, z1, height, rotated, 0.0F, 0.0F, light);
+        }
+
+        private void quad(PoseStack.Pose pose, VertexConsumer consumer, TextureAtlasSprite sprite, float x0, float z0, float x1, float z1, float height, boolean rotated, float shiftX, float shiftZ, int light) {
             float[][] corners = {{x0, z0}, {x0, z1}, {x1, z1}, {x1, z0}};
             Direction normal = side.getOpposite();
             for (float[] corner : corners) {
                 Vector3f point = point(corner[0], corner[1], height);
-                float u = rotated ? corner[1] : corner[0];
-                float v = rotated ? corner[0] : corner[1];
+                float u = rotated ? corner[1] + shiftZ : corner[0] + shiftX;
+                float v = rotated ? corner[0] + shiftX : corner[1] + shiftZ;
                 consumer.addVertex(pose, point.x(), point.y(), point.z())
                         .setColor(1.0F, 1.0F, 1.0F, 1.0F)
                         .setUv(sprite.getU(u), sprite.getV(v))

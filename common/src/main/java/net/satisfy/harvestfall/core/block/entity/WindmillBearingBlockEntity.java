@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.satisfy.foundation.block.ClothColor;
 import net.satisfy.harvestfall.core.block.WindmillBearingBlock;
 import net.satisfy.harvestfall.core.block.WindmillSailBlock;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
@@ -44,6 +46,7 @@ public class WindmillBearingBlockEntity extends BlockEntity {
     private static final float GEAR_CYCLE = 15840.0F;
 
     private final List<BlockPos> sails = new ArrayList<>();
+    private final List<ClothColor> sailColors = new ArrayList<>();
     private boolean running;
     private boolean stopping;
     private float angle;
@@ -139,8 +142,10 @@ public class WindmillBearingBlockEntity extends BlockEntity {
             return false;
         }
         sails.clear();
+        sailColors.clear();
         for (BlockPos sail : found) {
             sails.add(sail.subtract(worldPosition));
+            sailColors.add(level.getBlockState(sail).getValue(WindmillSailBlock.COLOR));
             level.setBlock(sail, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
         running = true;
@@ -159,15 +164,16 @@ public class WindmillBearingBlockEntity extends BlockEntity {
         Direction facing = getFacing();
         Quaternionf rotation = rotation(facing, angle);
         BlockState sailState = ObjectRegistry.WINDMILL_SAIL.get().defaultBlockState().setValue(WindmillSailBlock.FACING, facing);
-        for (BlockPos offset : sails) {
-            BlockPos target = worldPosition.offset(rotate(offset, rotation));
+        for (int i = 0; i < sails.size(); i++) {
+            BlockPos target = worldPosition.offset(rotate(sails.get(i), rotation));
             if (level.getBlockState(target).canBeReplaced()) {
-                level.setBlock(target, sailState, Block.UPDATE_ALL);
+                level.setBlock(target, sailState.setValue(WindmillSailBlock.COLOR, getSailColor(i)), Block.UPDATE_ALL);
             } else {
                 Block.popResource(level, target, new ItemStack(ObjectRegistry.WINDMILL_SAIL.get()));
             }
         }
         sails.clear();
+        sailColors.clear();
         running = false;
         stopping = false;
         settled = false;
@@ -193,6 +199,7 @@ public class WindmillBearingBlockEntity extends BlockEntity {
             Block.popResource(level, worldPosition, new ItemStack(ObjectRegistry.WINDMILL_SAIL.get()));
         }
         sails.clear();
+        sailColors.clear();
         running = false;
     }
 
@@ -283,6 +290,10 @@ public class WindmillBearingBlockEntity extends BlockEntity {
         return sails;
     }
 
+    public ClothColor getSailColor(int index) {
+        return index < sailColors.size() ? sailColors.get(index) : ClothColor.NONE;
+    }
+
     public boolean isRunning() {
         return running;
     }
@@ -304,6 +315,11 @@ public class WindmillBearingBlockEntity extends BlockEntity {
         for (long packed : tag.getLongArray("Sails")) {
             sails.add(BlockPos.of(packed));
         }
+        sailColors.clear();
+        ClothColor[] colors = ClothColor.values();
+        for (byte ordinal : tag.getByteArray("SailColors")) {
+            sailColors.add(ordinal >= 0 && ordinal < colors.length ? colors[ordinal] : ClothColor.NONE);
+        }
     }
 
     @Override
@@ -314,6 +330,11 @@ public class WindmillBearingBlockEntity extends BlockEntity {
         tag.putFloat("Angle", angle);
         tag.putFloat("Speed", baseSpeed);
         tag.put("Sails", new LongArrayTag(sails.stream().mapToLong(BlockPos::asLong).toArray()));
+        byte[] colors = new byte[sailColors.size()];
+        for (int i = 0; i < colors.length; i++) {
+            colors[i] = (byte) sailColors.get(i).ordinal();
+        }
+        tag.put("SailColors", new ByteArrayTag(colors));
     }
 
     @Override

@@ -33,6 +33,10 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.satisfy.foundation.block.ClothColor;
+import net.satisfy.foundation.util.DyeHelper;
 import net.satisfy.harvestfall.core.block.entity.TransformerBlockEntity;
 import net.satisfy.harvestfall.core.redstone.TransformerField;
 import org.jetbrains.annotations.NotNull;
@@ -44,12 +48,13 @@ public class TransformerBlock extends BaseEntityBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     public static final BooleanProperty BROKEN = BooleanProperty.create("broken");
+    public static final EnumProperty<ClothColor> COLOR = EnumProperty.create("color", ClothColor.class);
     private static final int SWITCH_DELAY = 20;
     private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 15.0D, 14.0D);
 
     public TransformerBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(ACTIVE, false).setValue(BROKEN, false));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(ACTIVE, false).setValue(BROKEN, false).setValue(COLOR, ClothColor.NONE));
     }
 
     @Override
@@ -59,7 +64,7 @@ public class TransformerBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, POWERED, ACTIVE, BROKEN);
+        builder.add(FACING, POWERED, ACTIVE, BROKEN, COLOR);
     }
 
     @Override
@@ -97,6 +102,9 @@ public class TransformerBlock extends BaseEntityBlock {
     protected @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (state.getValue(BROKEN) && level.getBlockEntity(pos) instanceof TransformerBlockEntity transformer && transformer.tryRepair(player, stack)) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (stack.getItem() instanceof DyeItem dye && state.getValue(COLOR).color() != dye.getDyeColor()) {
+            return DyeHelper.apply(stack, dye.getDyeColor(), state.setValue(COLOR, ClothColor.of(dye.getDyeColor())), level, pos, player);
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }

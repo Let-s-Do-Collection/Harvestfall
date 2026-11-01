@@ -62,6 +62,7 @@ import net.satisfy.harvestfall.core.entity.ai.RaiderSignalFlareGoal;
 import net.satisfy.harvestfall.core.entity.ai.RetreatAndEatGoal;
 import net.satisfy.harvestfall.core.registry.MobEffectRegistry;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
+import net.satisfy.harvestfall.core.world.structure.MineTracker;
 import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
 import net.satisfy.harvestfall.core.util.TorchLight;
 import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
@@ -224,7 +225,8 @@ public class Raider extends Monster implements AttackAnimationMob, RangedAttackM
         if (this.bouncer) {
             return;
         }
-        ItemStack light = HarvestBrawlStars.isNight(this.level()) ? new ItemStack((this.getUUID().getLeastSignificantBits() & 1L) == 0L ? ObjectRegistry.TORCH.get() : Items.LANTERN) : ItemStack.EMPTY;
+        boolean inMine = this.level() instanceof ServerLevel serverLevel && MineTracker.mineAt(serverLevel, this.blockPosition()) != null;
+        ItemStack light = inMine ? (isArcher() ? ItemStack.EMPTY : new ItemStack(Items.SHIELD)) : HarvestBrawlStars.isNight(this.level()) ? new ItemStack((this.getUUID().getLeastSignificantBits() & 1L) == 0L ? ObjectRegistry.RAIDER_TORCH.get() : Items.LANTERN) : ItemStack.EMPTY;
         if (!ItemStack.isSameItem(this.getOffhandItem(), light)) {
             this.setItemSlot(EquipmentSlot.OFFHAND, light);
             this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
@@ -442,7 +444,7 @@ public class Raider extends Monster implements AttackAnimationMob, RangedAttackM
             serverLevel.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.9F);
         }
         if (target.isAlive() && !BleedingEffect.isProtected(target)) {
-            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), DifficultyScale.duration(this.level(), PlatformHelper.getBleedingEffectDuration(), 0.5D, 1.5D)), this);
+            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), DifficultyScale.duration(this.level(), PlatformHelper.getBleedingEffectDuration(), 0.5D, 1.5D), 0, false, false, true), this);
         }
     }
 

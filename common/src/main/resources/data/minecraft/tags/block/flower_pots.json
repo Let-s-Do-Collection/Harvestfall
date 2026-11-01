@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "harvestfall:potted_sunthorn_blossom",
+    "harvestfall:potted_strawflower",
+    "harvestfall:potted_dustbloom",
+    "harvestfall:potted_mesquite_sapling"
+  ]
+}

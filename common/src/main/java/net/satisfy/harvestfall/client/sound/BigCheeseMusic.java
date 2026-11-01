@@ -54,6 +54,17 @@ public final class BigCheeseMusic {
             return;
         }
         boolean playing = full != null && !full.isStopped();
+        if (playing && level.getGameTime() - startTick > 40 && !minecraft.getSoundManager().isActive(full)) {
+            minecraft.getSoundManager().stop(full);
+            if (bass != null) {
+                minecraft.getSoundManager().stop(bass);
+            }
+            if (afterhour != null) {
+                minecraft.getSoundManager().stop(afterhour);
+            }
+            full = null;
+            playing = false;
+        }
         boolean motif = false;
         if (playing) {
             float loopBeat = ((level.getGameTime() - startTick) * BigCheese.BEATS_PER_TICK) % LOOP_BEATS;

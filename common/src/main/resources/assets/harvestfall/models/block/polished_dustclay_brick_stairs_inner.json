@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "harvestfall:block/polished_dustclay_bricks",
+    "top": "harvestfall:block/polished_dustclay_bricks",
+    "side": "harvestfall:block/polished_dustclay_bricks"
+  }
+}

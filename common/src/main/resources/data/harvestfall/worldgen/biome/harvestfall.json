@@ -142,8 +142,10 @@
     [
       "harvestfall:farm_building_placed",
       "harvestfall:farm_mailbox_placed",
+      "harvestfall:street_lamp_placed",
       "harvestfall:road_wall_placed",
       "harvestfall:field_hay_pile_placed",
+      "harvestfall:town_stack_placed",
       "harvestfall:caliche_cairn_placed",
       "harvestfall:windbreak_placed",
       "harvestfall:mesquite_tree_placed",

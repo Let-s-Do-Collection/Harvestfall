@@ -22,6 +22,7 @@ import java.util.List;
 
 public class FarmMailboxFeature extends Feature<NoneFeatureConfiguration> {
     private static final double POST_CHANCE = 0.5D;
+    private static final int ROAD_SEARCH = 12;
     private static final String[] PATTERN = {
             "XXBAA",
             "XXXXA",
@@ -66,7 +67,7 @@ public class FarmMailboxFeature extends Feature<NoneFeatureConfiguration> {
                     if (!canReplace(level, pos.above())) {
                         continue;
                     }
-                    BlockState mailbox = ObjectRegistry.MAILBOX.get().defaultBlockState().setValue(MailBoxBlock.FACING, facing);
+                    BlockState mailbox = ObjectRegistry.MAILBOX.get().defaultBlockState().setValue(MailBoxBlock.FACING, roadFacing(pos, facing, Direction.fromDelta(gate.sideX(), 0, gate.sideZ())));
                     level.setBlock(pos, mailbox.setValue(MailBoxBlock.HALF, Half.BOTTOM), Block.UPDATE_CLIENTS);
                     level.setBlock(pos.above(), mailbox.setValue(MailBoxBlock.HALF, Half.TOP), Block.UPDATE_CLIENTS);
                     if (level.getBlockEntity(pos) instanceof MailBoxBlockEntity mailboxEntity) {
@@ -83,6 +84,21 @@ public class FarmMailboxFeature extends Feature<NoneFeatureConfiguration> {
             level.setBlock(post, Block.updateFromNeighbourShapes(level.getBlockState(post), level, post), Block.UPDATE_CLIENTS);
         }
         return placed;
+    }
+
+    private static Direction roadFacing(BlockPos pos, Direction road, Direction side) {
+        Direction best = road;
+        int bestDistance = Integer.MAX_VALUE;
+        for (Direction direction : new Direction[]{road, side}) {
+            for (int step = 1; step <= ROAD_SEARCH && step < bestDistance; step++) {
+                if (HarvestfallRoadLayer.sample(pos.getX() + direction.getStepX() * step, pos.getZ() + direction.getStepZ() * step).ground().isRoad()) {
+                    best = direction;
+                    bestDistance = step;
+                    break;
+                }
+            }
+        }
+        return best;
     }
 
     private static boolean canStand(WorldGenLevel level, BlockPos pos) {

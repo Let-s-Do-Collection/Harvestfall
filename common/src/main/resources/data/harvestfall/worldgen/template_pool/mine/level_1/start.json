@@ -1,0 +1,32 @@
+{
+  "fallback": "harvestfall:mine/level_1/ends",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_corridor_0",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_corridor_1",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_corridor_2",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

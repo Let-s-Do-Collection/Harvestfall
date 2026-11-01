@@ -1,19 +1,78 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "harvestfall:block/transformer"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "harvestfall:block/transformer"
+      }
     },
-    "facing=east": {
-      "model": "harvestfall:block/transformer",
-      "y": 90
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "harvestfall:block/transformer",
+        "y": 90
+      }
     },
-    "facing=south": {
-      "model": "harvestfall:block/transformer",
-      "y": 180
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "harvestfall:block/transformer",
+        "y": 180
+      }
     },
-    "facing=west": {
-      "model": "harvestfall:block/transformer",
-      "y": 270
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "harvestfall:block/transformer",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "color": "white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black"
+      },
+      "apply": {
+        "model": "harvestfall:block/transformer_copper"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "color": "white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black"
+      },
+      "apply": {
+        "model": "harvestfall:block/transformer_copper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "color": "white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black"
+      },
+      "apply": {
+        "model": "harvestfall:block/transformer_copper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "color": "white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black"
+      },
+      "apply": {
+        "model": "harvestfall:block/transformer_copper",
+        "y": 270
+      }
     }
-  }
+  ]
 }

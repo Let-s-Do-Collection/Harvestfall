@@ -18,6 +18,8 @@ import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallRegionSource;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallRegions;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallTerrain;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -71,38 +73,27 @@ public abstract class MultiNoiseBiomeSourceMixin implements HarvestfallRegionSou
         }
     }
 
-    @Inject(method = "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;", at = @At("RETURN"), cancellable = true)
-    private void harvestfall$forceRegion(int x, int y, int z, Climate.Sampler sampler, CallbackInfoReturnable<Holder<Biome>> cir) {
+    @WrapMethod(method = "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;")
+    private Holder<Biome> harvestfall$forceRegion(int x, int y, int z, Climate.Sampler sampler, Operation<Holder<Biome>> operation) {
+        Holder<Biome> original = operation.call(x, y, z, sampler);
         Holder<Biome> harvestfall = harvestfall$biome();
-        if (!harvestfall$regionSource || harvestfall == null) {
-            return;
-        }
-        Holder<Biome> original = cir.getReturnValue();
-        if (original.is(HarvestfallBiomeKeys.IS_HARVESTFALL)) {
-            return;
+        if (!harvestfall$regionSource || harvestfall == null || original.is(HarvestfallBiomeKeys.IS_HARVESTFALL)) {
+            return original;
         }
         int blockX = QuartPos.toBlock(x);
         int blockZ = QuartPos.toBlock(z);
         if (harvestfall$keepsUnderground(original)) {
-            if (QuartPos.toBlock(y) >= HarvestfallTerrain.BASE_HEIGHT - HARVESTFALL$SURFACE_DEPTH && HarvestfallRegions.isInside(blockX, blockZ)) {
-                cir.setReturnValue(harvestfall);
-            }
-            return;
+            return QuartPos.toBlock(y) >= HarvestfallTerrain.BASE_HEIGHT - HARVESTFALL$SURFACE_DEPTH && HarvestfallRegions.isInside(blockX, blockZ) ? harvestfall : original;
         }
         double edge = HarvestfallRegions.edgeDistance(blockX, blockZ);
         if (original.is(BiomeTags.IS_RIVER) && edge < HarvestfallRegions.RIVER_FADE) {
             Holder<Biome> river = harvestfall$river();
-            if (river != null && edge >= 0.0D) {
-                cir.setReturnValue(river);
-            }
-            return;
+            return river != null && edge >= 0.0D ? river : original;
         }
         if (original.is(BiomeTags.IS_OCEAN) && edge < HarvestfallRegions.OCEAN_MARGIN) {
-            return;
+            return original;
         }
-        if (edge >= 0.0D) {
-            cir.setReturnValue(harvestfall);
-        }
+        return edge >= 0.0D ? harvestfall : original;
     }
 
     @Unique

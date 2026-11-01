@@ -77,7 +77,7 @@ public class RaiderRangedStrikeGoal extends Goal {
             return;
         }
         target.hurt(raider.damageSources().mobAttack(raider), DAMAGE);
-        target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.STAGGERED), STAGGER_DURATION), raider);
+        target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.STAGGERED), MobEffectRegistry.duration(MobEffectRegistry.STAGGERED, STAGGER_DURATION), 0, false, false, true), raider);
         if (raider.level() instanceof ServerLevel serverLevel) {
             serverLevel.levelEvent(LevelEvent.PARTICLES_SMASH_ATTACK, target.getOnPos(), 300);
             serverLevel.playSound(null, target.blockPosition(), SoundEvents.MACE_SMASH_GROUND, SoundSource.HOSTILE, 1.0F, 1.0F);

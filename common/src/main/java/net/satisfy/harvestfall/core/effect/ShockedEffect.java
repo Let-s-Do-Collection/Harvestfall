@@ -1,7 +1,6 @@
 package net.satisfy.harvestfall.core.effect;
 
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -9,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.satisfy.harvestfall.Harvestfall;
+import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
 import org.joml.Vector3f;
 
 public class ShockedEffect extends MobEffect {
@@ -26,7 +26,7 @@ public class ShockedEffect extends MobEffect {
             level.sendParticles(color, x, y, z, 1, spreadXZ, spreadY, spreadXZ, 0.0D);
         }
         if (level.random.nextInt(3) == 0) {
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 1, spreadXZ, spreadY, spreadXZ, 0.05D);
+            level.sendParticles(ParticleTypeRegistry.ELECTRIC_SPARK.get(), x, y, z, 1, spreadXZ, spreadY, spreadXZ, 0.05D);
         }
     }
 

@@ -352,8 +352,7 @@
     "subtitle": "subtitles.harvestfall.block.transformer.run",
     "sounds": [
       {
-        "name": "harvestfall:block/transformer_run",
-        "stream": true
+        "name": "harvestfall:block/transformer_run"
       }
     ]
   },
@@ -389,8 +388,33 @@
     "subtitle": "subtitles.harvestfall.block.shutter.creak",
     "sounds": [
       {
-        "name": "harvestfall:block/shutter_creak",
+        "name": "harvestfall:block/shutter_creak_1",
         "volume": 0.6
+      },
+      {
+        "name": "harvestfall:block/shutter_creak_2",
+        "volume": 0.6
+      },
+      {
+        "name": "harvestfall:block/shutter_creak_3",
+        "volume": 0.6
+      }
+    ]
+  },
+  "block.ward_beacon.broken": {
+    "subtitle": "subtitles.harvestfall.block.ward_beacon.broken",
+    "sounds": [
+      {
+        "name": "harvestfall:block/ward_broken"
+      }
+    ]
+  },
+  "block.ward_beacon.beam": {
+    "subtitle": "subtitles.harvestfall.block.ward_beacon.beam",
+    "sounds": [
+      {
+        "name": "harvestfall:block/ward_beam_loop",
+        "stream": true
       }
     ]
   }

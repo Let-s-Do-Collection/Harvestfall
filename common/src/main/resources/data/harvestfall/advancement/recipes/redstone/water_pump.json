@@ -17,12 +17,12 @@
         ]
       }
     },
-    "has_metal_block": {
+    "has_rusty_metal_block": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "harvestfall:metal_block"
+            "items": "harvestfall:rusty_metal_block"
           }
         ]
       }
@@ -42,7 +42,7 @@
     [
       "has_the_recipe",
       "has_pipe",
-      "has_metal_block",
+      "has_rusty_metal_block",
       "has_bucket"
     ]
   ],

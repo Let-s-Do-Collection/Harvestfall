@@ -15,6 +15,7 @@ import net.satisfy.harvestfall.core.block.WindowsillLedgeBlock;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
+import net.satisfy.harvestfall.core.util.Bumps;
 
 public class ShutterBlockEntity extends BlockEntity {
     public static final float OPEN_ANGLE = 180.0F;
@@ -53,6 +54,7 @@ public class ShutterBlockEntity extends BlockEntity {
     private ShutterBlockEntity leader;
     private BlockState leaderFor;
     private int rapidToggles;
+    private boolean touched;
 
     public ShutterBlockEntity(BlockPos pos, BlockState state) {
         super(EntityTypeRegistry.SHUTTER.get(), pos, state);
@@ -225,6 +227,7 @@ public class ShutterBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ShutterBlockEntity shutter) {
+        checkBump(level, pos, state, shutter);
         if (level.getGameTime() % STORM_CHECK_INTERVAL != 0L || !level.isThundering() || !PlatformHelper.isShutterBreakingPotsEnabled()) {
             return;
         }
@@ -232,6 +235,21 @@ public class ShutterBlockEntity extends BlockEntity {
             return;
         }
         breakObstructingPot(level, pos, state);
+    }
+
+    private static void checkBump(Level level, BlockPos pos, BlockState state, ShutterBlockEntity shutter) {
+        if (!PlatformHelper.isShutterSwingingEnabled() || ShutterBlock.sameColumn(state, level.getBlockState(pos.below())) || !Bumps.shouldCheck(level, pos)) {
+            return;
+        }
+        boolean touching = false;
+        for (BlockPos part = pos; !touching && ShutterBlock.sameColumn(state, level.getBlockState(part)); part = part.above()) {
+            touching = Bumps.touching(level, part, level.getBlockState(part).getCollisionShape(level, part)) != null;
+        }
+        if (touching && !shutter.touched) {
+            level.blockEvent(pos, state.getBlock(), ShutterBlock.EVENT_RATTLE, state.getValue(ShutterBlock.LATCHED) ? 2 : 6);
+            level.playSound(null, pos, SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.4F, 1.3F + level.getRandom().nextFloat() * 0.2F);
+        }
+        shutter.touched = touching;
     }
 
     private void hit(Level level, BlockPos pos, float limit) {

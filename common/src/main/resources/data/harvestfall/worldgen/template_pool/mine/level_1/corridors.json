@@ -1,0 +1,86 @@
+{
+  "fallback": "harvestfall:mine/level_1/ends",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_corridor_0",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_corridor_1",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_corridor_2",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_corner_0",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_corner_1",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/cross_connector_level1",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_corridor_dead_end",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_to_2_connector",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_cave_in",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

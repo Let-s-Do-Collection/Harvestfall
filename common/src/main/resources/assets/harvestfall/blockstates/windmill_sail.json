@@ -1,19 +1,78 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "harvestfall:block/windmill_sail"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "harvestfall:block/windmill_sail"
+      }
     },
-    "facing=east": {
-      "model": "harvestfall:block/windmill_sail",
-      "y": 90
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "harvestfall:block/windmill_sail",
+        "y": 90
+      }
     },
-    "facing=south": {
-      "model": "harvestfall:block/windmill_sail",
-      "y": 180
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "harvestfall:block/windmill_sail",
+        "y": 180
+      }
     },
-    "facing=west": {
-      "model": "harvestfall:block/windmill_sail",
-      "y": 270
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "harvestfall:block/windmill_sail",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "color": "white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black"
+      },
+      "apply": {
+        "model": "harvestfall:block/windmill_sail_cloth"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "color": "white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black"
+      },
+      "apply": {
+        "model": "harvestfall:block/windmill_sail_cloth",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "color": "white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black"
+      },
+      "apply": {
+        "model": "harvestfall:block/windmill_sail_cloth",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "color": "white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black"
+      },
+      "apply": {
+        "model": "harvestfall:block/windmill_sail_cloth",
+        "y": 270
+      }
     }
-  }
+  ]
 }

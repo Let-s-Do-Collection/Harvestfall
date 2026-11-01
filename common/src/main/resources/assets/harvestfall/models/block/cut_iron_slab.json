@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "harvestfall:block/cut_iron_block",
-    "top": "harvestfall:block/cut_iron_block",
-    "side": "harvestfall:block/cut_iron_block"
-  }
-}

@@ -18,7 +18,6 @@ import java.util.EnumSet;
 
 public class DustDevilDriftGoal extends Goal {
     private static final double WANDER_SPEED = 0.07D;
-    private static final double JUMP_POWER = 0.42D;
     private static final int MIN_WANDER = 12;
     private static final int MAX_WANDER = 28;
     private static final int TARGET_ATTEMPTS = 12;
@@ -86,11 +85,7 @@ public class DustDevilDriftGoal extends Goal {
         devil.setYRot(Mth.approachDegrees(devil.getYRot(), yaw, 6.0F));
         devil.yBodyRot = devil.getYRot();
         devil.yHeadRot = devil.getYRot();
-        double motionY = devil.getDeltaMovement().y;
-        if (devil.onGround() && devil.horizontalCollision) {
-            motionY = JUMP_POWER;
-        }
-        devil.setDeltaMovement(direction.x * WANDER_SPEED, motionY, direction.z * WANDER_SPEED);
+        devil.setDeltaMovement(direction.x * WANDER_SPEED, devil.getDeltaMovement().y, direction.z * WANDER_SPEED);
     }
 
     @Nullable

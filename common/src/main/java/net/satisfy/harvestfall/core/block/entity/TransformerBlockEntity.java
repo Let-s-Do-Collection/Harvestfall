@@ -32,7 +32,6 @@ import net.satisfy.harvestfall.core.redstone.TransformerField;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
-import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
 import net.satisfy.harvestfall.core.registry.TagRegistry;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
@@ -49,8 +48,8 @@ public class TransformerBlockEntity extends BlockEntity {
     private static final int MAX_LOAD_SCAN = 16;
     private static final double LIGHTNING_RANGE = 10.0D;
     private static final int LIGHTNING_INTERVAL = 2;
-    private static final int PUFF_MIN = 200;
-    private static final int PUFF_MAX = 600;
+    private static final int PUFF_MIN = 600;
+    private static final int PUFF_MAX = 1800;
     private static final int SOOT_COLOR = 0xFF1A1A1A;
 
     private int load;
@@ -159,7 +158,6 @@ public class TransformerBlockEntity extends BlockEntity {
         for (int i = 0; i < 5; i++) {
             level.addParticle(ParticleTypeRegistry.ELECTRIC_SPARK.get(), x, y, z, (random.nextDouble() - 0.5D) * 0.15D, 0.1D + random.nextDouble() * 0.1D, (random.nextDouble() - 0.5D) * 0.15D);
         }
-        level.playLocalSound(x, y, z, SoundEventRegistry.TRANSFORMER_BACKFIRE.get(), SoundSource.BLOCKS, 0.245F, 0.9F + random.nextFloat() * 0.2F, false);
     }
 
     public float getPuff(float partialTick) {
@@ -241,7 +239,7 @@ public class TransformerBlockEntity extends BlockEntity {
             overloadTicks = 0;
             load = 0;
         }
-        int range = active ? currentRange() : 0;
+        int range = active ? getConfiguredRange() : 0;
         if (range != fieldRange) {
             int notify = Math.max(range, fieldRange) + TransformerField.FALLOFF;
             fieldRange = range;
@@ -250,10 +248,6 @@ public class TransformerBlockEntity extends BlockEntity {
         }
         level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
         updateAlarm();
-    }
-
-    private int currentRange() {
-        return getFieldRangeClient();
     }
 
     private void updateAlarm() {
@@ -393,7 +387,7 @@ public class TransformerBlockEntity extends BlockEntity {
         return maxLoad;
     }
 
-    public int getFieldRangeClient() {
+    public int getConfiguredRange() {
         int range = PlatformHelper.getTransformerRange();
         return isOvercharged() ? Math.max(range, (int) Math.round(range * PlatformHelper.getTransformerOverchargeMultiplier())) : range;
     }
@@ -454,7 +448,7 @@ public class TransformerBlockEntity extends BlockEntity {
         if (level != null && !level.isClientSide) {
             maxLoad = PlatformHelper.getTransformerMaxLoad();
             if (isActive()) {
-                fieldRange = currentRange();
+                fieldRange = getConfiguredRange();
                 TransformerField.set(level, worldPosition, fieldRange);
             }
             alarm = isBroken() || overloadTicks > 0;

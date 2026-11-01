@@ -28,7 +28,7 @@ public final class CellarLock {
                     ObjectRegistry.LOCKED_DUSTCLAY_BRICK_WALL.get(), ObjectRegistry.DUSTCLAY_BRICK_WALL.get(),
                     ObjectRegistry.LOCKED_POLISHED_DUSTCLAY_BRICK_SLAB.get(), ObjectRegistry.POLISHED_DUSTCLAY_BRICK_SLAB.get(),
                     ObjectRegistry.LOCKED_POLISHED_DUSTCLAY_BRICK_WALL.get(), ObjectRegistry.POLISHED_DUSTCLAY_BRICK_WALL.get(),
-                    ObjectRegistry.LOCKED_IRON_BANDED_DOOR.get(), ObjectRegistry.IRON_BANDED_DOOR.get()
+                    ObjectRegistry.LOCKED_RUST_BANDED_DOOR.get(), ObjectRegistry.RUST_BANDED_DOOR.get()
             );
         }
         return unlocked;

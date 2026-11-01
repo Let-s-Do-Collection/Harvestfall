@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.core.item;
 
+import net.satisfy.harvestfall.core.network.HarvestfallNetwork;
+import net.minecraft.server.level.ServerPlayer;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -49,7 +51,9 @@ public class HarvestfallCompassItem extends Item {
         Pair<BlockPos, Holder<Biome>> found = serverLevel.findClosestBiome3d(biome -> biome.is(HarvestfallBiomeKeys.IS_HARVESTFALL), player.blockPosition(), SEARCH_RADIUS, HORIZONTAL_STEP, VERTICAL_STEP);
         if (found == null) {
             stack.remove(DataComponents.LODESTONE_TRACKER);
-            player.displayClientMessage(Component.translatable("item.harvestfall.harvestfall_compass.not_found"), true);
+            if (player instanceof ServerPlayer serverPlayer) {
+                HarvestfallNetwork.screenNotice(serverPlayer, Component.translatable("item.harvestfall.harvestfall_compass.not_found"), 60);
+            }
             return InteractionResultHolder.fail(stack);
         }
         stack.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(GlobalPos.of(level.dimension(), found.getFirst())), false));

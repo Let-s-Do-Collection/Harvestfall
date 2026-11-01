@@ -36,6 +36,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.satisfy.harvestfall.core.redstone.AmbushAlarm;
 import net.satisfy.harvestfall.core.redstone.TransformerField;
 import net.satisfy.foundation.overlay.BlockNotice;
 import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
@@ -59,7 +60,7 @@ public class WarningLightBlock extends DirectionalBlock implements EntityBlock {
     private static final int LINGER_TICKS = 60;
     private static final int FLASH_INTERVAL = 10;
     private static final int ALARM_FLASH_INTERVAL = 4;
-    private static final int ALARM_TICKS = 160;
+    private static final int ALARM_TICKS = 20;
     private static final float ALARM_PITCH = 1.0F;
     private static final float ALARM_PITCH_SPREAD = 0.08F;
     private static final float ALARM_VOLUME = 0.3F;
@@ -174,7 +175,7 @@ public class WarningLightBlock extends DirectionalBlock implements EntityBlock {
         boolean armed = isArmed(level, pos);
         boolean transformerAlarm = TransformerField.isAlarmNear(level, pos);
         int interval = transformerAlarm ? ALARM_FLASH_INTERVAL : FLASH_INTERVAL;
-        boolean alarm = armed && (transformerAlarm || detects(level, pos, state.getValue(MODE), light));
+        boolean alarm = armed && (transformerAlarm || AmbushAlarm.isActive(level, pos) || detects(level, pos, state.getValue(MODE), light));
         if (alarm) {
             light.setLinger(LINGER_TICKS);
         } else if (armed) {
@@ -218,7 +219,7 @@ public class WarningLightBlock extends DirectionalBlock implements EntityBlock {
     }
 
     private static boolean isArmed(Level level, BlockPos pos) {
-        return level.hasNeighborSignal(pos) || TransformerField.isAlarmNear(level, pos);
+        return level.hasNeighborSignal(pos) || TransformerField.isAlarmNear(level, pos) || AmbushAlarm.isActive(level, pos);
     }
 
     @Override

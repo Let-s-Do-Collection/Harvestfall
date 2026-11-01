@@ -26,9 +26,9 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public class WaterTroughRenderer implements BlockEntityRenderer<WaterTroughBlockEntity> {
-    private static final float BOTTOM = 6.0F;
-    private static final float TOP = 11.5F;
-    private static final float END = 4.0F;
+    private static final float BOTTOM = 2.0F;
+    private static final float TOP = 7.5F;
+    private static final float END = 2.0F;
     private static final float RAIL = 2.0F;
     private static final float WATER_ALPHA = 0.8F;
     private static final float WAVE = 0.3F;

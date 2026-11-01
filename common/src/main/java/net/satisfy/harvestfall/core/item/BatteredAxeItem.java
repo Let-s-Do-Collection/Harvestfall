@@ -63,7 +63,7 @@ public class BatteredAxeItem extends AxeItem {
     @Override
     public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
         if (attacker instanceof Player player && isCritical(player) && target.isAlive() && !BleedingEffect.isProtected(target)) {
-            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), PlatformHelper.getBleedingEffectDuration()), player);
+            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.BLEEDING), PlatformHelper.getBleedingEffectDuration(), 0, false, false, true), player);
         }
         return super.hurtEnemy(stack, target, attacker);
     }

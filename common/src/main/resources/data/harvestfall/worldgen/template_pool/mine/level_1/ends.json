@@ -1,0 +1,14 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_1/level_1_corridor_dead_end",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

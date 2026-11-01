@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "4": "harvestfall:block/water_pump_valve",
-    "particle": "harvestfall:block/metal_block"
+    "particle": "harvestfall:block/rusty_metal_block"
   },
   "elements": [
     {

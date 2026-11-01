@@ -48,6 +48,10 @@ public final class RaiderSpawner {
     private static final double PROWLER_RANGE = 32.0D;
     private static final int PROWLER_MAX_DISTANCE = 48;
     private static final double HOMESTEAD_RANGE = 48.0D;
+    private static final double TOWN_CHANCE = 0.6D;
+    private static final int TOWN_REACH = 64;
+    private static final int TOWN_MAX_HARROWERS = 8;
+    private static final double TOWN_ALARMIST_CHANCE = 0.25D;
     private static final int MIN_DISTANCE = 32;
     private static final int MAX_DISTANCE = 64;
     private static final int AMBUSH_MIN_DISTANCE = 24;
@@ -72,9 +76,12 @@ public final class RaiderSpawner {
 
     private static void tick(ServerLevel level) {
         tickReinforcements(level);
+        if (level.dimension() != Level.OVERWORLD || level.getDifficulty() == Difficulty.PEACEFUL) {
+            return;
+        }
         boolean night = HarvestBrawlStars.isNight(level) || DustStorm.isRaging(level);
         int interval = Math.max(1, (int) Math.round(PlatformHelper.getRaiderSpawnInterval() / (night ? NIGHT_SPAWN_RATE : 1.0D)));
-        if (level.dimension() != Level.OVERWORLD || level.getDifficulty() == Difficulty.PEACEFUL || level.getGameTime() % interval != 0) {
+        if (level.getGameTime() % interval != 0) {
             return;
         }
         if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
@@ -99,6 +106,9 @@ public final class RaiderSpawner {
             }
             if (random.nextDouble() < HOMESTEAD_CHANCE) {
                 spawnHomestead(level, player, random);
+            }
+            if (random.nextDouble() < TOWN_CHANCE) {
+                spawnTownsfolk(level, player, random);
             }
         }
     }
@@ -233,6 +243,40 @@ public final class RaiderSpawner {
         }
     }
 
+    private static void spawnTownsfolk(ServerLevel level, ServerPlayer player, RandomSource random) {
+        List<HarvestfallRoadLayer.FarmMarker> lots = new ArrayList<>();
+        int minX = (player.getBlockX() - TOWN_REACH) & ~15;
+        int minZ = (player.getBlockZ() - TOWN_REACH) & ~15;
+        for (int x = minX; x <= player.getBlockX() + TOWN_REACH; x += 16) {
+            for (int z = minZ; z <= player.getBlockZ() + TOWN_REACH; z += 16) {
+                lots.addAll(HarvestfallRoadLayer.townMarkers(x, z));
+            }
+        }
+        lots.removeIf(lot -> Mth.length(lot.yardX() - player.getX(), lot.yardZ() - player.getZ()) < AMBUSH_MIN_DISTANCE);
+        if (lots.isEmpty()) {
+            return;
+        }
+        HarvestfallRoadLayer.FarmMarker lot = lots.get(random.nextInt(lots.size()));
+        if (level.getEntitiesOfClass(Harrower.class, new AABB(lot.yardX(), level.getMinBuildHeight(), lot.yardZ(), lot.yardX() + 1, level.getMaxBuildHeight(), lot.yardZ() + 1).inflate(TOWN_REACH, 0.0D, TOWN_REACH)).size() >= TOWN_MAX_HARROWERS) {
+            return;
+        }
+        int count = 1 + random.nextInt(2);
+        for (int i = 0; i < count; i++) {
+            BlockPos pos = surface(level, lot.yardX() + random.nextInt(7) - 3, lot.yardZ() + random.nextInt(7) - 3);
+            if (!canSpawnAt(level, pos)) {
+                continue;
+            }
+            Harrower harrower = EntityTypeRegistry.HARROWER.get().create(level);
+            if (harrower == null) {
+                continue;
+            }
+            harrower.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
+            harrower.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
+            harrower.setAlarmist(random.nextDouble() < TOWN_ALARMIST_CHANCE);
+            level.addFreshEntityWithPassengers(harrower);
+        }
+    }
+
     public static void clear() {
         REINFORCEMENTS.clear();
     }
@@ -266,7 +310,7 @@ public final class RaiderSpawner {
             if (target == null) {
                 target = level.getNearestPlayer(reinforcement.center().getX(), reinforcement.center().getY(), reinforcement.center().getZ(), CROWD_RANGE, true);
             }
-            if (target != null) {
+            if (target != null && !MineSpawner.summonSquad(level, reinforcement.center(), target)) {
                 spawnSquad(level, reinforcement.center(), target, REINFORCEMENT_RAIDERS, true);
             }
         }
@@ -284,6 +328,9 @@ public final class RaiderSpawner {
     }
 
     public static void summonSquad(ServerLevel level, BlockPos center, LivingEntity target) {
+        if (MineSpawner.summonSquad(level, center, target)) {
+            return;
+        }
         RandomSource random = level.getRandom();
         spawnSquad(level, center, target, 2 + random.nextInt(2), random.nextDouble() < PlatformHelper.getCinderraiderChance());
     }

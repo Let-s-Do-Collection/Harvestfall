@@ -17,7 +17,7 @@ public final class TorchLight {
     }
 
     public static boolean isCarrying(LivingEntity entity) {
-        return entity.isAlive() && (entity.getMainHandItem().is(ObjectRegistry.TORCH.get()) || entity.getOffhandItem().is(ObjectRegistry.TORCH.get()));
+        return entity.isAlive() && (entity.getMainHandItem().is(ObjectRegistry.RAIDER_TORCH.get()) || entity.getOffhandItem().is(ObjectRegistry.RAIDER_TORCH.get()));
     }
 
     public static void carry(LivingEntity entity) {

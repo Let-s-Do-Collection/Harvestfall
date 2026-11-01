@@ -3,6 +3,8 @@ package net.satisfy.harvestfall.core.block;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -25,6 +27,9 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -37,6 +42,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.satisfy.harvestfall.core.block.entity.WaterTankBlockEntity;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.function.UnaryOperator;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
@@ -367,12 +374,68 @@ public class WaterTankBlock extends BaseEntityBlock {
         return new WaterTankBlockEntity(pos, state);
     }
 
+    public static boolean isHeatSource(BlockState state) {
+        return state.is(BlockTags.FIRE) || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.LAVA) || CampfireBlock.isLitCampfire(state);
+    }
+
     public static boolean isTank(BlockState state) {
         return state.getBlock() instanceof WaterTankBlock;
     }
 
+    @Override
+    protected @NotNull BlockState rotate(BlockState state, Rotation rotation) {
+        return turnGlass(state, rotation::rotate).setValue(SHAPE, state.getValue(SHAPE).rotate(rotation));
+    }
+
+    @Override
+    protected @NotNull BlockState mirror(BlockState state, Mirror mirror) {
+        return turnGlass(state, mirror::mirror).setValue(SHAPE, state.getValue(SHAPE).mirror(mirror));
+    }
+
+    private static BlockState turnGlass(BlockState state, UnaryOperator<Direction> turn) {
+        BlockState result = state;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            result = result.setValue(glass(turn.apply(direction)), state.getValue(glass(direction)));
+        }
+        return result;
+    }
+
     public enum Shape implements StringRepresentable {
         NONE, CENTER, NORTH, NORTH_EAST, EAST, SOUTH_EAST, SOUTH, SOUTH_WEST, WEST, NORTH_WEST;
+
+        private static final Shape[] RING = {NORTH, NORTH_EAST, EAST, SOUTH_EAST, SOUTH, SOUTH_WEST, WEST, NORTH_WEST};
+
+        public Shape rotate(Rotation rotation) {
+            int index = ring();
+            if (index < 0) {
+                return this;
+            }
+            int steps = switch (rotation) {
+                case CLOCKWISE_90 -> 2;
+                case CLOCKWISE_180 -> 4;
+                case COUNTERCLOCKWISE_90 -> 6;
+                default -> 0;
+            };
+            return RING[(index + steps) % RING.length];
+        }
+
+        public Shape mirror(Mirror mirror) {
+            int index = ring();
+            if (index < 0 || mirror == Mirror.NONE) {
+                return this;
+            }
+            int mirrored = mirror == Mirror.LEFT_RIGHT ? (RING.length + 4 - index) % RING.length : (RING.length - index) % RING.length;
+            return RING[mirrored];
+        }
+
+        private int ring() {
+            for (int i = 0; i < RING.length; i++) {
+                if (RING[i] == this) {
+                    return i;
+                }
+            }
+            return -1;
+        }
 
         public static Shape of(boolean north, boolean east, boolean south, boolean west) {
             if (north && east && south && west) {

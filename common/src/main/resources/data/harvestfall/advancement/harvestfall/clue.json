@@ -1,5 +1,5 @@
 {
-  "parent": "harvestfall:harvestfall/root",
+  "parent": "harvestfall:harvestfall/cellar_key",
   "display": {
     "icon": {
       "id": "harvestfall:weathered_clue"

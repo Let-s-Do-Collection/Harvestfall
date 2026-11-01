@@ -74,7 +74,7 @@ public class DustCharge extends BreezeWindCharge {
             living.hurtMarked = true;
         }
         living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, DifficultyScale.duration(this.level(), BLIND_DURATION, 0.6D, 1.4D)), this.getOwner());
-        living.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.CONCUSSED), DifficultyScale.duration(this.level(), CONCUSSED_DURATION, 0.6D, 1.4D)), this.getOwner());
+        living.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.CONCUSSED), MobEffectRegistry.duration(MobEffectRegistry.CONCUSSED, DifficultyScale.duration(this.level(), CONCUSSED_DURATION, 0.6D, 1.4D)), 0, false, false, true), this.getOwner());
     }
 
     @Override

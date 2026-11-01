@@ -38,6 +38,7 @@ public class SpotlightInfoProvider implements BlockInfoProvider {
         }
         sections.add(InfoSection.title(Component.translatable("hud.harvestfall.spotlight.hint_mode").withStyle(ChatFormatting.GRAY)));
         sections.add(InfoSection.title(Component.translatable("hud.harvestfall.spotlight.hint_aim").withStyle(ChatFormatting.GRAY)));
+        sections.add(InfoSection.title(Component.translatable("hud.harvestfall.spotlight.hint_dye").withStyle(ChatFormatting.GRAY)));
         return sections;
     }
 }

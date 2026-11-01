@@ -39,11 +39,13 @@ final class FarmLayout {
 
     static final double PLOT_ROAD_OVERLAP = 0.2D;
 
-    static final double FARM_CHANCE = 0.84D;
+    static final double FARM_CHANCE = 0.71D;
+
+    static final double WINDMILL_CHANCE = 0.33D;
 
     static final double FARM_SETBACK = 31.0D;
 
-    static final double FARM_MIN_SITE_DISTANCE = 44.0D;
+    static final double FARM_MIN_SITE_DISTANCE = 40.0D;
 
     static final double YARD_RADIUS = 5.5D;
 
@@ -59,7 +61,7 @@ final class FarmLayout {
 
     static final int WATER_TOWER_TRIES = 6;
 
-    static final double HOUSE_YARD_CLEARANCE = 4.0D;
+    static final double HOUSE_YARD_CLEARANCE = 16.0D;
 
     static final double TOWN_SETBACK = 48.0D;
 
@@ -79,7 +81,7 @@ final class FarmLayout {
 
     static final double STREET_FRONT_GAP = 7.0D;
 
-    static final double LOT_RADIUS = 8.0D;
+    static final double BUILDING_LOT_RADIUS = 11.5D;
 
     static final double MINE_LOT_RADIUS = 11.0D;
 
@@ -91,9 +93,17 @@ final class FarmLayout {
 
     static final double TOWN_CLEARANCE = 6.0D;
 
-    static final int TOWN_MIN_LOTS = 6;
+    static final int TOWN_MIN_EXTRAS = 6;
 
-    static final int TOWN_MAX_LOTS = 8;
+    static final double TOWN_LAMP_START = 6.0D;
+
+    static final double TOWN_LAMP_STEP = 11.0D;
+
+    static final double TOWN_LAMP_GAP = 1.5D;
+
+    static final double TOWN_FENCE_GAP = 2.0D;
+
+    static final double TOWN_FENCE_OPENING = 0.9D;
 
     static final double DRIVE_HALF_WIDTH = 2.0D;
 
@@ -177,12 +187,8 @@ final class FarmLayout {
         }
 
         Site[] sites = nearbySites(home.x(), home.z());
-        double bestDistance = Double.MAX_VALUE;
-        double normalX = 0.0D;
-        double normalZ = 0.0D;
-        double roadX = 0.0D;
-        double roadZ = 0.0D;
-
+        double setback = town ? TOWN_SETBACK : FARM_SETBACK;
+        List<double[]> candidates = new ArrayList<>();
         for (Site other : sites) {
             if (other.id() == home.id()) {
                 continue;
@@ -192,24 +198,29 @@ final class FarmLayout {
             double length = Math.sqrt((dx * dx) + (dz * dz));
             double midX = (home.x() + other.x()) * 0.5D;
             double midZ = (home.z() + other.z()) * 0.5D;
-            if (length * 0.5D < bestDistance && isOnVoronoiEdge(midX, midZ, home, other, sites)) {
-                bestDistance = length * 0.5D;
-                normalX = dx / length;
-                normalZ = dz / length;
-                roadX = midX;
-                roadZ = midZ;
+            if ((town || length * 0.5D >= FARM_MIN_SITE_DISTANCE) && isOnVoronoiEdge(midX, midZ, home, other, sites)) {
+                candidates.add(new double[]{length * 0.5D, dx / length, dz / length, midX, midZ});
             }
         }
+        candidates.sort((a, b) -> Double.compare(a[0], b[0]));
 
-        if (bestDistance < FARM_MIN_SITE_DISTANCE || bestDistance == Double.MAX_VALUE) {
-            return Farm.NONE;
+        double normalX = 0.0D;
+        double normalZ = 0.0D;
+        double yardX = 0.0D;
+        double yardZ = 0.0D;
+        boolean found = false;
+        for (double[] candidate : candidates) {
+            yardX = candidate[3] - (candidate[1] * setback);
+            yardZ = candidate[4] - (candidate[2] * setback);
+            double[] yardWorld = unwarp(yardX, yardZ);
+            if (HarvestfallRegions.isBuildable((int) Math.floor(yardWorld[0]), (int) Math.floor(yardWorld[1]))) {
+                normalX = candidate[1];
+                normalZ = candidate[2];
+                found = true;
+                break;
+            }
         }
-
-        double setback = town ? TOWN_SETBACK : FARM_SETBACK;
-        double yardX = roadX - (normalX * setback);
-        double yardZ = roadZ - (normalZ * setback);
-        double[] yardWorld = unwarp(yardX, yardZ);
-        if (!HarvestfallRegions.isBuildable((int) Math.floor(yardWorld[0]), (int) Math.floor(yardWorld[1]))) {
+        if (!found) {
             return Farm.NONE;
         }
         double bend = (unitDouble(home.seed() ^ 0xA0761D6478BD642FL) * 2.0D - 1.0D) * 5.0D;
@@ -218,7 +229,7 @@ final class FarmLayout {
             Lot[] lots = computeLots(home.seed(), yardX, yardZ, normalX, normalZ, bend, setback, alley);
             return new Farm(true, yardX, yardZ, normalX, normalZ, bend, home.seed(), BranchType.NONE, 0, 0, new Plot[0], setback, lots, alley[0], streetTail(lots), WaterTower.NONE);
         }
-        BranchType type = unitDouble(home.seed() ^ 0x94D049BB133111EBL) < 0.5D ? BranchType.WINDMILL : BranchType.HOUSE;
+        BranchType type = unitDouble(home.seed() ^ 0x94D049BB133111EBL) < WINDMILL_CHANCE ? BranchType.WINDMILL : BranchType.HOUSE;
 
         double markerX = yardX;
         double markerZ = yardZ;
@@ -289,22 +300,16 @@ final class FarmLayout {
     }
 
     static Lot[] computeLots(long seed, double yardX, double yardZ, double normalX, double normalZ, double bend, double setback, Alley[] alleyOut) {
+        List<BranchType> pool = new ArrayList<>(List.of(BranchType.ARMORER, BranchType.MASON, BranchType.BLACKSMITH, BranchType.BUTCHER, BranchType.HOUSE_1, BranchType.HOUSE_2, BranchType.HOUSE_3));
+        for (int index = pool.size() - 1; index > 0; index--) {
+            int swap = (int) Math.floor(unitDouble(seed ^ (0x1F83D9ABFB41BD6BL * (index + 1))) * (index + 1));
+            BranchType held = pool.get(index);
+            pool.set(index, pool.get(swap));
+            pool.set(swap, held);
+        }
         List<BranchType> extras = new ArrayList<>();
-        double worship = unitDouble(seed ^ 0x1F83D9ABFB41BD6BL);
-        if (worship < 0.35D) {
-            extras.add(BranchType.CHURCH);
-        } else if (worship < 0.7D) {
-            extras.add(BranchType.INN);
-        } else {
-            extras.add(BranchType.CHURCH);
-            extras.add(BranchType.INN);
-        }
-        extras.add(BranchType.RESIDENCE);
-        extras.add(BranchType.RESIDENCE);
-        int count = Math.max(extras.size() + 1, rangedInt(seed ^ 0x5BE0CD19137E2179L, TOWN_MIN_LOTS, TOWN_MAX_LOTS));
-        while (extras.size() + 1 < count) {
-            extras.add(BranchType.RESIDENCE);
-        }
+        extras.add(BranchType.TOWNHOUSE);
+        extras.addAll(pool.subList(0, rangedInt(seed ^ 0x5BE0CD19137E2179L, TOWN_MIN_EXTRAS, pool.size())));
         for (int index = extras.size() - 1; index > 0; index--) {
             int swap = (int) Math.floor(unitDouble(seed ^ (0x6A09E667F3BCC908L * (index + 1))) * (index + 1));
             BranchType held = extras.get(index);
@@ -320,7 +325,7 @@ final class FarmLayout {
         alleyOut[0] = alley;
         for (int index = 0; index < lots.length; index++) {
             BranchType type = extras.get(index);
-            double radius = type == BranchType.MINE ? MINE_LOT_RADIUS : LOT_RADIUS;
+            double radius = lotRadius(type);
             double offset = DRIVE_HALF_WIDTH + STREET_FRONT_GAP + radius + (unitDouble(seed ^ (0x9216D5D98979FB1BL * (index + 3))) * 3.0D);
             double jitter = centeredUnitDouble(seed ^ (0x3C6EF372FE94F82BL * (index + 7))) * 2.0D;
             double anchorForward = 0.0D;
@@ -345,6 +350,18 @@ final class FarmLayout {
             lots[index] = new Lot(lotX, lotZ, radius, (int) Math.floor(world[0]), (int) Math.floor(world[1]), type, anchorForward, anchorLateral, forward, lateral);
         }
         return lots;
+    }
+
+    static double lotRadius(BranchType type) {
+        return switch (type) {
+            case MINE -> MINE_LOT_RADIUS;
+            case HOUSE_3 -> 7.0D;
+            case HOUSE_1 -> 8.5D;
+            case BLACKSMITH, HOUSE_2 -> 9.0D;
+            case ARMORER -> 9.5D;
+            case TOWNHOUSE, MASON -> 11.0D;
+            default -> BUILDING_LOT_RADIUS;
+        };
     }
 
     static boolean lotBlocked(double forward, double lateral, double radius, double need, Lot[] lots, int count, Alley alley, double bend, double setback, long seed) {

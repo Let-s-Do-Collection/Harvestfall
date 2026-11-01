@@ -21,12 +21,19 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.satisfy.harvestfall.core.block.entity.SteamGrateBlockEntity;
+import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.Map;
 
-public class SteamGrateBlock extends DirectionalBlock {
+public class SteamGrateBlock extends DirectionalBlock implements EntityBlock {
     public static final MapCodec<SteamGrateBlock> CODEC = simpleCodec(SteamGrateBlock::new);
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
     private static final double SURFACE = 2.0D / 16.0D;
@@ -106,6 +113,17 @@ public class SteamGrateBlock extends DirectionalBlock {
             case Y -> base.add(u, outer, v);
             case Z -> base.add(u, v, outer);
         };
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SteamGrateBlockEntity(pos, state);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide || type != EntityTypeRegistry.STEAM_GRATE.get() ? null : (BlockEntityTicker<T>) (BlockEntityTicker<SteamGrateBlockEntity>) SteamGrateBlockEntity::serverTick;
     }
 
     @Override

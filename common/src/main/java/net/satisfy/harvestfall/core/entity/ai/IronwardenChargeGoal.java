@@ -115,7 +115,7 @@ public class IronwardenChargeGoal extends Goal {
         target.knockback(KNOCKBACK, -this.direction.x, -this.direction.z);
         target.hurtMarked = true;
         if (!blocked) {
-            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.CONCUSSED), STUN_DURATION), this.mob);
+            target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.CONCUSSED), MobEffectRegistry.duration(MobEffectRegistry.CONCUSSED, STUN_DURATION), 0, false, false, true), this.mob);
         }
         this.mob.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5F, 1.4F);
         this.mob.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.0F, 0.8F);

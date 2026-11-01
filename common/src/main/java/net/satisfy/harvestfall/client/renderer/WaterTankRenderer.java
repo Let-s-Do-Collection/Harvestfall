@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -52,7 +53,7 @@ public class WaterTankRenderer implements BlockEntityRenderer<WaterTankBlockEnti
         }
         BlockPos pos = tank.getBlockPos();
         PoseStack.Pose pose = poseStack.last();
-        VertexConsumer solid = buffers.getBuffer(RenderType.cutout());
+        VertexConsumer solid = buffers.getBuffer(Sheets.cutoutBlockSheet());
         BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
         TextureAtlasSprite wall = model.getParticleIcon();
         View view = view(tank, level);

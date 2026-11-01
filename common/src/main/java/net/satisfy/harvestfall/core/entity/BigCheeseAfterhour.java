@@ -480,7 +480,7 @@ final class BigCheeseAfterhour {
 
     private void shock(ServerLevel level, Player player, DamageSource source) {
         player.hurt(source, PlatformHelper.getBigCheeseShockDamage());
-        player.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.SHOCKED), shockDuration()), this.boss);
+        player.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.SHOCKED), MobEffectRegistry.duration(MobEffectRegistry.SHOCKED, shockDuration()), 0, false, false, true), this.boss);
         level.playSound(null, player.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 0.4F, 2.0F);
     }
 

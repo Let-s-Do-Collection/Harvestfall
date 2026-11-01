@@ -11,6 +11,7 @@ import net.satisfy.harvestfall.core.effect.BleedingEffect;
 import net.satisfy.harvestfall.core.effect.ConcussedEffect;
 import net.satisfy.harvestfall.core.effect.StaggeredEffect;
 import net.satisfy.harvestfall.core.effect.ShockedEffect;
+import net.satisfy.harvestfall.platform.PlatformHelper;
 
 public class MobEffectRegistry {
     private static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Harvestfall.MOD_ID, Registries.MOB_EFFECT);
@@ -22,6 +23,11 @@ public class MobEffectRegistry {
 
     public static Holder<MobEffect> holder(RegistrySupplier<MobEffect> effect) {
         return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect.get());
+    }
+
+    public static int duration(RegistrySupplier<MobEffect> effect, int ticks) {
+        double multiplier = effect == STAGGERED ? PlatformHelper.getStaggeredEffectDurationMultiplier() : effect == SHOCKED ? PlatformHelper.getShockedEffectDurationMultiplier() : effect == CONCUSSED ? PlatformHelper.getConcussedEffectDurationMultiplier() : 1.0D;
+        return (int) Math.round(ticks * multiplier);
     }
 
     public static void init() {

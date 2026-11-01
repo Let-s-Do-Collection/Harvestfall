@@ -34,10 +34,24 @@ public class HumanoidModelMixin {
     private static final float HARVESTFALL_FADE_TICKS = 10.0F;
 
     @Unique
-    private boolean harvestfall_shaken;
+    private boolean harvestfall$shaken;
+
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("HEAD"))
+    private void harvestfall$resetPose(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        this.head.resetPose();
+        this.hat.resetPose();
+        this.body.resetPose();
+        this.rightArm.resetPose();
+        this.leftArm.resetPose();
+        this.rightLeg.resetPose();
+        this.leftLeg.resetPose();
+    }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void harvestfall_staggeredAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+    private void harvestfall$staggeredAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (!(entity instanceof Player player)) {
             return;
         }
@@ -78,21 +92,21 @@ public class HumanoidModelMixin {
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void harvestfall_statusAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+    private void harvestfall$statusAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (entity instanceof Player && StatusPose.apply(entity, ageInTicks, this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
             this.hat.copyFrom(this.head);
         }
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void harvestfall_shockedAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+    private void harvestfall$shockedAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (!(entity instanceof Player player)) {
             return;
         }
         int remaining = ShockedClientState.remainingTicks(player);
         if (remaining <= 0) {
-            if (this.harvestfall_shaken) {
-                this.harvestfall_shaken = false;
+            if (this.harvestfall$shaken) {
+                this.harvestfall$shaken = false;
                 this.body.x = 0.0F;
                 this.body.zRot = 0.0F;
                 this.head.x = 0.0F;
@@ -105,7 +119,7 @@ public class HumanoidModelMixin {
             }
             return;
         }
-        this.harvestfall_shaken = true;
+        this.harvestfall$shaken = true;
         float strength = Mth.clamp(remaining / HARVESTFALL_FADE_TICKS, 0.0F, 1.0F);
         float t = ageInTicks * 3.7F;
 
@@ -133,7 +147,7 @@ public class HumanoidModelMixin {
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void harvestfall_flareGunAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+    private void harvestfall$flareGunAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (!entity.isUsingItem() || !(entity.getUseItem().getItem() instanceof FlareGunItem)) {
             return;
         }
@@ -159,7 +173,7 @@ public class HumanoidModelMixin {
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void harvestfall_champagneAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+    private void harvestfall$champagneAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (!entity.isUsingItem() || !(entity.getUseItem().getItem() instanceof ChampagneBottleItem)) {
             return;
         }

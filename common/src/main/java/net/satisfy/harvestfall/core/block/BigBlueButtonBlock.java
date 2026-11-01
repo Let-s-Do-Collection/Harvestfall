@@ -3,7 +3,6 @@ package net.satisfy.harvestfall.core.block;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import net.satisfy.foundation.rarity.FoundationRarity;
 import net.satisfy.harvestfall.core.block.entity.RappelAnchorBlockEntity;
 import net.satisfy.harvestfall.core.redstone.AlarmSequence;
+import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,9 +72,8 @@ public class BigBlueButtonBlock extends BigButtonBlock {
         AlarmSequence.stopAbove(level, pos);
         RappelAnchorBlockEntity.armAround(level, pos, false);
         Vec3 center = pos.getCenter();
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y, center.z, 8, 0.2D, 0.2D, 0.2D, 0.1D);
-        level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.8F, 1.2F);
-        level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.6F, 1.4F);
+        level.sendParticles(ParticleTypeRegistry.ELECTRIC_SPARK.get(), center.x, center.y, center.z, 8, 0.2D, 0.2D, 0.2D, 0.1D);
+        level.playSound(null, pos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.8F, 1.2F);
         level.gameEvent(presser, GameEvent.BLOCK_ACTIVATE, pos);
     }
 
@@ -84,7 +83,7 @@ public class BigBlueButtonBlock extends BigButtonBlock {
             return;
         }
         level.setBlock(pos, state.setValue(POWERED, false), Block.UPDATE_ALL);
-        level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 0.8F, 0.9F);
+        level.playSound(null, pos, SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.BLOCKS, 0.8F, 0.9F);
         level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
     }
 

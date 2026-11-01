@@ -28,7 +28,7 @@ public class SaddleRackBlock extends FacingShapeBlock {
     public static final BooleanProperty SADDLED = BooleanProperty.create("saddled");
 
     public SaddleRackBlock(Properties properties) {
-        super(properties, Shapes.or(Block.box(1, 0, 4, 15, 8, 14), Block.box(0, 8, 3, 16, 12, 15)));
+        super(properties, Shapes.or(Block.box(1, 0, 3, 4, 8, 6), Block.box(12, 0, 3, 15, 8, 6), Block.box(1, 0, 10, 4, 8, 13), Block.box(12, 0, 10, 15, 8, 13), Block.box(0, 8, 2, 16, 12, 14)));
         registerDefaultState(defaultBlockState().setValue(SADDLED, false));
     }
 

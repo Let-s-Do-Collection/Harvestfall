@@ -51,7 +51,7 @@ public class TransformerInfoProvider implements BlockInfoProvider {
         }
         ChatFormatting loadColor = transformer.getLoad() > transformer.getMaxLoad() ? ChatFormatting.RED : ChatFormatting.GRAY;
         sections.add(InfoSection.title(Component.translatable("hud.harvestfall.transformer.load", transformer.getLoad(), transformer.getMaxLoad()).withStyle(loadColor)));
-        sections.add(InfoSection.title(Component.translatable("hud.harvestfall.transformer.range", transformer.getFieldRangeClient()).withStyle(ChatFormatting.GRAY)));
+        sections.add(InfoSection.title(Component.translatable("hud.harvestfall.transformer.range", transformer.getConfiguredRange()).withStyle(ChatFormatting.GRAY)));
         return sections;
     }
 

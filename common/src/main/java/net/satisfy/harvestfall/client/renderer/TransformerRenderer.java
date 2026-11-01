@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -14,10 +15,10 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.satisfy.harvestfall.Harvestfall;
-import net.satisfy.harvestfall.client.sound.TransformerSoundInstance;
 import net.satisfy.harvestfall.core.block.TransformerBlock;
 import net.satisfy.harvestfall.core.block.entity.TransformerBlockEntity;
 
@@ -42,10 +43,6 @@ public class TransformerRenderer implements BlockEntityRenderer<TransformerBlock
         BlockState state = transformer.getBlockState();
         long gameTime = transformer.getLevel().getGameTime();
         float time = gameTime + partialTick;
-        boolean active = transformer.isActive();
-        if (active) {
-            TransformerSoundInstance.ensurePlaying(transformer);
-        }
 
         poseStack.pushPose();
         float shake = transformer.getShake(partialTick) * SHAKE;
@@ -77,7 +74,8 @@ public class TransformerRenderer implements BlockEntityRenderer<TransformerBlock
             poseStack.translate(-0.5F, 0.0F, -0.5F);
         }
         BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
-        dispatcher.getModelRenderer().renderModel(poseStack.last(), buffer.getBuffer(RenderType.cutout()), state, dispatcher.getBlockModel(state), 1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
+        int tint = state.getValue(TransformerBlock.COLOR).tint();
+        dispatcher.getModelRenderer().renderModel(poseStack.last(), buffer.getBuffer(Sheets.cutoutBlockSheet()), state, dispatcher.getBlockModel(state), FastColor.ARGB32.red(tint) / 255.0F, FastColor.ARGB32.green(tint) / 255.0F, FastColor.ARGB32.blue(tint) / 255.0F, packedLight, OverlayTexture.NO_OVERLAY);
 
         poseStack.translate(0.5D, 0.0D, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.getValue(TransformerBlock.FACING).toYRot()));

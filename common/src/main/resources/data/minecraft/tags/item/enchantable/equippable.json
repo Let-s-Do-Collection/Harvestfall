@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "harvestfall:battered_helmet",
+    "harvestfall:battered_chestplate",
+    "harvestfall:battered_leggings",
+    "harvestfall:battered_boots",
+    "harvestfall:raider_mask",
+    "harvestfall:truesight_goggles"
+  ]
+}

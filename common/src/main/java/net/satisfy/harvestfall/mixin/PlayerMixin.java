@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Player.class)
 public class PlayerMixin {
     @Inject(method = "canBeSeenAsEnemy", at = @At("HEAD"), cancellable = true)
-    private void harvestfall_hideInSagebrush(CallbackInfoReturnable<Boolean> cir) {
+    private void harvestfall$hideInSagebrush(CallbackInfoReturnable<Boolean> cir) {
         if (SagebrushBlock.isHidden((Player) (Object) this)) {
             cir.setReturnValue(false);
         }

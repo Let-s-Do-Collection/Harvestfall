@@ -130,7 +130,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "harvestfall:torch",
+          "name": "harvestfall:raider_torch",
           "weight": 8,
           "functions": [
             {

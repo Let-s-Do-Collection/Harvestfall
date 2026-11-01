@@ -321,7 +321,7 @@ public class Cinderraider extends Monster {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide() && this.isAlive() && isCasting() && Weaknesses.isMeleeAxe(source)) {
             stopAction();
-            this.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.CONCUSSED), INTERRUPT_DAZE), source.getEntity());
+            this.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.CONCUSSED), MobEffectRegistry.duration(MobEffectRegistry.CONCUSSED, INTERRUPT_DAZE), 0, false, false, true), source.getEntity());
             this.playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 0.5F);
         }
         if (hurt && !this.level().isClientSide() && this.isAlive() && this.vanishCooldown <= 0 && getAction() != ACTION_RING && this.getHealth() <= this.getMaxHealth() * VANISH_HEALTH) {

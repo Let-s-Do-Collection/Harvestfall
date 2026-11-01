@@ -35,8 +35,7 @@ public class RaiderSignalFlareGoal extends Goal {
     @Override
     public boolean canUse() {
         return raider.isProwler() && !raider.isSignalFlareUsed() && !raider.isHidden()
-                && raider.getHealth() < raider.getMaxHealth() * HEALTH_THRESHOLD
-                && !(raider.level() instanceof ServerLevel level && RaiderSpawner.hasEnoughHelp(level, raider.blockPosition()));
+                && raider.getHealth() < raider.getMaxHealth() * HEALTH_THRESHOLD;
     }
 
     @Override

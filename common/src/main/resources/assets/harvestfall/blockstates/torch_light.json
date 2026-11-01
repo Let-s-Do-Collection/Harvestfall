@@ -1,5 +1,5 @@
 {
   "variants": {
-    "": { "model": "harvestfall:block/torch_light" }
+    "": { "model": "minecraft:block/air" }
   }
 }

@@ -9,7 +9,7 @@ final class RoadNetwork {
     private RoadNetwork() {
     }
 
-    static final int SITE_CELL = 168;
+    static final int SITE_CELL = 128;
 
     static final int SITE_MARGIN = 22;
 

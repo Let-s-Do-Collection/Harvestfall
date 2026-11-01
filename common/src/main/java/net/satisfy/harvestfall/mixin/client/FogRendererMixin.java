@@ -35,39 +35,39 @@ public class FogRendererMixin {
     private static final float HARVESTFALL_STORM_BLUE = 0.32F;
 
     @Unique
-    private static float harvestfall_cachedFogEnd = -1.0F;
+    private static float harvestfall$cachedFogEnd = -1.0F;
     @Unique
-    private static float harvestfall_biomeFogFactor = 0.0F;
+    private static float harvestfall$biomeFogFactor = 0.0F;
     @Unique
-    private static ClientLevel harvestfall_biomeLevel;
+    private static ClientLevel harvestfall$biomeLevel;
     @Unique
-    private static long harvestfall_biomePos = Long.MIN_VALUE;
+    private static long harvestfall$biomePos = Long.MIN_VALUE;
     @Unique
-    private static boolean harvestfall_inHarvestfall;
+    private static boolean harvestfall$inHarvestfall;
     @Unique
-    private static boolean harvestfall_inGrove;
+    private static boolean harvestfall$inGrove;
 
     @Inject(method = "setupFog", at = @At("TAIL"))
-    private static void harvestfall_applyFog(Camera camera, FogRenderer.FogMode fogMode, float viewDistance, boolean thickFog, float partialTick, CallbackInfo ci) {
+    private static void harvestfall$applyFog(Camera camera, FogRenderer.FogMode fogMode, float viewDistance, boolean thickFog, float partialTick, CallbackInfo ci) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
         }
 
         BlockPos cameraPos = camera.getBlockPosition();
-        harvestfall_updateBiome(level, cameraPos);
-        boolean isHarvestfall = harvestfall_inHarvestfall;
+        harvestfall$updateBiome(level, cameraPos);
+        boolean isHarvestfall = harvestfall$inHarvestfall;
         float storm = DustStormClient.fogStrength(partialTick);
 
         if (!isHarvestfall) {
-            harvestfall_biomeFogFactor = Mth.lerp(0.05F, harvestfall_biomeFogFactor, 0.0F);
-            if (harvestfall_biomeFogFactor < 0.01F && storm <= 0.001F) {
-                harvestfall_cachedFogEnd = -1.0F;
-                harvestfall_biomeFogFactor = 0.0F;
+            harvestfall$biomeFogFactor = Mth.lerp(0.05F, harvestfall$biomeFogFactor, 0.0F);
+            if (harvestfall$biomeFogFactor < 0.01F && storm <= 0.001F) {
+                harvestfall$cachedFogEnd = -1.0F;
+                harvestfall$biomeFogFactor = 0.0F;
                 return;
             }
         } else {
-            harvestfall_biomeFogFactor = Mth.lerp(0.05F, harvestfall_biomeFogFactor, 1.0F);
+            harvestfall$biomeFogFactor = Mth.lerp(0.05F, harvestfall$biomeFogFactor, 1.0F);
         }
 
         float dayTime = level.getTimeOfDay(partialTick);
@@ -87,23 +87,23 @@ public class FogRendererMixin {
             maxEnd = viewDistance * 0.96F;
         }
 
-        float targetEnd = Mth.lerp(1.0F - harvestfall_getClamped(sunHeight), minEnd, maxEnd);
-        if (harvestfall_inGrove) {
+        float targetEnd = Mth.lerp(1.0F - harvestfall$getClamped(sunHeight), minEnd, maxEnd);
+        if (harvestfall$inGrove) {
             targetEnd *= 0.82F;
         }
-        targetEnd *= 1.0F - harvestfall_getHaze(camera, level, partialTick) * 0.03F;
+        targetEnd *= 1.0F - harvestfall$getHaze(camera, level, partialTick) * 0.03F;
 
-        if (harvestfall_cachedFogEnd < 0.0F) {
-            harvestfall_cachedFogEnd = targetEnd;
+        if (harvestfall$cachedFogEnd < 0.0F) {
+            harvestfall$cachedFogEnd = targetEnd;
         } else {
-            harvestfall_cachedFogEnd = Mth.lerp(0.08F, harvestfall_cachedFogEnd, targetEnd);
+            harvestfall$cachedFogEnd = Mth.lerp(0.08F, harvestfall$cachedFogEnd, targetEnd);
         }
 
-        float blendedEnd = Mth.lerp(harvestfall_biomeFogFactor, viewDistance, harvestfall_cachedFogEnd);
+        float blendedEnd = Mth.lerp(harvestfall$biomeFogFactor, viewDistance, harvestfall$cachedFogEnd);
         if (thickFog) {
             blendedEnd *= 0.92F;
         }
-        float blendedStart = Mth.lerp(harvestfall_biomeFogFactor, 0.0F, Mth.clamp(viewDistance * 0.08F, 0.0F, blendedEnd - 1.0F));
+        float blendedStart = Mth.lerp(harvestfall$biomeFogFactor, 0.0F, Mth.clamp(viewDistance * 0.08F, 0.0F, blendedEnd - 1.0F));
 
         if (storm > 0.001F) {
             float stormEnd = Math.min(blendedEnd, HARVESTFALL_STORM_FOG_END);
@@ -116,11 +116,11 @@ public class FogRendererMixin {
     }
 
     @Inject(method = "setupColor", at = @At("TAIL"))
-    private static void harvestfall_applyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistanceChunks, float bossColorModifier, CallbackInfo ci) {
+    private static void harvestfall$applyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistanceChunks, float bossColorModifier, CallbackInfo ci) {
         float storm = DustStormClient.fogStrength(partialTick);
-        harvestfall_updateBiome(level, camera.getBlockPosition());
-        boolean isHarvestfall = harvestfall_inHarvestfall;
-        float haze = isHarvestfall ? harvestfall_getHaze(camera, level, partialTick) * 0.40F : 0.0F;
+        harvestfall$updateBiome(level, camera.getBlockPosition());
+        boolean isHarvestfall = harvestfall$inHarvestfall;
+        float haze = isHarvestfall ? harvestfall$getHaze(camera, level, partialTick) * 0.40F : 0.0F;
         if (storm <= 0.001F && haze <= 0.001F) {
             return;
         }
@@ -145,20 +145,20 @@ public class FogRendererMixin {
     }
 
     @Unique
-    private static void harvestfall_updateBiome(ClientLevel level, BlockPos pos) {
+    private static void harvestfall$updateBiome(ClientLevel level, BlockPos pos) {
         long packed = pos.asLong();
-        if (level == harvestfall_biomeLevel && packed == harvestfall_biomePos) {
+        if (level == harvestfall$biomeLevel && packed == harvestfall$biomePos) {
             return;
         }
-        harvestfall_biomeLevel = level;
-        harvestfall_biomePos = packed;
+        harvestfall$biomeLevel = level;
+        harvestfall$biomePos = packed;
         Holder<Biome> biome = level.getBiome(pos);
-        harvestfall_inHarvestfall = biome.is(HarvestfallBiomeKeys.IS_HARVESTFALL);
-        harvestfall_inGrove = biome.is(Biomes.GROVE);
+        harvestfall$inHarvestfall = biome.is(HarvestfallBiomeKeys.IS_HARVESTFALL);
+        harvestfall$inGrove = biome.is(Biomes.GROVE);
     }
 
     @Unique
-    private static float harvestfall_getHaze(Camera camera, ClientLevel level, float partialTick) {
+    private static float harvestfall$getHaze(Camera camera, ClientLevel level, float partialTick) {
         if (level.isRaining()) {
             return 0.0F;
         }
@@ -173,7 +173,7 @@ public class FogRendererMixin {
     }
 
     @Unique
-    private static float harvestfall_getClamped(float sunHeight) {
+    private static float harvestfall$getClamped(float sunHeight) {
         if (sunHeight > 0.65F) {
             return 0.055F;
         }

@@ -1,0 +1,48 @@
+{
+  "type": "harvestfall:street_lamp",
+  "config": {
+    "base": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "harvestfall:dustclay_brick_wall",
+        "Properties": {
+          "up": "true"
+        }
+      }
+    },
+    "pillar": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "harvestfall:mesquite_pillar"
+      }
+    },
+    "top": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "harvestfall:mesquite_pillar",
+        "Properties": {
+          "extended_top": "true"
+        }
+      }
+    },
+    "arm": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "harvestfall:mesquite_support"
+      }
+    },
+    "lantern": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "harvestfall:candlelit_lantern",
+        "Properties": {
+          "hanging": "true",
+          "lit": "true"
+        }
+      }
+    },
+    "height": 2,
+    "chance": 0.025,
+    "spacing": 20
+  }
+}

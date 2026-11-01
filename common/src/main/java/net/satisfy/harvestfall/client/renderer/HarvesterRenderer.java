@@ -35,7 +35,7 @@ public class HarvesterRenderer extends MobRenderer<Harvester, HarvesterModel<Har
                     return;
                 }
                 int level = Mth.clamp((int) (glow * 255.0F), 0, 255);
-                this.getParentModel().renderToBuffer(poseStack, buffer.getBuffer(EYES), 15728640, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color(level, level, level, level));
+                this.getParentModel().renderToBuffer(poseStack, buffer.getBuffer(EYES), 15728640, OverlayTexture.NO_OVERLAY, harvester.isFrenzied() ? FastColor.ARGB32.color(level, level, level / 8, level / 12) : FastColor.ARGB32.color(level, level, level, level));
             }
 
             @Override

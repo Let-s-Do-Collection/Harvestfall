@@ -48,6 +48,8 @@ public class SoundEventRegistry {
     public static final RegistrySupplier<SoundEvent> MUSIC_DISC_BASSAGEDDON = create("music_disc.bassageddon");
     public static final RegistrySupplier<SoundEvent> MUSIC_DISC_BAD_OMEN = create("music_disc.bad_omen");
     public static final RegistrySupplier<SoundEvent> TRUESIGHT_GOGGLES_EQUIP = create("item.truesight_goggles.equip");
+    public static final RegistrySupplier<SoundEvent> WARD_BEACON_BROKEN = create("block.ward_beacon.broken");
+    public static final RegistrySupplier<SoundEvent> WARD_BEACON_BEAM = create("block.ward_beacon.beam");
 
     private static RegistrySupplier<SoundEvent> create(String name) {
         ResourceLocation id = Harvestfall.identifier(name);

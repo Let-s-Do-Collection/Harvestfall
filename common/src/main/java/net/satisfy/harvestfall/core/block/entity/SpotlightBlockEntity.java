@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
@@ -83,6 +84,7 @@ public class SpotlightBlockEntity extends BlockEntity {
     private float glow;
     private float star;
     private int tint = STAR_COLOR;
+    private @Nullable DyeColor dye;
     private float prevStar;
     private float prevGlow;
     private boolean aimed;
@@ -174,7 +176,7 @@ public class SpotlightBlockEntity extends BlockEntity {
         }
         if (motif && (hash(this.worldPosition) & 1) == 0) {
             BigCheese cheese = this.motifTarget >= 0 && level.getEntity(this.motifTarget) instanceof BigCheese found && found.isAlive() ? found : null;
-            if (cheese == null || level.getGameTime() % SEARCH_INTERVAL == 0) {
+            if (searchTick(level)) {
                 Vec3 center = Vec3.atCenterOf(this.worldPosition);
                 cheese = level.getEntitiesOfClass(BigCheese.class, new AABB(this.worldPosition).inflate(MOTIF_RANGE), BigCheese::isAlive)
                         .stream().min(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).orElse(null);
@@ -187,8 +189,7 @@ public class SpotlightBlockEntity extends BlockEntity {
         if (this.aimer != null) {
             Player player = level.getPlayerByUUID(this.aimer);
             if (player != null) {
-                HitResult hit = player.pick(AIM_RANGE, 1.0F, false);
-                return hit.getType() == HitResult.Type.MISS ? player.getEyePosition().add(player.getLookAngle().scale(AIM_RANGE)) : hit.getLocation();
+                return aimPoint(player);
             }
         }
         return switch (this.mode) {
@@ -202,13 +203,21 @@ public class SpotlightBlockEntity extends BlockEntity {
     private @Nullable Vec3 follow(Level level, double range, Predicate<Entity> filter) {
         Entity current = this.followed >= 0 ? level.getEntity(this.followed) : null;
         boolean valid = current instanceof LivingEntity living && living.isAlive() && filter.test(current) && current.distanceToSqr(Vec3.atCenterOf(this.worldPosition)) <= range * range;
-        if (!valid || level.getGameTime() % SEARCH_INTERVAL == 0) {
+        if (!valid) {
+            current = null;
+            this.followed = -1;
+        }
+        if (searchTick(level)) {
             Vec3 center = Vec3.atCenterOf(this.worldPosition);
             current = level.getEntitiesOfClass(LivingEntity.class, new AABB(this.worldPosition).inflate(range), entity -> entity.isAlive() && filter.test(entity))
                     .stream().min(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).orElse(null);
             this.followed = current == null ? -1 : current.getId();
         }
         return current == null ? null : current.position().add(0.0D, current.getBbHeight() * 0.6D, 0.0D);
+    }
+
+    private boolean searchTick(Level level) {
+        return Math.floorMod(level.getGameTime() + hash(this.worldPosition), SEARCH_INTERVAL) == 0;
     }
 
     private static int hash(BlockPos pos) {
@@ -257,7 +266,7 @@ public class SpotlightBlockEntity extends BlockEntity {
             Vector3f color = new Vector3f(this.prevParty).lerp(this.party, partialTick);
             base = (int) (color.x * 255.0F) << 16 | (int) (color.y * 255.0F) << 8 | (int) (color.z * 255.0F);
         } else {
-            base = COLORS[Math.floorMod(hash(this.worldPosition), COLORS.length)];
+            base = this.dye != null ? this.dye.getFireworkColor() : COLORS[Math.floorMod(hash(this.worldPosition), COLORS.length)];
         }
         float helper = Mth.lerp(partialTick, this.prevGlow, this.glow);
         int r = (int) Mth.lerp(helper, (base >> 16) & 0xFF, (HELPER_COLOR >> 16) & 0xFF);
@@ -306,6 +315,19 @@ public class SpotlightBlockEntity extends BlockEntity {
         BlockNotice.send(player, this.worldPosition, Component.translatable("notice.harvestfall.spotlight.mode." + this.mode.getSerializedName()));
     }
 
+    public boolean dye(ServerPlayer player, DyeColor color) {
+        if (this.dye == color) {
+            return false;
+        }
+        this.dye = color;
+        sync();
+        if (this.level != null) {
+            this.level.playSound(null, this.worldPosition, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        BlockNotice.send(player, this.worldPosition, Component.translatable("notice.harvestfall.spotlight.dyed"));
+        return true;
+    }
+
     public static void clearAiming() {
         AIMING.clear();
     }
@@ -337,16 +359,21 @@ public class SpotlightBlockEntity extends BlockEntity {
         sync();
     }
 
-    public static boolean confirmAim(ServerPlayer player, BlockPos clicked, Direction face) {
+    private static Vec3 aimPoint(Player player) {
+        HitResult hit = player.pick(AIM_RANGE, 1.0F, false);
+        return hit.getType() == HitResult.Type.MISS ? player.getEyePosition().add(player.getLookAngle().scale(AIM_RANGE)) : hit.getLocation();
+    }
+
+    public static boolean confirmAim(ServerPlayer player, @Nullable BlockPos clicked) {
         GlobalPos aiming = AIMING.get(player.getUUID());
-        if (aiming == null || !aiming.dimension().equals(player.level().dimension()) || aiming.pos().equals(clicked)) {
+        if (aiming == null || !aiming.dimension().equals(player.level().dimension()) || player.isShiftKeyDown() && aiming.pos().equals(clicked)) {
             return false;
         }
         if (!(player.serverLevel().getBlockEntity(aiming.pos()) instanceof SpotlightBlockEntity spotlight)) {
             AIMING.remove(player.getUUID());
             return false;
         }
-        spotlight.manualTarget = Vec3.atCenterOf(clicked).add(face.getStepX() * 0.5D, face.getStepY() * 0.5D, face.getStepZ() * 0.5D);
+        spotlight.manualTarget = aimPoint(player);
         spotlight.mode = Mode.MANUAL;
         spotlight.stopAiming();
         spotlight.click(0.8F);
@@ -393,6 +420,9 @@ public class SpotlightBlockEntity extends BlockEntity {
 
     private void writeSynced(CompoundTag tag, boolean client) {
         tag.putString("Mode", this.mode.getSerializedName());
+        if (this.dye != null) {
+            tag.putString("Dye", this.dye.getSerializedName());
+        }
         if (client) {
             tag.putString("Cue", this.cue.getSerializedName());
         }
@@ -400,9 +430,7 @@ public class SpotlightBlockEntity extends BlockEntity {
             tag.put("Target", NbtUtils.writeBlockPos(this.helperTarget));
         }
         if (this.manualTarget != null) {
-            tag.putDouble("AimX", this.manualTarget.x);
-            tag.putDouble("AimY", this.manualTarget.y);
-            tag.putDouble("AimZ", this.manualTarget.z);
+            writeAimOffset(tag, this.manualTarget.subtract(Vec3.atLowerCornerOf(this.worldPosition)));
         }
         if (client && this.aimer != null) {
             tag.putUUID("Aimer", this.aimer);
@@ -411,10 +439,28 @@ public class SpotlightBlockEntity extends BlockEntity {
 
     private void readSynced(CompoundTag tag) {
         this.mode = Mode.byName(tag.getString("Mode"));
+        this.dye = tag.contains("Dye") ? DyeColor.byName(tag.getString("Dye"), null) : null;
         this.cue = Cue.byName(tag.getString("Cue"));
         this.helperTarget = NbtUtils.readBlockPos(tag, "Target").orElse(null);
-        this.manualTarget = tag.contains("AimX") ? new Vec3(tag.getDouble("AimX"), tag.getDouble("AimY"), tag.getDouble("AimZ")) : null;
+        Vec3 offset = readAimOffset(tag);
+        this.manualTarget = offset != null ? Vec3.atLowerCornerOf(this.worldPosition).add(offset) : tag.contains("AimX") ? new Vec3(tag.getDouble("AimX"), tag.getDouble("AimY"), tag.getDouble("AimZ")) : null;
         this.aimer = tag.hasUUID("Aimer") ? tag.getUUID("Aimer") : null;
+    }
+
+    public static @Nullable Vec3 readAimOffset(CompoundTag tag) {
+        return tag.contains("AimDX") ? new Vec3(tag.getDouble("AimDX"), tag.getDouble("AimDY"), tag.getDouble("AimDZ")) : null;
+    }
+
+    public static void writeAimOffset(CompoundTag tag, Vec3 offset) {
+        tag.putDouble("AimDX", offset.x);
+        tag.putDouble("AimDY", offset.y);
+        tag.putDouble("AimDZ", offset.z);
+    }
+
+    public static void clearAim(CompoundTag tag) {
+        for (String key : new String[]{"AimX", "AimY", "AimZ", "AimDX", "AimDY", "AimDZ"}) {
+            tag.remove(key);
+        }
     }
 
     public enum Mode implements StringRepresentable {

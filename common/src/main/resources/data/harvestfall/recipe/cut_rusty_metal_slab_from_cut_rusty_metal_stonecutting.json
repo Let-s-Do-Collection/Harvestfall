@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "harvestfall:cut_rusty_metal"
+  },
+  "result": {
+    "id": "harvestfall:cut_rusty_metal_slab",
+    "count": 2
+  }
+}

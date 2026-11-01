@@ -2,6 +2,7 @@ package net.satisfy.harvestfall.core.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -24,6 +25,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -49,7 +53,9 @@ import net.satisfy.harvestfall.core.entity.ai.HarvesterFollowOwnerGoal;
 import net.satisfy.harvestfall.core.entity.ai.HarvesterHarvestGoal;
 import net.satisfy.harvestfall.core.entity.ai.HarvesterStrollGoal;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
+import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
+import net.satisfy.harvestfall.core.world.structure.MineTracker;
 import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
 import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 import net.satisfy.harvestfall.platform.PlatformHelper;
@@ -76,6 +82,11 @@ public class Harvester extends Monster {
     private static final EntityDataAccessor<Boolean> REMAINS = SynchedEntityData.defineId(Harvester.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> REPAIR = SynchedEntityData.defineId(Harvester.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> COMPANION_TICKS = SynchedEntityData.defineId(Harvester.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> FRENZIED = SynchedEntityData.defineId(Harvester.class, EntityDataSerializers.BOOLEAN);
+    private static final ResourceLocation FRENZY_SPEED = Harvestfall.identifier("frenzy_speed");
+    private static final ResourceLocation FRENZY_HEALTH = Harvestfall.identifier("frenzy_health");
+    private static final double FRENZY_SPEED_BONUS = 0.25D;
+    private static final double FRENZY_HEALTH_SHARE = -0.6D;
     private static final int OWNER_ASSIST_WINDOW = 100;
     public static final int WAKE_TICKS = 40;
     public static final float RISE_BACK = 0.35F;
@@ -165,6 +176,7 @@ public class Harvester extends Monster {
         builder.define(REMAINS, false);
         builder.define(REPAIR, 0);
         builder.define(COMPANION_TICKS, 0);
+        builder.define(FRENZIED, false);
     }
 
     @Override
@@ -193,7 +205,29 @@ public class Harvester extends Monster {
         if (this.aggressive) {
             DifficultyScale.toughen(this);
         }
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        if (MineTracker.mineAt(level.getLevel(), this.blockPosition()) != null) {
+            frenzy();
+        }
+        return data;
+    }
+
+    public boolean isFrenzied() {
+        return this.entityData.get(FRENZIED);
+    }
+
+    private void frenzy() {
+        this.aggressive = true;
+        this.entityData.set(FRENZIED, true);
+        AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null && !speed.hasModifier(FRENZY_SPEED)) {
+            speed.addPermanentModifier(new AttributeModifier(FRENZY_SPEED, FRENZY_SPEED_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+        AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null && !health.hasModifier(FRENZY_HEALTH)) {
+            health.addPermanentModifier(new AttributeModifier(FRENZY_HEALTH, FRENZY_HEALTH_SHARE, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+        this.setHealth(this.getMaxHealth());
     }
 
     public boolean isFieldBound() {
@@ -383,6 +417,9 @@ public class Harvester extends Monster {
             return;
         }
         this.eyeGlow = 1.0F;
+        if (isFrenzied()) {
+            frenzyParticles();
+        }
         if (this.isDeadOrDying()) {
             this.deathAnimationState.startIfStopped(this.tickCount);
             return;
@@ -451,6 +488,18 @@ public class Harvester extends Monster {
             return 0.0F;
         }
         return this.twitchSign * Mth.sin(elapsed * 1.6F) * (1.0F - elapsed / TWITCH_TICKS);
+    }
+
+    private void frenzyParticles() {
+        if (this.random.nextInt(2) == 0) {
+            double x = this.getX() + (this.random.nextDouble() - 0.5D) * this.getBbWidth();
+            double y = this.getY() + this.random.nextDouble() * this.getBbHeight();
+            double z = this.getZ() + (this.random.nextDouble() - 0.5D) * this.getBbWidth();
+            this.level().addParticle(DustParticleOptions.REDSTONE, x, y, z, 0.0D, 0.0D, 0.0D);
+        }
+        if (this.random.nextInt(4) == 0) {
+            sparks(1, 0.4D + this.random.nextDouble() * 1.2D);
+        }
     }
 
     private void sparks(int count, double height) {
@@ -589,6 +638,7 @@ public class Harvester extends Monster {
         tag.putBoolean("Remains", isRemains());
         tag.putBoolean("Aggressive", aggressive);
         tag.putBoolean("FieldBound", fieldBound);
+        tag.putBoolean("Frenzied", isFrenzied());
         tag.putInt("Repair", getRepair());
         tag.putInt("CompanionTicks", getCompanionTicks());
         if (ownerId != null) {
@@ -604,6 +654,7 @@ public class Harvester extends Monster {
         }
         aggressive = !tag.contains("Aggressive") || tag.getBoolean("Aggressive");
         fieldBound = tag.getBoolean("FieldBound");
+        this.entityData.set(FRENZIED, tag.getBoolean("Frenzied"));
         this.entityData.set(REPAIR, tag.getInt("Repair"));
         this.entityData.set(COMPANION_TICKS, tag.getInt("CompanionTicks"));
         ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;

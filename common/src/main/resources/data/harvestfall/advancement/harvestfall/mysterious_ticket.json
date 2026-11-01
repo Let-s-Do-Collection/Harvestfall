@@ -1,5 +1,5 @@
 {
-  "parent": "harvestfall:harvestfall/cellar_key",
+  "parent": "harvestfall:harvestfall/clue",
   "display": {
     "icon": {
       "id": "harvestfall:mysterious_ticket"

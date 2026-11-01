@@ -2,7 +2,17 @@ package net.satisfy.harvestfall.core.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.satisfy.foundation.block.ClothColor;
+import net.satisfy.foundation.util.DyeHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -15,12 +25,13 @@ import org.jetbrains.annotations.NotNull;
 
 public class WindmillSailBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<WindmillSailBlock> CODEC = simpleCodec(WindmillSailBlock::new);
+    public static final EnumProperty<ClothColor> COLOR = EnumProperty.create("color", ClothColor.class);
     private static final VoxelShape NORTH_SOUTH = Block.box(0, 0, 6, 16, 16, 9);
     private static final VoxelShape EAST_WEST = Block.box(6, 0, 0, 9, 16, 16);
 
     public WindmillSailBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COLOR, ClothColor.NONE));
     }
 
     @Override
@@ -30,7 +41,7 @@ public class WindmillSailBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, COLOR);
     }
 
     @Override
@@ -44,6 +55,14 @@ public class WindmillSailBlock extends HorizontalDirectionalBlock {
             return this.defaultBlockState().setValue(FACING, clicked.getValue(WindmillBearingBlock.FACING));
         }
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof DyeItem dye && state.getValue(COLOR).color() != dye.getDyeColor()) {
+            return DyeHelper.apply(stack, dye.getDyeColor(), state.setValue(COLOR, ClothColor.of(dye.getDyeColor())), level, pos, player);
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override

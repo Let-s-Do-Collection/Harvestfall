@@ -20,10 +20,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.satisfy.harvestfall.core.block.entity.MountedRedstoneCableBlockEntity;
+import net.satisfy.harvestfall.core.block.entity.WaterTankBlockEntity;
 import net.satisfy.harvestfall.core.redstone.RedstoneWires;
 import net.satisfy.harvestfall.core.redstone.TransformerField;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
@@ -139,7 +142,33 @@ public class MountedRedstoneCableBlock extends Block implements EntityBlock {
         if (neighbor.getBlock() instanceof BigButtonBlock) {
             return neighbor.getValue(BigButtonBlock.FACING) == side.getOpposite();
         }
+        if (reachesHousing(level, pos, side, direction)) {
+            return true;
+        }
         return !(neighbor.getBlock() instanceof MountedRedstoneCableBlock) && !(neighbor.getBlock() instanceof RedStoneWireBlock) && neighbor.isSignalSource();
+    }
+
+    public static boolean reachesHousing(BlockGetter level, BlockPos pos, Direction side, Direction direction) {
+        BlockState neighbor = level.getBlockState(pos.relative(direction));
+        return neighbor.getBlock() instanceof WarningLightBlock && neighbor.getValue(WarningLightBlock.FACING) == side.getOpposite();
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        BlockState rotated = state;
+        for (Direction direction : Direction.values()) {
+            rotated = rotated.setValue(FACES.get(rotation.rotate(direction)), state.getValue(FACES.get(direction)));
+        }
+        return rotated;
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        BlockState mirrored = state;
+        for (Direction direction : Direction.values()) {
+            mirrored = mirrored.setValue(FACES.get(mirror.mirror(direction)), state.getValue(FACES.get(direction)));
+        }
+        return mirrored;
     }
 
     @Override
@@ -246,12 +275,12 @@ public class MountedRedstoneCableBlock extends Block implements EntityBlock {
 
     private int calculateTargetStrength(Level level, BlockPos pos, BlockState state) {
         int direct;
-        RedstoneWires.shouldSignal = false;
+        RedstoneWires.setShouldSignal(false);
         TransformerField.suppress(true);
         try {
             direct = level.getBestNeighborSignal(pos);
         } finally {
-            RedstoneWires.shouldSignal = true;
+            RedstoneWires.setShouldSignal(true);
             TransformerField.suppress(false);
         }
         int wire = direct;
@@ -259,6 +288,12 @@ public class MountedRedstoneCableBlock extends Block implements EntityBlock {
             BlockState neighbor = level.getBlockState(pos.relative(direction));
             if (neighbor.getBlock() instanceof BigRedButtonBlock && neighbor.getValue(BigRedButtonBlock.POWERED)) {
                 return MAX_POWER;
+            }
+            if (neighbor.getBlock() instanceof TerminalBlock && neighbor.getValue(TerminalBlock.POWERED)) {
+                wire = Math.max(wire, TerminalBlock.CABLE_POWER);
+            }
+            if (neighbor.getBlock() instanceof WaterTankBlock && level.getBlockEntity(pos.relative(direction)) instanceof WaterTankBlockEntity tank && tank.getWater() > 0) {
+                wire = Math.max(wire, TerminalBlock.CABLE_POWER);
             }
             if (hasFace(state, direction)) {
                 wire = Math.max(wire, cornerPower(level, pos, direction) - 1);
@@ -278,7 +313,7 @@ public class MountedRedstoneCableBlock extends Block implements EntityBlock {
 
     @Override
     protected boolean isSignalSource(BlockState state) {
-        return RedstoneWires.shouldSignal;
+        return RedstoneWires.shouldSignal();
     }
 
     @Override
@@ -288,7 +323,7 @@ public class MountedRedstoneCableBlock extends Block implements EntityBlock {
 
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        if (!RedstoneWires.shouldSignal || !state.getValue(POWERED)) {
+        if (!RedstoneWires.shouldSignal() || !state.getValue(POWERED)) {
             return 0;
         }
         return Mth.clamp(powerAt(level, pos), 0, 15);

@@ -1,0 +1,6 @@
+{
+  "parent": "harvestfall:block/candelabra_standalone",
+  "textures": {
+    "candle": "minecraft:block/candle_lit"
+  }
+}

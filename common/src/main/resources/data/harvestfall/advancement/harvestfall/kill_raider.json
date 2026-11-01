@@ -2,7 +2,7 @@
   "parent": "harvestfall:harvestfall/root",
   "display": {
     "icon": {
-      "id": "harvestfall:torch"
+      "id": "harvestfall:raider_torch"
     },
     "title": {
       "translate": "advancements.harvestfall.kill_raider.title"

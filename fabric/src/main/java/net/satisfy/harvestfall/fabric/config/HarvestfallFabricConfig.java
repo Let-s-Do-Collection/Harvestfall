@@ -26,6 +26,9 @@ public class HarvestfallFabricConfig implements ConfigData {
     public ShuttersSettings shutters = new ShuttersSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
+    public WardBeaconSettings wardBeacon = new WardBeaconSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
     public MobStatsSettings mobStats = new MobStatsSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
@@ -44,6 +47,9 @@ public class HarvestfallFabricConfig implements ConfigData {
     public void validatePostLoad() {
         windmill.windmillSpeedMultiplier = Math.max(0.1, Math.min(5.0, windmill.windmillSpeedMultiplier));
         transformer.transformerOverchargeMultiplier = Math.max(1.0, Math.min(4.0, transformer.transformerOverchargeMultiplier));
+        effects.staggered.staggeredEffectDurationMultiplier = Math.max(0.0, Math.min(5.0, effects.staggered.staggeredEffectDurationMultiplier));
+        effects.shocked.shockedEffectDurationMultiplier = Math.max(0.0, Math.min(5.0, effects.shocked.shockedEffectDurationMultiplier));
+        effects.concussed.concussedEffectDurationMultiplier = Math.max(0.0, Math.min(5.0, effects.concussed.concussedEffectDurationMultiplier));
         food.harvestfallStewSaturation = Math.max(0.0, Math.min(2.0, food.harvestfallStewSaturation));
     }
 
@@ -76,6 +82,9 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.CollapsibleObject
         public StrawlurkersSettings strawlurkers = new StrawlurkersSettings();
+
+        @ConfigEntry.Gui.CollapsibleObject
+        public DustDevilsSettings dustDevils = new DustDevilsSettings();
     }
 
     public static class RaidersSettings {
@@ -165,11 +174,11 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 64)
-        public int bigCheeseMinRavers = 6;
+        public int bigCheeseMinRavingPillagers = 6;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 64)
-        public int bigCheeseMaxRavers = 24;
+        public int bigCheeseMaxRavingPillagers = 24;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
@@ -237,6 +246,31 @@ public class HarvestfallFabricConfig implements ConfigData {
         public int strawlurkerSlamDamage = 6;
     }
 
+    public static class DustDevilsSettings {
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableDustDevils = true;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int dustDevilSpawnChance = 25;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 16)
+        public int dustDevilMaxNearby = 1;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 16)
+        public int dustDevilNightMaxNearby = 3;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
+        public int dustDevilStormSpawnChance = 60;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 16)
+        public int dustDevilStormMaxNearby = 6;
+    }
+
     public static class DustStormsSettings {
         @ConfigEntry.Gui.Tooltip
         public boolean enableDustStorms = true;
@@ -290,6 +324,11 @@ public class HarvestfallFabricConfig implements ConfigData {
         public boolean enableShutterBreakingPots = true;
     }
 
+    public static class WardBeaconSettings {
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableSiloExplosion = true;
+    }
+
     public static class MobStatsSettings {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
@@ -297,7 +336,7 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
-        public int raiderAttackDamage = 5;
+        public int raiderAttackDamage = 1;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
@@ -313,11 +352,11 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
-        public int ironwardenHealth = 80;
+        public int ironwardenHealth = 56;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
-        public int ironwardenAttackDamage = 7;
+        public int ironwardenAttackDamage = 2;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
@@ -333,7 +372,7 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
-        public int harvesterAttackDamage = 14;
+        public int harvesterAttackDamage = 10;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
@@ -369,10 +408,10 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
-        public int raverHealth = 24;
+        public int ravingPillagerHealth = 24;
 
         @ConfigEntry.Gui.Tooltip
-        public boolean enableRaverDamage = false;
+        public boolean enableRavingPillagerDamage = false;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
@@ -433,6 +472,15 @@ public class HarvestfallFabricConfig implements ConfigData {
         @ConfigEntry.Gui.CollapsibleObject
         public BleedingEffectSettings bleeding = new BleedingEffectSettings();
 
+        @ConfigEntry.Gui.CollapsibleObject
+        public StaggeredEffectSettings staggered = new StaggeredEffectSettings();
+
+        @ConfigEntry.Gui.CollapsibleObject
+        public ShockedEffectSettings shocked = new ShockedEffectSettings();
+
+        @ConfigEntry.Gui.CollapsibleObject
+        public ConcussedEffectSettings concussed = new ConcussedEffectSettings();
+
         public static class BleedingEffectSettings {
             @ConfigEntry.Gui.Tooltip
             @ConfigEntry.BoundedDiscrete(min = 20, max = 1200)
@@ -446,6 +494,21 @@ public class HarvestfallFabricConfig implements ConfigData {
             @ConfigEntry.BoundedDiscrete(min = 1, max = 10)
             public int bleedingEffectDamage = 1;
         }
+
+        public static class StaggeredEffectSettings {
+            @ConfigEntry.Gui.Tooltip
+            public double staggeredEffectDurationMultiplier = 1.0;
+        }
+
+        public static class ShockedEffectSettings {
+            @ConfigEntry.Gui.Tooltip
+            public double shockedEffectDurationMultiplier = 1.0;
+        }
+
+        public static class ConcussedEffectSettings {
+            @ConfigEntry.Gui.Tooltip
+            public double concussedEffectDurationMultiplier = 1.0;
+        }
     }
 
     public static class MiscSettings {
@@ -453,6 +516,8 @@ public class HarvestfallFabricConfig implements ConfigData {
         public boolean enableFireflies = true;
         @ConfigEntry.Gui.Tooltip
         public boolean reduceFlashingLights = false;
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableBumpSwinging = true;
     }
 
     public static class FoodSettings {

@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.AbstractCandleBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.satisfy.harvestfall.core.block.CandelaberBlock;
+import net.satisfy.harvestfall.core.block.CandelabraBlock;
 import net.satisfy.harvestfall.core.block.CandlelitLanternBlock;
 import net.satisfy.harvestfall.core.block.WaterPipeBlock;
 
@@ -127,7 +127,7 @@ public final class AlarmSequence {
 
     private static boolean isLight(BlockState state) {
         Block block = state.getBlock();
-        return (block instanceof CandlelitLanternBlock || block instanceof CandelaberBlock || block instanceof AbstractCandleBlock) && state.hasProperty(BlockStateProperties.LIT);
+        return (block instanceof CandlelitLanternBlock || block instanceof CandelabraBlock || block instanceof AbstractCandleBlock) && state.hasProperty(BlockStateProperties.LIT);
     }
 
     private static Iterable<BlockPos> area(BlockPos center) {

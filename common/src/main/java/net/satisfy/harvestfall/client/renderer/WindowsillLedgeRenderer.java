@@ -5,7 +5,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -62,7 +62,7 @@ public class WindowsillLedgeRenderer implements BlockEntityRenderer<WindowsillLe
         poseStack.mulPose(Axis.ZP.rotationDegrees(wobble * (left ? 0.4F : -0.4F)));
         poseStack.translate(-x, -POT_BASE, -POT_Z);
         BakedModel model = ExtraModels.get(left ? ExtraModels.WINDOWSILL_POT_LEFT : ExtraModels.WINDOWSILL_POT_RIGHT);
-        ShadedModel.render(ledge.getLevel(), poseStack.last(), buffers.getBuffer(RenderType.cutout()), state, model, light, overlay);
+        ShadedModel.render(ledge.getLevel(), poseStack.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), state, model, light, overlay);
         renderPlant(ledge, ledge.getPlant(left), x, poseStack, buffers, light, overlay);
         poseStack.popPose();
     }
@@ -77,7 +77,7 @@ public class WindowsillLedgeRenderer implements BlockEntityRenderer<WindowsillLe
         poseStack.translate(x, SOIL_TOP, POT_Z);
         poseStack.scale(SCALE, SCALE, SCALE);
         poseStack.translate(-0.5F, 0.0F, -0.5F);
-        ShadedModel.render(ledge.getLevel(), poseStack.last(), buffers.getBuffer(RenderType.cutout()), plant, dispatcher.getBlockModel(plant), light, overlay);
+        ShadedModel.render(ledge.getLevel(), poseStack.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), plant, dispatcher.getBlockModel(plant), light, overlay);
         poseStack.popPose();
     }
 }

@@ -11,6 +11,11 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.satisfy.harvestfall.core.entity.Strawlurker;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.MobSpawnType;
+import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
+import net.satisfy.harvestfall.core.entity.Harrower;
+import net.satisfy.harvestfall.core.world.structure.MineTracker;
 import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
 import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
 import net.satisfy.harvestfall.platform.PlatformHelper;
@@ -72,7 +77,7 @@ public class HayPileBlock extends SlabBlock {
         Player player = level.getNearestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, TRIGGER_RANGE, target -> target instanceof Player candidate && !candidate.isCreative() && !candidate.isSpectator());
         if (player != null && level.getDifficulty() != Difficulty.PEACEFUL) {
             level.setBlock(pos, state.setValue(LURKING, false), Block.UPDATE_ALL);
-            Strawlurker.emerge(level, pos, player);
+            ambush(level, pos, player);
             return;
         }
         level.scheduleTick(pos, this, CHECK_INTERVAL);
@@ -82,7 +87,7 @@ public class HayPileBlock extends SlabBlock {
     protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience) {
         super.spawnAfterBreak(state, level, pos, tool, dropExperience);
         if (state.getValue(LURKING) && level.getDifficulty() != Difficulty.PEACEFUL) {
-            Strawlurker.emerge(level, pos, level.getNearestPlayer(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 8.0D, false));
+            ambush(level, pos, level.getNearestPlayer(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 8.0D, false));
         }
     }
 
@@ -121,6 +126,26 @@ public class HayPileBlock extends SlabBlock {
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.HAY_BLOCK.defaultBlockState()), px, py, pz, 0.0, vy, 0.0);
             }
             level.playSound(null, pos, SoundEvents.GRASS_STEP, SoundSource.BLOCKS, 0.8F, 0.8F + level.random.nextFloat() * 0.2F);
+        }
+    }
+
+    private static void ambush(ServerLevel level, BlockPos pos, @Nullable Player player) {
+        if (MineTracker.floorAt(level, pos) != 1) {
+            Strawlurker.emerge(level, pos, player);
+            return;
+        }
+        Harrower harrower = EntityTypeRegistry.HARROWER.get().create(level);
+        if (harrower == null) {
+            return;
+        }
+        harrower.moveTo(pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, level.getRandom().nextFloat() * 360.0F, 0.0F);
+        harrower.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.TRIGGERED, null);
+        harrower.setPersistenceRequired();
+        harrower.setDeltaMovement(0.0D, 0.4D, 0.0D);
+        level.addFreshEntity(harrower);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(pos)), pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, 20, 0.4D, 0.4D, 0.4D, 0.05D);
+        if (player != null) {
+            harrower.raiseAlarm(player);
         }
     }
 }

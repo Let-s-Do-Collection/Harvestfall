@@ -2,6 +2,7 @@ package net.satisfy.harvestfall.core.entity;
 
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -37,10 +38,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.satisfy.harvestfall.core.block.entity.LockedIronBandedDoorBlockEntity;
+import net.satisfy.harvestfall.core.block.entity.LockedRustBandedDoorBlockEntity;
 import net.satisfy.harvestfall.core.ward.WardHull;
 import net.minecraft.world.phys.Vec3;
 import net.satisfy.harvestfall.Harvestfall;
@@ -48,6 +52,7 @@ import net.satisfy.harvestfall.core.block.HoedownFloorBlock.Tile;
 import net.satisfy.harvestfall.core.block.entity.DiscoBallBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.SpotlightBlockEntity;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
+import net.satisfy.harvestfall.core.util.PersonalLoot;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -77,12 +82,12 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
     private static final EntityDataAccessor<Boolean> SPOTTED = SynchedEntityData.defineId(BigCheese.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<BlockPos>> ARENA = SynchedEntityData.defineId(BigCheese.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Boolean> SPRAYING = SynchedEntityData.defineId(BigCheese.class, EntityDataSerializers.BOOLEAN);
+    private static final ResourceKey<LootTable> REWARD_LOOT = ResourceKey.create(Registries.LOOT_TABLE, Harvestfall.identifier("chests/big_cheese_reward"));
     private static final int ARENA_RADIUS = 10;
     private static final int ARENA_BELOW = 9;
     private static final int ARENA_ABOVE = 7;
     private static final int HULL_REFRESH = 40;
     private static final int SPOT_TICKS = 30;
-    private static final double SPOT_DISTANCE = 4.0D;
     private static final float STEAM_BACK_SHARE = 0.075F;
     private static final long BEAT_CYCLE = 19200L;
     private static final double WAKE_RANGE = 12.0D;
@@ -108,7 +113,7 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
     private boolean afterhour;
     private float sprayStart = -100.0F;
     private float sprayEnd = -100.0F;
-    private List<LockedIronBandedDoorBlockEntity.Face> hull = List.of();
+    private List<LockedRustBandedDoorBlockEntity.Face> hull = List.of();
     private long hullScan = -HULL_REFRESH;
 
     public BigCheese(EntityType<? extends BigCheese> type, Level level) {
@@ -141,6 +146,9 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
 
     @Override
     protected void customServerAiStep() {
+        if (this.tickCount % 10 == 0) {
+            updateBossBarViewers();
+        }
         super.customServerAiStep();
         ServerLevel level = (ServerLevel) this.level();
         if (this.entityData.get(ARENA).isEmpty()) {
@@ -165,7 +173,7 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
                 this.stage.releaseSpotlights();
             }
             if (level.getBlockState(this.blockPosition().below()).is(Blocks.REDSTONE_LAMP)) {
-                this.crowd.spawnRavers(level);
+                this.crowd.spawnRavingPillagers(level);
             }
         }
         if (!this.awake) {
@@ -322,16 +330,6 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
         }
         this.spotting = -1;
         this.entityData.set(SPOTTED, false);
-        Vec3 front = this.position().add(Vec3.directionFromRotation(0.0F, this.getYRot()).scale(SPOT_DISTANCE));
-        for (Player player : fighters()) {
-            if (player instanceof ServerPlayer serverPlayer) {
-                float yaw = (float) (Mth.atan2(this.getZ() - front.z, this.getX() - front.x) * Mth.RAD_TO_DEG) - 90.0F;
-                serverPlayer.teleportTo(level, front.x, front.y, front.z, yaw, 0.0F);
-                level.sendParticles(ParticleTypes.POOF, front.x, front.y + 1.0D, front.z, 12, 0.3D, 0.6D, 0.3D, 0.02D);
-            }
-        }
-        level.playSound(null, front.x, front.y, front.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0F, 1.0F);
-        this.stage.aimAll(BlockPos.containing(front).below());
         this.spotRelease = SPOT_TICKS;
         this.awake = true;
     }
@@ -458,10 +456,29 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
         super.die(source);
         if (this.level() instanceof ServerLevel level) {
             celebrate(level);
+            leaveRewardChest(level);
             for (Speaker speaker : level.getEntitiesOfClass(Speaker.class, this.getBoundingBox().inflate(ARENA_RANGE + 8.0D))) {
                 speaker.discard();
             }
         }
+    }
+
+    private void leaveRewardChest(ServerLevel level) {
+        BlockPos origin = this.blockPosition();
+        for (int radius = 0; radius <= 4; radius++) {
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-radius, -1, -radius), origin.offset(radius, 2, radius))) {
+                if (level.getBlockState(pos).canBeReplaced() && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
+                    BlockPos chest = pos.immutable();
+                    level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, this.getDirection().getOpposite()), Block.UPDATE_ALL);
+                    if (level.getBlockEntity(chest) instanceof PersonalLoot.Holder holder) {
+                        holder.harvestfall$personalLoot().setTable(REWARD_LOOT);
+                    }
+                    level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, chest.getX() + 0.5D, chest.getY() + 1.0D, chest.getZ() + 0.5D, 40, 0.4D, 0.6D, 0.4D, 0.3D);
+                    return;
+                }
+            }
+        }
+        this.spawnAtLocation(ObjectRegistry.HOMESTONE.get());
     }
 
     private void celebrate(ServerLevel level) {
@@ -516,7 +533,7 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
                 center.getX() + ARENA_RADIUS + 1, center.getY() + ARENA_ABOVE + 1, center.getZ() + ARENA_RADIUS + 1)).orElse(null);
     }
 
-    public List<LockedIronBandedDoorBlockEntity.Face> hull() {
+    public List<LockedRustBandedDoorBlockEntity.Face> hull() {
         long time = this.level().getGameTime();
         if (time - this.hullScan >= HULL_REFRESH) {
             this.hullScan = time;
@@ -525,7 +542,7 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
         return this.hull;
     }
 
-    private List<LockedIronBandedDoorBlockEntity.Face> scanHull() {
+    private List<LockedRustBandedDoorBlockEntity.Face> scanHull() {
         AABB arena = arena();
         return arena == null ? List.of() : List.copyOf(WardHull.scan(this.level(), arena));
     }
@@ -560,6 +577,22 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
         float wanted = (float) (Mth.atan2(player.getZ() - this.getZ(), player.getX() - this.getX()) * Mth.RAD_TO_DEG) - 90.0F;
         this.setYRot(Mth.approachDegrees(this.getYRot(), wanted, TURN_SPEED));
         this.yBodyRot = this.getYRot();
+    }
+
+    private void updateBossBarViewers() {
+        AABB arena = this.getBoundingBox().inflate(ARENA_RANGE);
+        for (ServerPlayer player : List.copyOf(this.bossEvent.getPlayers())) {
+            if (!player.isAlive() || player.level() != this.level() || !arena.contains(player.position())) {
+                this.bossEvent.removePlayer(player);
+            }
+        }
+        if (this.awake) {
+            for (Player player : this.level().getEntitiesOfClass(Player.class, arena, Player::isAlive)) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    this.bossEvent.addPlayer(serverPlayer);
+                }
+            }
+        }
     }
 
     List<Player> fighters() {
@@ -609,7 +642,6 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
     @Override
     public void startSeenByPlayer(@NotNull ServerPlayer player) {
         super.startSeenByPlayer(player);
-        this.bossEvent.addPlayer(player);
     }
 
     @Override

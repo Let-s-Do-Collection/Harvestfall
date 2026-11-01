@@ -102,6 +102,14 @@ public class WaterTankBlockEntity extends BlockEntity {
             return tanks.stream().mapToInt(WaterTankBlockEntity::getWater).sum();
         }
 
+        public boolean heated(BlockGetter level) {
+            return tanks.stream().anyMatch(tank -> WaterTankBlock.isHeatSource(level.getBlockState(tank.getBlockPos().below())));
+        }
+
+        public boolean boiling(BlockGetter level) {
+            return amount() > 0 && heated(level);
+        }
+
         public int capacity() {
             return tanks.size() * CAPACITY;
         }

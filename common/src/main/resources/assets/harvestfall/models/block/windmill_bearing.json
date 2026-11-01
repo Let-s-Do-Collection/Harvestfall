@@ -5,7 +5,7 @@
 		"front": "harvestfall:block/windmill_bearing_front",
 		"side": "harvestfall:block/windmill_bearing_side",
 		"top": "harvestfall:block/windmill_bearing_top",
-		"inner": "harvestfall:block/windmill_bearing_inner"
+		"inner": "harvestfall:block/windmill_bearing_front"
 	},
 	"elements": [
 		{

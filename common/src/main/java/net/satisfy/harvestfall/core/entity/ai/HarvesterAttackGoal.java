@@ -24,6 +24,7 @@ public class HarvesterAttackGoal extends Goal {
     private static final double KICK_PUSH = 0.75D;
     private static final int KICK_SLOW = 20 * 4;
     private static final int COOLDOWN = 25;
+    private static final int FRENZY_COOLDOWN = 18;
     private static final int LOST_TIMEOUT = 100;
     private static final double REACH = 3.2D;
     private static final double SPEED = 1.0D;
@@ -152,7 +153,7 @@ public class HarvesterAttackGoal extends Goal {
         if (ticks >= length(action)) {
             action = Harvester.ACTION_NONE;
             harvester.setAction(Harvester.ACTION_NONE);
-            cooldown = COOLDOWN;
+            cooldown = harvester.isFrenzied() ? FRENZY_COOLDOWN : COOLDOWN;
         }
     }
 
@@ -167,7 +168,7 @@ public class HarvesterAttackGoal extends Goal {
                 DamageSource source = new DamageSource(harvester.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(KICK_DAMAGE), harvester);
                 if (target.hurt(source, PlatformHelper.getHarvesterKickDamage())) {
                     push(target, KICK_PUSH, 0.45D);
-                    target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.STAGGERED), KICK_SLOW), harvester);
+                    target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.STAGGERED), MobEffectRegistry.duration(MobEffectRegistry.STAGGERED, KICK_SLOW), 0, false, false, true), harvester);
                 }
             }
             default -> harvester.doHurtTarget(target);

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestfall:cut_rusty_metal"
+    }
+  },
+  "result": {
+    "id": "harvestfall:cut_rusty_metal_stairs",
+    "count": 4
+  }
+}

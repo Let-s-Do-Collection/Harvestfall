@@ -146,7 +146,7 @@ public class PillarBlock extends Block {
         return mirrored;
     }
 
-    private static BooleanProperty connection(Direction direction) {
+    public static BooleanProperty connection(Direction direction) {
         return switch (direction) {
             case SOUTH -> SOUTH_CONNECTED;
             case WEST -> WEST_CONNECTED;

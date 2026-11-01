@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(BlockBehaviour.BlockStateBase.class)
 public abstract class BlockStateSignalMixin {
     @Inject(method = "getSignal", at = @At("RETURN"), cancellable = true)
-    private void harvestfall_transformerField(BlockGetter level, BlockPos pos, Direction direction, CallbackInfoReturnable<Integer> cir) {
+    private void harvestfall$transformerField(BlockGetter level, BlockPos pos, Direction direction, CallbackInfoReturnable<Integer> cir) {
         if (cir.getReturnValueI() < 15 && level instanceof ServerLevel) {
             int field = TransformerField.strengthAt(level, pos);
             if (field > cir.getReturnValueI()) {

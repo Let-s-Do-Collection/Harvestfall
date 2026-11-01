@@ -38,7 +38,7 @@ public class ShockedArrow extends AbstractArrow {
     @Override
     protected void doPostHurtEffects(@NotNull LivingEntity target) {
         super.doPostHurtEffects(target);
-        target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.SHOCKED), Weaknesses.shockDuration(target, PlatformHelper.getShockedArrowDuration())), this.getEffectSource());
+        target.addEffect(new MobEffectInstance(MobEffectRegistry.holder(MobEffectRegistry.SHOCKED), MobEffectRegistry.duration(MobEffectRegistry.SHOCKED, Weaknesses.shockDuration(target, PlatformHelper.getShockedArrowDuration())), 0, false, false, true), this.getEffectSource());
     }
 
     @Override

@@ -106,7 +106,7 @@ final class FarmGround {
         if (farm.town()) {
             return sampleTown(x, z, px, pz, farm, relativeX, relativeZ);
         }
-        boolean house = farm.type() == BranchType.HOUSE;
+        boolean house = farm.type() == BranchType.HOUSE || farm.type() == BranchType.WINDMILL;
         boolean marker = x == farm.markerX() && z == farm.markerZ();
         BranchType markerType = marker ? farm.type() : BranchType.NONE;
         if (farm.type() == BranchType.WINDMILL) {
@@ -170,7 +170,7 @@ final class FarmGround {
     static FarmSample sampleTown(int x, int z, double px, double pz, Farm farm, double relativeX, double relativeZ) {
         double forward = (relativeX * farm.normalX()) + (relativeZ * farm.normalZ());
         double lateral = (relativeX * -farm.normalZ()) + (relativeZ * farm.normalX());
-        double reach = Math.abs(farm.bend()) + 1.0D + DRIVE_HALF_WIDTH + STREET_FRONT_GAP + 3.0D + (MINE_LOT_RADIUS * 2.0D) + TOWN_CLEARANCE + 1.0D;
+        double reach = Math.abs(farm.bend()) + 1.0D + DRIVE_HALF_WIDTH + STREET_FRONT_GAP + 3.0D + (Math.max(MINE_LOT_RADIUS, BUILDING_LOT_RADIUS) * 2.0D) + TOWN_CLEARANCE + 1.0D;
         if (forward < -STREET_TAIL - reach || forward > farm.setback() + reach || Math.abs(lateral) > reach + farm.alley().length()) {
             return FarmSample.NONE;
         }
@@ -181,12 +181,12 @@ final class FarmGround {
                 return new FarmSample(Ground.PATH_DIRT, lot.type(), FarmZone.CLEAR);
             }
             double lotDistance = Math.sqrt(squaredDistance(px, pz, lot.x(), lot.z()));
-            if (lotDistance <= lot.radius()) {
+            if (lot.type() == BranchType.MINE && lotDistance <= lot.radius()) {
                 double roll = unitDouble(hash2D(x, z) ^ 0x14057B7EF767814FL);
                 return new FarmSample(roll < 0.8D ? Ground.PATH_DIRT : Ground.PATH_COARSE, BranchType.NONE, FarmZone.CLEAR);
             }
             if (segmentDistance(forward, lateral, lot.anchorForward(), lot.anchorLateral(), lot.forward(), lot.lateral()) <= LANE_HALF_WIDTH) {
-                return new FarmSample(Ground.PATH_DIRT, BranchType.NONE, FarmZone.CLEAR);
+                return new FarmSample(unitDouble(hash2D(x, z) ^ 0x14057B7EF767814FL) < 0.85D ? Ground.PATH : Ground.PATH_COARSE, BranchType.NONE, FarmZone.CLEAR);
             }
             if (lotDistance <= lot.radius() + TOWN_CLEARANCE) {
                 nearTown = true;

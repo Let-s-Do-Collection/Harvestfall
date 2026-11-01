@@ -27,8 +27,8 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.IntValue BIG_CHEESE_STEAM_DAMAGE;
     public static final ModConfigSpec.IntValue BIG_CHEESE_SPRAY_INTERVAL;
     public static final ModConfigSpec.IntValue BIG_CHEESE_SPRAY_DAMAGE;
-    public static final ModConfigSpec.IntValue BIG_CHEESE_MIN_RAVERS;
-    public static final ModConfigSpec.IntValue BIG_CHEESE_MAX_RAVERS;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_MIN_RAVING_PILLAGERS;
+    public static final ModConfigSpec.IntValue BIG_CHEESE_MAX_RAVING_PILLAGERS;
     public static final ModConfigSpec.IntValue BIG_CHEESE_AFTERHOUR_HEALTH;
     public static final ModConfigSpec.IntValue BIG_CHEESE_SHOCK_DAMAGE;
     public static final ModConfigSpec.IntValue BIG_CHEESE_SHOCK_DURATION;
@@ -45,6 +45,12 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.IntValue STRAWLURKER_CRITICAL_CHANCE;
     public static final ModConfigSpec.IntValue STRAWLURKER_CRITICAL_DAMAGE;
     public static final ModConfigSpec.IntValue STRAWLURKER_SLAM_DAMAGE;
+    public static final ModConfigSpec.BooleanValue ENABLE_DUST_DEVILS;
+    public static final ModConfigSpec.IntValue DUST_DEVIL_SPAWN_CHANCE;
+    public static final ModConfigSpec.IntValue DUST_DEVIL_MAX_NEARBY;
+    public static final ModConfigSpec.IntValue DUST_DEVIL_NIGHT_MAX_NEARBY;
+    public static final ModConfigSpec.IntValue DUST_DEVIL_STORM_SPAWN_CHANCE;
+    public static final ModConfigSpec.IntValue DUST_DEVIL_STORM_MAX_NEARBY;
     public static final ModConfigSpec.BooleanValue ENABLE_DUST_STORMS;
     public static final ModConfigSpec.BooleanValue ENABLE_DUST_STORM_CROP_DAMAGE;
     public static final ModConfigSpec.IntValue DUST_STORM_CROP_DAMAGE_CHANCE;
@@ -67,8 +73,8 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.IntValue BIG_CHEESE_ARMOR;
     public static final ModConfigSpec.IntValue SPEAKER_HEALTH;
     public static final ModConfigSpec.IntValue COURIER_HEALTH;
-    public static final ModConfigSpec.IntValue RAVER_HEALTH;
-    public static final ModConfigSpec.BooleanValue ENABLE_RAVER_DAMAGE;
+    public static final ModConfigSpec.IntValue RAVING_PILLAGER_HEALTH;
+    public static final ModConfigSpec.BooleanValue ENABLE_RAVING_PILLAGER_DAMAGE;
     public static final ModConfigSpec.IntValue DUST_DEVIL_HEALTH;
     public static final ModConfigSpec.IntValue TRANSFORMER_RANGE;
     public static final ModConfigSpec.BooleanValue ENABLE_TRANSFORMER_OVERLOAD;
@@ -96,11 +102,16 @@ public class HarvestfallNeoForgeConfig {
     public static final ModConfigSpec.IntValue WARNING_LIGHT_RANGE;
     public static final ModConfigSpec.BooleanValue ENABLE_SHUTTER_SWINGING;
     public static final ModConfigSpec.BooleanValue ENABLE_SHUTTER_BREAKING_POTS;
+    public static final ModConfigSpec.BooleanValue ENABLE_SILO_EXPLOSION;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_DURATION;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_INTERVAL;
     public static final ModConfigSpec.IntValue BLEEDING_EFFECT_DAMAGE;
+    public static final ModConfigSpec.DoubleValue STAGGERED_EFFECT_DURATION_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue SHOCKED_EFFECT_DURATION_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue CONCUSSED_EFFECT_DURATION_MULTIPLIER;
     public static final ModConfigSpec.BooleanValue ENABLE_FIREFLIES;
     public static final ModConfigSpec.BooleanValue REDUCE_FLASHING_LIGHTS;
+    public static final ModConfigSpec.BooleanValue ENABLE_BUMP_SWINGING;
     public static final ModConfigSpec.IntValue HARVESTFALL_STEW_NUTRITION;
     public static final ModConfigSpec.DoubleValue HARVESTFALL_STEW_SATURATION;
 
@@ -126,8 +137,8 @@ public class HarvestfallNeoForgeConfig {
     public static int bigCheeseSteamDamage = 12;
     public static int bigCheeseSprayInterval = 120;
     public static int bigCheeseSprayDamage = 4;
-    public static int bigCheeseMinRavers = 6;
-    public static int bigCheeseMaxRavers = 24;
+    public static int bigCheeseMinRavingPillagers = 6;
+    public static int bigCheeseMaxRavingPillagers = 24;
     public static int bigCheeseAfterhourHealth = 500;
     public static int bigCheeseShockDamage = 10;
     public static int bigCheeseShockDuration = 60;
@@ -144,6 +155,12 @@ public class HarvestfallNeoForgeConfig {
     public static int strawlurkerCriticalChance = 25;
     public static int strawlurkerCriticalDamage = 9;
     public static int strawlurkerSlamDamage = 6;
+    public static boolean enableDustDevils = true;
+    public static int dustDevilSpawnChance = 25;
+    public static int dustDevilMaxNearby = 1;
+    public static int dustDevilNightMaxNearby = 3;
+    public static int dustDevilStormSpawnChance = 60;
+    public static int dustDevilStormMaxNearby = 6;
     public static boolean enableDustStorms = true;
     public static boolean enableDustStormCropDamage = true;
     public static int dustStormCropDamageChance = 10;
@@ -166,6 +183,7 @@ public class HarvestfallNeoForgeConfig {
     public static int warningLightRange = 8;
     public static boolean enableShutterSwinging = true;
     public static boolean enableShutterBreakingPots = true;
+    public static boolean enableSiloExplosion = true;
     public static int transformerRange = 8;
     public static boolean enableTransformerOverload = true;
     public static int transformerMaxLoad = 24;
@@ -176,8 +194,12 @@ public class HarvestfallNeoForgeConfig {
     public static int bleedingEffectDuration = 180;
     public static int bleedingEffectInterval = 30;
     public static int bleedingEffectDamage = 1;
+    public static double staggeredEffectDurationMultiplier = 1.0;
+    public static double shockedEffectDurationMultiplier = 1.0;
+    public static double concussedEffectDurationMultiplier = 1.0;
     public static boolean enableFireflies = true;
     public static boolean reduceFlashingLights = false;
+    public static boolean enableBumpSwinging = true;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -222,8 +244,8 @@ public class HarvestfallNeoForgeConfig {
         BIG_CHEESE_STEAM_DAMAGE = builder.comment("Damage of the steam blasting out of a red tile in health points. 2 points = 1 heart.").defineInRange("bigCheeseSteamDamage", 12, 0, 100);
         BIG_CHEESE_SPRAY_INTERVAL = builder.comment("Every how many ticks the Big Cheese sprays a player with champagne. 20 ticks = 1 second.").defineInRange("bigCheeseSprayInterval", 120, 20, 1200);
         BIG_CHEESE_SPRAY_DAMAGE = builder.comment("Damage of a champagne spray in health points. 2 points = 1 heart.").defineInRange("bigCheeseSprayDamage", 4, 0, 100);
-        BIG_CHEESE_MIN_RAVERS = builder.comment("Fewest Raving Pillagers that join the party when the Big Cheese appears on his Redstone Lamp stage.").defineInRange("bigCheeseMinRavers", 6, 0, 64);
-        BIG_CHEESE_MAX_RAVERS = builder.comment("Most Raving Pillagers that join the party when the Big Cheese appears on his Redstone Lamp stage.").defineInRange("bigCheeseMaxRavers", 24, 0, 64);
+        BIG_CHEESE_MIN_RAVING_PILLAGERS = builder.comment("Fewest Raving Pillagers that join the party when the Big Cheese appears on his Redstone Lamp stage.").defineInRange("bigCheeseMinRavingPillagers", 6, 0, 64);
+        BIG_CHEESE_MAX_RAVING_PILLAGERS = builder.comment("Most Raving Pillagers that join the party when the Big Cheese appears on his Redstone Lamp stage.").defineInRange("bigCheeseMaxRavingPillagers", 24, 0, 64);
         BIG_CHEESE_AFTERHOUR_HEALTH = builder.comment("Health points of the Big Cheese in the Afterhour after the dancefloor collapses. 2 points = 1 heart.").defineInRange("bigCheeseAfterhourHealth", 500, 1, 1024);
         BIG_CHEESE_SHOCK_DAMAGE = builder.comment("Damage dealt to players caught on electrified tiles in the Afterhour, in health points. 2 points = 1 heart.").defineInRange("bigCheeseShockDamage", 10, 0, 100);
         BIG_CHEESE_SHOCK_DURATION = builder.comment("How many ticks a shocked player cannot move. 20 ticks = 1 second.").defineInRange("bigCheeseShockDuration", 60, 10, 200);
@@ -246,6 +268,15 @@ public class HarvestfallNeoForgeConfig {
         STRAWLURKER_CRITICAL_CHANCE = builder.comment("Chance in percent that a Strawlurker attack is a critical hit that knocks you back.").defineInRange("strawlurkerCriticalChance", 25, 0, 100);
         STRAWLURKER_CRITICAL_DAMAGE = builder.comment("Damage of a Strawlurker critical hit in health points. 2 points = 1 heart.").defineInRange("strawlurkerCriticalDamage", 9, 0, 100);
         STRAWLURKER_SLAM_DAMAGE = builder.comment("Damage a Strawlurker deals when it lands on you after leaping out of a hay pile, in health points. 2 points = 1 heart.").defineInRange("strawlurkerSlamDamage", 6, 0, 100);
+        builder.pop();
+
+        builder.comment("Dust Devils whirling over barren ground.").push("Dust Devils");
+        ENABLE_DUST_DEVILS = builder.comment("Dust Devils whirl over barren ground in the Harvestfall biome.").define("enableDustDevils", true);
+        DUST_DEVIL_SPAWN_CHANCE = builder.comment("Chance in percent that a Dust Devil appears near a player every 10 seconds.").defineInRange("dustDevilSpawnChance", 25, 0, 100);
+        DUST_DEVIL_MAX_NEARBY = builder.comment("How many Dust Devils can be around a player during the day.").defineInRange("dustDevilMaxNearby", 1, 0, 16);
+        DUST_DEVIL_NIGHT_MAX_NEARBY = builder.comment("How many Dust Devils can be around a player at night.").defineInRange("dustDevilNightMaxNearby", 3, 0, 16);
+        DUST_DEVIL_STORM_SPAWN_CHANCE = builder.comment("Chance in percent that a Dust Devil appears near a player every 10 seconds while a dust storm rages.").defineInRange("dustDevilStormSpawnChance", 60, 0, 100);
+        DUST_DEVIL_STORM_MAX_NEARBY = builder.comment("How many Dust Devils can be around a player while a dust storm rages.").defineInRange("dustDevilStormMaxNearby", 6, 0, 16);
         builder.pop();
 
         builder.pop();
@@ -275,18 +306,22 @@ public class HarvestfallNeoForgeConfig {
         ENABLE_SHUTTER_BREAKING_POTS = builder.comment("During thunderstorms, a swinging shutter can knock flower pots off a Windowsill Ledge and break them.").define("enableShutterBreakingPots", true);
         builder.pop();
 
+        builder.comment("What happens when a Ward Beacon breaks.").push("Ward Beacon");
+        ENABLE_SILO_EXPLOSION = builder.comment("When a Ward Beacon breaks, the explosion tears off the top of the farmhouse silo and scatters the pieces around. When off, the silo stays intact.").define("enableSiloExplosion", true);
+        builder.pop();
+
         startup.comment("Health, damage and armor of the creatures. Changes need a game restart.").push("Mob Stats");
         RAIDER_HEALTH = startup.comment("Health points of a Raider. 2 points = 1 heart. Changes need a game restart.").defineInRange("raiderHealth", 24, 1, 1024);
-        RAIDER_ATTACK_DAMAGE = startup.comment("Damage of a normal Raider attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("raiderAttackDamage", 5, 0, 100);
+        RAIDER_ATTACK_DAMAGE = startup.comment("Base damage of a Raider attack in health points, the held weapon adds its own damage on top. 2 points = 1 heart. Changes need a game restart.").defineInRange("raiderAttackDamage", 1, 0, 100);
         RAIDER_ARMOR = startup.comment("Armor points of a Raider. Changes need a game restart.").defineInRange("raiderArmor", 2, 0, 30);
         CINDERRAIDER_HEALTH = startup.comment("Health points of a Cinderraider. 2 points = 1 heart. Changes need a game restart.").defineInRange("cinderraiderHealth", 20, 1, 1024);
         CINDERRAIDER_ATTACK_DAMAGE = startup.comment("Damage of a normal Cinderraider attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("cinderraiderAttackDamage", 3, 0, 100);
-        IRONWARDEN_HEALTH = startup.comment("Health points of an Ironwarden. 2 points = 1 heart. Changes need a game restart.").defineInRange("ironwardenHealth", 80, 1, 1024);
-        IRONWARDEN_ATTACK_DAMAGE = startup.comment("Damage of a normal Ironwarden attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("ironwardenAttackDamage", 7, 0, 100);
+        IRONWARDEN_HEALTH = startup.comment("Health points of an Ironwarden. 2 points = 1 heart. Changes need a game restart.").defineInRange("ironwardenHealth", 56, 1, 1024);
+        IRONWARDEN_ATTACK_DAMAGE = startup.comment("Base damage of an Ironwarden attack in health points, the held weapon adds its own damage on top. 2 points = 1 heart. Changes need a game restart.").defineInRange("ironwardenAttackDamage", 2, 0, 100);
         IRONWARDEN_ARMOR = startup.comment("Armor points of an Ironwarden. Changes need a game restart.").defineInRange("ironwardenArmor", 12, 0, 30);
         HARROWER_HEALTH = startup.comment("Health points of a Harrower. 2 points = 1 heart. Changes need a game restart.").defineInRange("harrowerHealth", 24, 1, 1024);
         HARVESTER_HEALTH = startup.comment("Health points of a Harvester. 2 points = 1 heart. Changes need a game restart.").defineInRange("harvesterHealth", 60, 1, 1024);
-        HARVESTER_ATTACK_DAMAGE = startup.comment("Damage of a normal Harvester attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("harvesterAttackDamage", 14, 0, 100);
+        HARVESTER_ATTACK_DAMAGE = startup.comment("Damage of a normal Harvester attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("harvesterAttackDamage", 10, 0, 100);
         HARVESTER_ARMOR = startup.comment("Armor points of a Harvester. Changes need a game restart.").defineInRange("harvesterArmor", 6, 0, 30);
         STRAWLURKER_HEALTH = startup.comment("Health points of a Strawlurker. 2 points = 1 heart. Changes need a game restart.").defineInRange("strawlurkerHealth", 22, 1, 1024);
         STRAWLURKER_ATTACK_DAMAGE = startup.comment("Damage of a normal Strawlurker attack in health points. 2 points = 1 heart. Changes need a game restart.").defineInRange("strawlurkerAttackDamage", 4, 0, 100);
@@ -295,8 +330,8 @@ public class HarvestfallNeoForgeConfig {
         BIG_CHEESE_ARMOR = startup.comment("Armor points of the Big Cheese. Changes need a game restart.").defineInRange("bigCheeseArmor", 8, 0, 30);
         SPEAKER_HEALTH = startup.comment("Health points of a Speaker at the Big Cheese fight. 2 points = 1 heart. Changes need a game restart.").defineInRange("speakerHealth", 12, 1, 1024);
         COURIER_HEALTH = startup.comment("Health points of a Courier. 2 points = 1 heart. Changes need a game restart.").defineInRange("courierHealth", 20, 1, 1024);
-        RAVER_HEALTH = startup.comment("Health points of a Raver. 2 points = 1 heart. Changes need a game restart.").defineInRange("raverHealth", 24, 1, 1024);
-        ENABLE_RAVER_DAMAGE = startup.comment("Ravers can be hit and killed. When disabled, they ignore all attacks.").define("enableRaverDamage", false);
+        RAVING_PILLAGER_HEALTH = startup.comment("Health points of a Raving Pillager. 2 points = 1 heart. Changes need a game restart.").defineInRange("ravingPillagerHealth", 24, 1, 1024);
+        ENABLE_RAVING_PILLAGER_DAMAGE = startup.comment("Raving Pillagers can be hit and killed. When disabled, they ignore all attacks.").define("enableRavingPillagerDamage", false);
         DUST_DEVIL_HEALTH = startup.comment("Health points of a Dust Devil. 2 points = 1 heart. Changes need a game restart.").defineInRange("dustDevilHealth", 30, 1, 1024);
         startup.pop();
 
@@ -325,11 +360,21 @@ public class HarvestfallNeoForgeConfig {
         BLEEDING_EFFECT_INTERVAL = builder.comment("Every how many ticks Bleeding hurts you. 20 ticks = 1 second.").defineInRange("bleedingEffectInterval", 30, 10, 200);
         BLEEDING_EFFECT_DAMAGE = builder.comment("Health points lost each time. 2 points = 1 heart.").defineInRange("bleedingEffectDamage", 1, 1, 10);
         builder.pop();
+        builder.comment("Staggered from Raider shots and Harvester kicks.").push("Staggered Effect");
+        STAGGERED_EFFECT_DURATION_MULTIPLIER = builder.comment("How long Staggered lasts compared to normal. 1.0 = normal, 2.0 = twice as long, 0.0 = never applied.").defineInRange("staggeredEffectDurationMultiplier", 1.0, 0.0, 5.0);
+        builder.pop();
+        builder.comment("Shocked from Shocked Arrows and the Big Cheese.").push("Shocked Effect");
+        SHOCKED_EFFECT_DURATION_MULTIPLIER = builder.comment("How long Shocked lasts compared to normal. 1.0 = normal, 2.0 = twice as long, 0.0 = never applied.").defineInRange("shockedEffectDurationMultiplier", 1.0, 0.0, 5.0);
+        builder.pop();
+        builder.comment("Concussed from Ironwarden charges and Dust Charges.").push("Concussed Effect");
+        CONCUSSED_EFFECT_DURATION_MULTIPLIER = builder.comment("How long Concussed lasts compared to normal. 1.0 = normal, 2.0 = twice as long, 0.0 = never applied.").defineInRange("concussedEffectDurationMultiplier", 1.0, 0.0, 5.0);
+        builder.pop();
         builder.pop();
 
         builder.comment("Everything that does not fit anywhere else.").push("Misc");
         ENABLE_FIREFLIES = builder.comment("Fireflies swirl around Sunthorn Blossoms at night when it is not raining.").define("enableFireflies", true);
         REDUCE_FLASHING_LIGHTS = builder.comment("Calms the flashing and moving lights of Spotlights, Warning Lights, Disco Balls and the Hoedown Floor.").define("reduceFlashingLights", false);
+        ENABLE_BUMP_SWINGING = builder.comment("Bells, shutters and hanging lanterns swing when a player or mob bumps into them.").define("enableBumpSwinging", true);
         builder.pop();
 
         startup.comment("Hunger and saturation of the food items. Changes need a game restart.").push("Food");
@@ -364,8 +409,8 @@ public class HarvestfallNeoForgeConfig {
         bigCheeseSteamDamage = BIG_CHEESE_STEAM_DAMAGE.get();
         bigCheeseSprayInterval = BIG_CHEESE_SPRAY_INTERVAL.get();
         bigCheeseSprayDamage = BIG_CHEESE_SPRAY_DAMAGE.get();
-        bigCheeseMinRavers = BIG_CHEESE_MIN_RAVERS.get();
-        bigCheeseMaxRavers = BIG_CHEESE_MAX_RAVERS.get();
+        bigCheeseMinRavingPillagers = BIG_CHEESE_MIN_RAVING_PILLAGERS.get();
+        bigCheeseMaxRavingPillagers = BIG_CHEESE_MAX_RAVING_PILLAGERS.get();
         bigCheeseAfterhourHealth = BIG_CHEESE_AFTERHOUR_HEALTH.get();
         bigCheeseShockDamage = BIG_CHEESE_SHOCK_DAMAGE.get();
         bigCheeseShockDuration = BIG_CHEESE_SHOCK_DURATION.get();
@@ -382,6 +427,12 @@ public class HarvestfallNeoForgeConfig {
         strawlurkerCriticalChance = STRAWLURKER_CRITICAL_CHANCE.get();
         strawlurkerCriticalDamage = STRAWLURKER_CRITICAL_DAMAGE.get();
         strawlurkerSlamDamage = STRAWLURKER_SLAM_DAMAGE.get();
+        enableDustDevils = ENABLE_DUST_DEVILS.get();
+        dustDevilSpawnChance = DUST_DEVIL_SPAWN_CHANCE.get();
+        dustDevilMaxNearby = DUST_DEVIL_MAX_NEARBY.get();
+        dustDevilNightMaxNearby = DUST_DEVIL_NIGHT_MAX_NEARBY.get();
+        dustDevilStormSpawnChance = DUST_DEVIL_STORM_SPAWN_CHANCE.get();
+        dustDevilStormMaxNearby = DUST_DEVIL_STORM_MAX_NEARBY.get();
         enableDustStorms = ENABLE_DUST_STORMS.get();
         enableDustStormCropDamage = ENABLE_DUST_STORM_CROP_DAMAGE.get();
         dustStormCropDamageChance = DUST_STORM_CROP_DAMAGE_CHANCE.get();
@@ -404,6 +455,7 @@ public class HarvestfallNeoForgeConfig {
         warningLightRange = WARNING_LIGHT_RANGE.get();
         enableShutterSwinging = ENABLE_SHUTTER_SWINGING.get();
         enableShutterBreakingPots = ENABLE_SHUTTER_BREAKING_POTS.get();
+        enableSiloExplosion = ENABLE_SILO_EXPLOSION.get();
         transformerRange = TRANSFORMER_RANGE.get();
         enableTransformerOverload = ENABLE_TRANSFORMER_OVERLOAD.get();
         transformerMaxLoad = TRANSFORMER_MAX_LOAD.get();
@@ -414,7 +466,11 @@ public class HarvestfallNeoForgeConfig {
         bleedingEffectDuration = BLEEDING_EFFECT_DURATION.get();
         bleedingEffectInterval = BLEEDING_EFFECT_INTERVAL.get();
         bleedingEffectDamage = BLEEDING_EFFECT_DAMAGE.get();
+        staggeredEffectDurationMultiplier = STAGGERED_EFFECT_DURATION_MULTIPLIER.get();
+        shockedEffectDurationMultiplier = SHOCKED_EFFECT_DURATION_MULTIPLIER.get();
+        concussedEffectDurationMultiplier = CONCUSSED_EFFECT_DURATION_MULTIPLIER.get();
         enableFireflies = ENABLE_FIREFLIES.get();
         reduceFlashingLights = REDUCE_FLASHING_LIGHTS.get();
+        enableBumpSwinging = ENABLE_BUMP_SWINGING.get();
     }
 }

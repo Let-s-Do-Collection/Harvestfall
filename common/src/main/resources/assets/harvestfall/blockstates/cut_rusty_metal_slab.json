@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "harvestfall:block/cut_rusty_metal_slab"
+    },
+    "type=double": {
+      "model": "harvestfall:block/cut_rusty_metal"
+    },
+    "type=top": {
+      "model": "harvestfall:block/cut_rusty_metal_slab_top"
+    }
+  }
+}

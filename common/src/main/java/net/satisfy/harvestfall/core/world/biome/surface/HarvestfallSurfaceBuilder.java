@@ -19,6 +19,7 @@ public class HarvestfallSurfaceBuilder {
     private static final double ROAD_EDGE_FADE = 20.0D;
     private static final double FIELD_EDGE_FADE = 12.0D;
     private static final int EDGE_REACH = 16;
+    private static final float GROUND_SLAB_CHANCE = 0.55F;
     private static final int EDGE_STEP = 8;
     private static final ThreadLocal<EdgeGrid> EDGE_GRID = new ThreadLocal<>();
 
@@ -46,6 +47,12 @@ public class HarvestfallSurfaceBuilder {
             if (cliff) {
                 ground = HarvestfallRoadLayer.Ground.PATH_COARSE;
             }
+        } else if (ground.isField()) {
+            if (cliff) {
+                ground = HarvestfallRoadLayer.Ground.NONE;
+            } else if (terrainRoughness >= 4) {
+                ground = RoadNetwork.border(ground);
+            }
         } else if (terrainRoughness >= 3) {
             ground = HarvestfallRoadLayer.Ground.NONE;
         }
@@ -69,7 +76,7 @@ public class HarvestfallSurfaceBuilder {
                 if (underwater) {
                     column.setBlock(y, ObjectRegistry.PARCHED_DIRT.get().defaultBlockState());
                 } else if (groundState != null) {
-                    BlockState slabState = ground.isRoad() && y < chunk.getMaxBuildHeight() - 1 && column.getBlock(y + 1).isAir() && hasStepUp(chunk, localX, localZ, topY) ? roadSlabState(ground) : null;
+                    BlockState slabState = (ground.isRoad() || ground == HarvestfallRoadLayer.Ground.FIELD_EDGE_COARSE || ground == HarvestfallRoadLayer.Ground.FIELD_EDGE_PARCHED) && y < chunk.getMaxBuildHeight() - 1 && column.getBlock(y + 1).isAir() && hasStepUp(chunk, localX, localZ, topY) ? roadSlabState(ground) : null;
                     if (slabState != null) {
                         column.setBlock(y, ObjectRegistry.PARCHED_DIRT.get().defaultBlockState());
                         column.setBlock(y + 1, slabState);
@@ -78,6 +85,9 @@ public class HarvestfallSurfaceBuilder {
                     }
                 } else if (cliff) {
                     column.setBlock(y, localRandom.nextInt(100) < 35 ? ObjectRegistry.COBBLED_CALICHE.get().defaultBlockState() : ObjectRegistry.CALICHE.get().defaultBlockState());
+                } else if (y < chunk.getMaxBuildHeight() - 1 && column.getBlock(y + 1).isAir() && localRandom.nextFloat() < GROUND_SLAB_CHANCE && hasStepUp(chunk, localX, localZ, topY)) {
+                    column.setBlock(y, ObjectRegistry.PARCHED_DIRT.get().defaultBlockState());
+                    column.setBlock(y + 1, ObjectRegistry.PARCHED_DIRT_SLAB.get().defaultBlockState());
                 } else {
                     column.setBlock(y, Blocks.GRASS_BLOCK.defaultBlockState());
                 }
@@ -172,7 +182,7 @@ public class HarvestfallSurfaceBuilder {
     private static BlockState roadSlabState(HarvestfallRoadLayer.Ground ground) {
         return switch (ground) {
             case PATH -> ObjectRegistry.PARCHED_DIRT_PATH_SLAB.get().defaultBlockState();
-            case PATH_DIRT, PATH_COARSE -> ObjectRegistry.PARCHED_DIRT_SLAB.get().defaultBlockState();
+            case PATH_DIRT, PATH_COARSE, FIELD_EDGE_COARSE, FIELD_EDGE_PARCHED -> ObjectRegistry.PARCHED_DIRT_SLAB.get().defaultBlockState();
             default -> null;
         };
     }
@@ -189,9 +199,10 @@ public class HarvestfallSurfaceBuilder {
             case WINDMILL -> Blocks.GREEN_WOOL.defaultBlockState();
             case HOUSE -> Blocks.PURPLE_WOOL.defaultBlockState();
             case MINE -> Blocks.BLACK_WOOL.defaultBlockState();
-            case CHURCH -> Blocks.WHITE_WOOL.defaultBlockState();
-            case INN -> Blocks.ORANGE_WOOL.defaultBlockState();
-            case RESIDENCE -> Blocks.LIGHT_BLUE_WOOL.defaultBlockState();
+            case TOWNHOUSE -> Blocks.WHITE_WOOL.defaultBlockState();
+            case ARMORER -> Blocks.ORANGE_WOOL.defaultBlockState();
+            case MASON -> Blocks.LIGHT_BLUE_WOOL.defaultBlockState();
+            case BLACKSMITH, BUTCHER, HOUSE_1, HOUSE_2, HOUSE_3 -> Blocks.RED_WOOL.defaultBlockState();
             case NONE -> null;
         };
     }

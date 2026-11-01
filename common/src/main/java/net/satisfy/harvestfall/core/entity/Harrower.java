@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.core.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import net.satisfy.harvestfall.client.sound.OccludedSounds;
 import net.minecraft.core.BlockPos;
@@ -81,6 +83,7 @@ public class Harrower extends AbstractVillager {
 
     private int hornTicks;
     private int alarmCooldown;
+    private boolean alarmist = true;
     private int squadDelay = -1;
     @Nullable
     private UUID alarmTarget;
@@ -134,7 +137,17 @@ public class Harrower extends AbstractVillager {
         if (BLOWING.equals(accessor)) {
             this.hornTicks = 0;
         }
+        if (COWER.equals(accessor)) {
+            this.refreshDimensions();
+        }
     }
+
+    @Override
+    protected @NotNull EntityDimensions getDefaultDimensions(@NotNull Pose pose) {
+        EntityDimensions dimensions = super.getDefaultDimensions(pose);
+        return isCowering() ? dimensions.scale(1.0F, Courier.COWER_HEIGHT) : dimensions;
+    }
+
 
     public HarrowerProfession getProfession() {
         return HarrowerProfession.byId(this.entityData.get(PROFESSION));
@@ -158,6 +171,10 @@ public class Harrower extends AbstractVillager {
 
     public int getHornTicks() {
         return this.hornTicks;
+    }
+
+    public void setAlarmist(boolean alarmist) {
+        this.alarmist = alarmist;
     }
 
     public boolean isTicketSeller() {
@@ -186,7 +203,7 @@ public class Harrower extends AbstractVillager {
     }
 
     public boolean canSoundAlarm() {
-        return !this.isTicketSeller() && PlatformHelper.isHarrowerAlarmEnabled() && this.alarmCooldown <= 0 && !isBlowingHorn() && this.squadDelay < 0
+        return this.alarmist && !this.isTicketSeller() && PlatformHelper.isHarrowerAlarmEnabled() && this.alarmCooldown <= 0 && !isBlowingHorn() && this.squadDelay < 0
                 && !(this.level() instanceof ServerLevel serverLevel && RaiderSpawner.hasEnoughHelp(serverLevel, this.blockPosition()));
     }
 
@@ -464,6 +481,7 @@ public class Harrower extends AbstractVillager {
         super.addAdditionalSaveData(tag);
         tag.putInt("Profession", getProfession().ordinal());
         tag.putInt("AlarmCooldown", this.alarmCooldown);
+        tag.putBoolean("Alarmist", this.alarmist);
         tag.putBoolean("TicketSeller", this.isTicketSeller());
         if (this.home != null) {
             tag.put("Home", NbtUtils.writeBlockPos(this.home));
@@ -475,6 +493,7 @@ public class Harrower extends AbstractVillager {
         super.readAdditionalSaveData(tag);
         setProfession(HarrowerProfession.byId(tag.getInt("Profession")));
         this.alarmCooldown = tag.getInt("AlarmCooldown");
+        this.alarmist = !tag.contains("Alarmist") || tag.getBoolean("Alarmist");
         this.setTicketSeller(tag.getBoolean("TicketSeller"));
         NbtUtils.readBlockPos(tag, "Home").ifPresent(this::setHome);
     }

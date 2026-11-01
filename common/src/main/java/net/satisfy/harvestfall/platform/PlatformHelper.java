@@ -104,12 +104,12 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
-    public static int getBigCheeseMinRavers() {
+    public static int getBigCheeseMinRavingPillagers() {
         throw new AssertionError();
     }
 
     @ExpectPlatform
-    public static int getBigCheeseMaxRavers() {
+    public static int getBigCheeseMaxRavingPillagers() {
         throw new AssertionError();
     }
 
@@ -190,6 +190,36 @@ public class PlatformHelper {
 
     @ExpectPlatform
     public static int getStrawlurkerSlamDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isDustDevilsEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static float getDustDevilSpawnChance() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getDustDevilMaxNearby() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getDustDevilNightMaxNearby() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static float getDustDevilStormSpawnChance() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getDustDevilStormMaxNearby() {
         throw new AssertionError();
     }
 
@@ -314,7 +344,7 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
-    public static int getRaverHealth() {
+    public static int getRavingPillagerHealth() {
         throw new AssertionError();
     }
 
@@ -324,7 +354,7 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
-    public static boolean isRaverDamageEnabled() {
+    public static boolean isRavingPillagerDamageEnabled() {
         throw new AssertionError();
     }
 
@@ -384,6 +414,21 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static double getStaggeredEffectDurationMultiplier() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static double getShockedEffectDurationMultiplier() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static double getConcussedEffectDurationMultiplier() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static int getBleedingEffectDuration() {
         throw new AssertionError();
     }
@@ -400,6 +445,11 @@ public class PlatformHelper {
 
     @ExpectPlatform
     public static boolean isFirefliesEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isBumpSwingingEnabled() {
         throw new AssertionError();
     }
 
@@ -470,6 +520,11 @@ public class PlatformHelper {
 
     @ExpectPlatform
     public static boolean isShutterBreakingPotsEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isSiloExplosionEnabled() {
         throw new AssertionError();
     }
 

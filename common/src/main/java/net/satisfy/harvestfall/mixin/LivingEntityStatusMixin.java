@@ -16,22 +16,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntity.class)
 public class LivingEntityStatusMixin {
     @Inject(method = "onEffectAdded", at = @At("TAIL"))
-    private void harvestfall_syncStatusAdded(MobEffectInstance effect, @Nullable Entity source, CallbackInfo ci) {
-        harvestfall_syncStatus(effect, effect.isInfiniteDuration() ? Integer.MAX_VALUE : effect.getDuration());
+    private void harvestfall$syncStatusAdded(MobEffectInstance effect, @Nullable Entity source, CallbackInfo ci) {
+        harvestfall$syncStatus(effect, effect.isInfiniteDuration() ? Integer.MAX_VALUE : effect.getDuration());
     }
 
     @Inject(method = "onEffectUpdated", at = @At("TAIL"))
-    private void harvestfall_syncStatusUpdated(MobEffectInstance effect, boolean forced, @Nullable Entity source, CallbackInfo ci) {
-        harvestfall_syncStatus(effect, effect.isInfiniteDuration() ? Integer.MAX_VALUE : effect.getDuration());
+    private void harvestfall$syncStatusUpdated(MobEffectInstance effect, boolean forced, @Nullable Entity source, CallbackInfo ci) {
+        harvestfall$syncStatus(effect, effect.isInfiniteDuration() ? Integer.MAX_VALUE : effect.getDuration());
     }
 
     @Inject(method = "onEffectRemoved", at = @At("TAIL"))
-    private void harvestfall_syncStatusRemoved(MobEffectInstance effect, CallbackInfo ci) {
-        harvestfall_syncStatus(effect, 0);
+    private void harvestfall$syncStatusRemoved(MobEffectInstance effect, CallbackInfo ci) {
+        harvestfall$syncStatus(effect, 0);
     }
 
     @Unique
-    private void harvestfall_syncStatus(MobEffectInstance effect, int duration) {
+    private void harvestfall$syncStatus(MobEffectInstance effect, int duration) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.level().isClientSide()) {
             return;

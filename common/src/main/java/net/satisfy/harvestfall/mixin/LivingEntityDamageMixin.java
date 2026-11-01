@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(LivingEntity.class)
 public class LivingEntityDamageMixin {
     @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true)
-    private float harvestfall_weaknesses(float amount, DamageSource source) {
+    private float harvestfall$weaknesses(float amount, DamageSource source) {
         LivingEntity self = (LivingEntity) (Object) this;
         return self.level().isClientSide() ? amount : Weaknesses.scale(self, source, amount);
     }

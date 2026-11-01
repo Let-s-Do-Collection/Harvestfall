@@ -1,0 +1,59 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/level_2_corridor_0",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/level_2_corridor_1",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/level_2_corner",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/level_2_steam_room_connector",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/steam_parkour",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/level_2_staircase",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

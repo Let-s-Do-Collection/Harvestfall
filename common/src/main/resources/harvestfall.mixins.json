@@ -10,7 +10,8 @@
     "client.PlayerRendererMixin",
     "client.FogRendererMixin",
     "client.HumanoidModelMixin",
-    "client.ItemInHandRendererMixin"
+    "client.ItemInHandRendererMixin",
+    "client.MusicManagerMixin"
   ],
   "mixins": [
     "worldgen.MultiNoiseBiomeSourceMixin",
@@ -18,6 +19,7 @@
     "worldgen.RandomStateMixin",
     "worldgen.NoiseBasedChunkGeneratorMixin",
     "worldgen.ChunkMapMixin",
+    "worldgen.StructureStartMixin",
     "MobAccessor",
     "PlayerMixin",
     "EnchantmentHelperMixin",
@@ -27,7 +29,9 @@
     "LivingEntityDamageMixin",
     "BlockStateSignalMixin",
     "RedStoneWireBlockMixin",
-    "MappedRegistryMixin"
+    "LevelChunkMixin",
+    "MappedRegistryMixin",
+    "ChestBlockEntityMixin"
   ],
   "server": [],
   "injectors": {

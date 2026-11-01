@@ -12,32 +12,34 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 @Mixin(Biome.class)
 public abstract class BiomeGrassColorMixin {
     @Unique
-    private static final Map<Biome, Boolean> HARVESTFALL$PATCHY = new ConcurrentHashMap<>();
+    private static final byte HARVESTFALL$UNKNOWN = 0;
     @Unique
-    private static volatile ClientLevel harvestfall$cachedLevel;
+    private static final byte HARVESTFALL$PATCHY = 1;
+    @Unique
+    private static final byte HARVESTFALL$PLAIN = 2;
+    @Unique
+    private volatile byte harvestfall$patchy = HARVESTFALL$UNKNOWN;
 
     @Inject(method = "getGrassColor", at = @At("RETURN"), cancellable = true)
     private void harvestfall$patchyGrass(double x, double z, CallbackInfoReturnable<Integer> cir) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) {
-            return;
+        byte patchy = harvestfall$patchy;
+        if (patchy == HARVESTFALL$UNKNOWN) {
+            ClientLevel level = Minecraft.getInstance().level;
+            if (level == null) {
+                return;
+            }
+            Biome self = (Biome) (Object) this;
+            boolean harvestfall = level.registryAccess().registry(Registries.BIOME)
+                    .flatMap(registry -> registry.getResourceKey(self))
+                    .map(key -> key.equals(HarvestfallBiomeKeys.HARVESTFALL) || key.equals(HarvestfallBiomeKeys.HARVESTFALL_RIVER))
+                    .orElse(false);
+            patchy = harvestfall ? HARVESTFALL$PATCHY : HARVESTFALL$PLAIN;
+            harvestfall$patchy = patchy;
         }
-        if (level != harvestfall$cachedLevel) {
-            HARVESTFALL$PATCHY.clear();
-            harvestfall$cachedLevel = level;
-        }
-        Biome self = (Biome) (Object) this;
-        boolean harvestfall = HARVESTFALL$PATCHY.computeIfAbsent(self, biome -> level.registryAccess().registry(Registries.BIOME)
-                .flatMap(registry -> registry.getResourceKey(biome))
-                .map(key -> key.equals(HarvestfallBiomeKeys.HARVESTFALL) || key.equals(HarvestfallBiomeKeys.HARVESTFALL_RIVER))
-                .orElse(false));
-        if (harvestfall) {
+        if (patchy == HARVESTFALL$PATCHY) {
             cir.setReturnValue(HarvestfallGrassColor.modify(cir.getReturnValue(), x, z));
         }
     }

@@ -1,0 +1,50 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/level_2_sideroom0",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/level_2_sideroom1",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/level_2_sideroom2",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/level_2_sideroom3",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/level_2/level_2_sideroom4",
+        "processors": "harvestfall:mine_level_2",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

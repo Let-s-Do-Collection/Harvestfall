@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
@@ -57,7 +58,7 @@ public class SpotlightRenderer implements BlockEntityRenderer<SpotlightBlockEnti
         poseStack.translate(-0.5D, -0.5D, -0.5D);
         BlockState state = spotlight.getBlockState();
         ModelBlockRenderer renderer = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
-        VertexConsumer cutout = buffer.getBuffer(RenderType.cutout());
+        VertexConsumer cutout = buffer.getBuffer(Sheets.cutoutBlockSheet());
         poseStack.pushPose();
         poseStack.translate(0.5D, YAW_PIVOT, 0.5D);
         poseStack.mulPose(Axis.YP.rotation(yaw));

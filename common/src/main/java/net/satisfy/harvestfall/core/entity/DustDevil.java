@@ -68,7 +68,8 @@ public class DustDevil extends Monster {
                 .add(Attributes.MAX_HEALTH, PlatformHelper.getDustDevilHealth())
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
                 .add(Attributes.FOLLOW_RANGE, NIGHT_HUNT_RANGE)
-                .add(Attributes.ATTACK_DAMAGE, 3.0D);
+                .add(Attributes.ATTACK_DAMAGE, 3.0D)
+                .add(Attributes.STEP_HEIGHT, 1.0D);
     }
 
     @Override

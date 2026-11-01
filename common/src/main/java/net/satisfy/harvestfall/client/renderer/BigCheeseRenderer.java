@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.model.EntityModel;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.client.model.entity.BigCheeseModel;
-import net.satisfy.harvestfall.core.block.entity.LockedIronBandedDoorBlockEntity;
+import net.satisfy.harvestfall.core.block.entity.LockedRustBandedDoorBlockEntity;
 import net.satisfy.harvestfall.core.entity.BigCheese;
 import org.jetbrains.annotations.NotNull;
 
@@ -53,7 +53,7 @@ public class BigCheeseRenderer extends MobRenderer<BigCheese, BigCheeseModel> {
         double z = Mth.lerp(partialTick, entity.zOld, entity.getZ());
         VertexConsumer consumer = LockedCellarRenderer.swirl(buffers, entity.level().getGameTime() + partialTick);
         PoseStack.Pose pose = poseStack.last();
-        for (LockedIronBandedDoorBlockEntity.Face face : entity.hull()) {
+        for (LockedRustBandedDoorBlockEntity.Face face : entity.hull()) {
             LockedCellarRenderer.renderFace(pose, consumer, face.box().move(-x, -y, -z), face.direction());
         }
     }

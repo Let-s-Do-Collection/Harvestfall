@@ -28,6 +28,8 @@ import net.minecraft.world.phys.Vec3;
 import net.satisfy.foundation.rarity.FoundationRarity;
 import net.satisfy.harvestfall.core.block.entity.RappelAnchorBlockEntity;
 import net.satisfy.harvestfall.core.redstone.AlarmSequence;
+import net.satisfy.harvestfall.core.world.structure.MineTracker;
+import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
 import net.satisfy.harvestfall.core.world.spawner.RaiderSpawner;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -70,7 +72,7 @@ public class BigRedButtonBlock extends BigButtonBlock {
         setPowered(level, pos, state, true, presser);
         if (level instanceof ServerLevel serverLevel) {
             Vec3 center = pos.getCenter();
-            serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y, center.z, 12, 0.25D, 0.25D, 0.25D, 0.15D);
+            serverLevel.sendParticles(ParticleTypeRegistry.ELECTRIC_SPARK.get(), center.x, center.y, center.z, 12, 0.25D, 0.25D, 0.25D, 0.15D);
             serverLevel.sendParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, 6, 0.2D, 0.2D, 0.2D, 0.02D);
             if (intruder != null && intruder.isAlive() && !RaiderSpawner.hasEnoughHelp(serverLevel, pos)) {
                 RaiderSpawner.summonSquad(serverLevel, pos, intruder);
@@ -90,14 +92,14 @@ public class BigRedButtonBlock extends BigButtonBlock {
         level.setBlock(pos, updated, Block.UPDATE_ALL);
         updateNeighbours(level, pos, updated);
         RappelAnchorBlockEntity.armAround(level, pos, powered);
-        if (level instanceof ServerLevel serverLevel) {
+        if (level instanceof ServerLevel serverLevel && MineTracker.inSteamRoom(serverLevel, pos)) {
             if (powered) {
                 AlarmSequence.start(serverLevel, pos);
             } else {
                 AlarmSequence.stop(serverLevel, pos);
             }
         }
-        level.playSound(null, pos, powered ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 0.8F, powered ? 0.8F : 0.6F);
+        level.playSound(null, pos, powered ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.BLOCKS, 0.8F, powered ? 0.8F : 0.6F);
         level.gameEvent(entity, powered ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
     }
 

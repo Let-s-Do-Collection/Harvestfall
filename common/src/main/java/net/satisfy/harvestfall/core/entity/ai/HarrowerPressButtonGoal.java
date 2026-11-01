@@ -2,6 +2,8 @@ package net.satisfy.harvestfall.core.entity.ai;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +18,7 @@ public class HarrowerPressButtonGoal extends Goal {
     private static final double SPOT_RANGE = 16.0D;
     private static final int SEARCH_RADIUS = 16;
     private static final int SEARCH_HEIGHT = 6;
-    private static final double PRESS_DISTANCE_SQR = 4.0D;
+    private static final double PRESS_REACH = 1.25D;
     private static final double SPEED = 0.8D;
     private static final int GIVE_UP_TICKS = 400;
 
@@ -94,7 +96,7 @@ public class HarrowerPressButtonGoal extends Goal {
             this.mob.setTradingPlayer(null);
         }
         if (this.button != null) {
-            this.mob.getNavigation().moveTo(this.button.getX() + 0.5D, this.button.getY(), this.button.getZ() + 0.5D, SPEED);
+            walkToButton();
         }
     }
 
@@ -120,13 +122,25 @@ public class HarrowerPressButtonGoal extends Goal {
         }
         this.ticks++;
         this.mob.getLookControl().setLookAt(this.button.getX() + 0.5D, this.button.getY() + 0.5D, this.button.getZ() + 0.5D);
-        if (this.mob.distanceToSqr(this.button.getCenter()) <= PRESS_DISTANCE_SQR) {
+        if (this.mob.getBoundingBox().inflate(PRESS_REACH).intersects(new AABB(this.button))) {
             this.mob.getNavigation().stop();
             this.mob.swing(InteractionHand.MAIN_HAND);
             BigRedButtonBlock.press(this.mob.level(), this.button, this.mob.level().getBlockState(this.button), this.mob, this.intruder);
             this.mob.onButtonPressed();
             this.button = null;
         } else if (this.mob.getNavigation().isDone()) {
+            walkToButton();
+        }
+    }
+
+    private void walkToButton() {
+        if (this.button == null) {
+            return;
+        }
+        Path path = this.mob.getNavigation().createPath(this.button, 1);
+        if (path != null) {
+            this.mob.getNavigation().moveTo(path, SPEED);
+        } else {
             this.mob.getNavigation().moveTo(this.button.getX() + 0.5D, this.button.getY(), this.button.getZ() + 0.5D, SPEED);
         }
     }

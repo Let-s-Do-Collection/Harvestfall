@@ -35,7 +35,7 @@ import net.satisfy.harvestfall.core.block.HoedownFloorBlock;
 import net.satisfy.harvestfall.core.block.HoedownFloorBlock.Tile;
 import net.satisfy.harvestfall.core.block.RaidDeckBlock;
 import net.satisfy.harvestfall.core.entity.BigCheese;
-import net.satisfy.harvestfall.core.entity.Raver;
+import net.satisfy.harvestfall.core.entity.RavingPillager;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.platform.PlatformHelper;
@@ -132,8 +132,8 @@ public class RaidDeckBlockEntity extends BlockEntity {
     }
 
     private void growCrowd(ServerLevel level) {
-        int wanted = Mth.ceil(progress() * Math.max(PlatformHelper.getBigCheeseMinRavers(), PlatformHelper.getBigCheeseMaxRavers()));
-        int present = level.getEntitiesOfClass(Raver.class, new AABB(this.worldPosition).inflate(CROWD_RANGE), LivingEntity::isAlive).size();
+        int wanted = Mth.ceil(progress() * Math.max(PlatformHelper.getBigCheeseMinRavingPillagers(), PlatformHelper.getBigCheeseMaxRavingPillagers()));
+        int present = level.getEntitiesOfClass(RavingPillager.class, new AABB(this.worldPosition).inflate(CROWD_RANGE), LivingEntity::isAlive).size();
         if (present >= wanted) {
             return;
         }
@@ -145,15 +145,15 @@ public class RaidDeckBlockEntity extends BlockEntity {
             if (spot == null) {
                 continue;
             }
-            Raver raver = EntityTypeRegistry.RAVER.get().create(level);
-            if (raver == null) {
+            RavingPillager raving_pillager = EntityTypeRegistry.RAVING_PILLAGER.get().create(level);
+            if (raving_pillager == null) {
                 return;
             }
             float yaw = (float) (Mth.atan2(this.worldPosition.getZ() - spot.getZ(), this.worldPosition.getX() - spot.getX()) * Mth.RAD_TO_DEG) - 90.0F;
-            raver.moveTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, yaw, 0.0F);
-            raver.setYHeadRot(yaw);
-            raver.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.MOB_SUMMONED, null);
-            level.addFreshEntity(raver);
+            raving_pillager.moveTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, yaw, 0.0F);
+            raving_pillager.setYHeadRot(yaw);
+            raving_pillager.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.MOB_SUMMONED, null);
+            level.addFreshEntity(raving_pillager);
             level.sendParticles(ParticleTypes.NOTE, spot.getX() + 0.5D, spot.getY() + 2.2D, spot.getZ() + 0.5D, 0, random.nextDouble(), 0.0D, 0.0D, 1.0D);
             return;
         }

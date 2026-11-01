@@ -18,7 +18,7 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void harvestfall_addGogglesGlow(EntityRendererProvider.Context context, boolean slim, CallbackInfo ci) {
+    private void harvestfall$addGogglesGlow(EntityRendererProvider.Context context, boolean slim, CallbackInfo ci) {
         this.addLayer(new GogglesGlowLayer<>(this));
     }
 }

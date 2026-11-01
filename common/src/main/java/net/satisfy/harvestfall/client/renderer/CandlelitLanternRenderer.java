@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -29,15 +29,15 @@ public class CandlelitLanternRenderer implements BlockEntityRenderer<CandlelitLa
         }
         BakedModel body = ExtraModels.get(state.getValue(CandlelitLanternBlock.LIT) ? ExtraModels.CANDLELIT_LANTERN_HANGING_LIT : ExtraModels.CANDLELIT_LANTERN_HANGING);
         float time = lantern.getLevel().getGameTime() + partialTick + lantern.getPhase();
-        float swayX = Mth.sin(time * 0.05F) * SWAY_DEGREES;
-        float swayZ = Mth.sin(time * 0.037F + 1.3F) * SWAY_DEGREES * 0.6F;
+        float swayX = Mth.sin(time * 0.05F) * SWAY_DEGREES + lantern.getAngleX(partialTick);
+        float swayZ = Mth.sin(time * 0.037F + 1.3F) * SWAY_DEGREES * 0.6F + lantern.getAngleZ(partialTick);
         BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.0F, 0.5F);
         poseStack.mulPose(Axis.XP.rotationDegrees(swayX));
         poseStack.mulPose(Axis.ZP.rotationDegrees(swayZ));
         poseStack.translate(-0.5F, -1.0F, -0.5F);
-        dispatcher.getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(RenderType.cutout()), state, body, 1.0F, 1.0F, 1.0F, light, overlay);
+        dispatcher.getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), state, body, 1.0F, 1.0F, 1.0F, light, overlay);
         poseStack.popPose();
     }
 }

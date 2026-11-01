@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -36,7 +36,7 @@ public class SettlersBowlRenderer implements BlockEntityRenderer<SettlersBowlBlo
         float slosh = Mth.sin(wobble * 1.7F) * Math.min(1.0F, bowl.getWhiskSpeed()) * 0.25F / 16.0F;
         float height = FLOOR + fill * (BRIM - FLOOR) + slosh;
         TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(Harvestfall.identifier("block/bowl_inner"));
-        VertexConsumer consumer = buffers.getBuffer(RenderType.cutout());
+        VertexConsumer consumer = buffers.getBuffer(Sheets.cutoutBlockSheet());
         PoseStack.Pose pose = poseStack.last();
         float u0 = sprite.getU(INNER_MIN);
         float u1 = sprite.getU(INNER_MAX);

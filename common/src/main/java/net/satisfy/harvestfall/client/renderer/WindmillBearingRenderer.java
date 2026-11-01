@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -15,12 +16,14 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.satisfy.foundation.block.ClothColor;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.client.sound.WindmillSoundInstance;
 import net.satisfy.harvestfall.core.block.WindmillSailBlock;
@@ -74,21 +77,26 @@ public class WindmillBearingRenderer implements BlockEntityRenderer<WindmillBear
         int bearingLight = surroundingLight(bearing, light);
         dispatcher.getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(RenderType.solid()), bearingState, dispatcher.getBlockModel(bearingState), 1.0F, 1.0F, 1.0F, bearingLight, OverlayTexture.NO_OVERLAY);
         float gearAngle = bearing.getGearAngle(partialTick);
-        renderGears(gearAngle, poseStack.last(), buffers.getBuffer(RenderType.cutout()), bearingLight);
-        renderShaft(gearAngle, poseStack, buffers.getBuffer(RenderType.cutout()), bearingLight);
+        renderGears(gearAngle, poseStack.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), bearingLight);
+        renderShaft(gearAngle, poseStack, buffers.getBuffer(Sheets.cutoutBlockSheet()), bearingLight);
         poseStack.popPose();
         if (!bearing.isRunning() || bearing.getSails().isEmpty()) {
             poseStack.popPose();
             return;
         }
         WindmillSoundInstance.ensurePlaying(bearing);
-        BlockState sail = ObjectRegistry.WINDMILL_SAIL.get().defaultBlockState().setValue(WindmillSailBlock.FACING, facing);
-        BakedModel model = dispatcher.getBlockModel(sail);
-        for (BlockPos offset : bearing.getSails()) {
+        BlockState plain = ObjectRegistry.WINDMILL_SAIL.get().defaultBlockState().setValue(WindmillSailBlock.FACING, facing);
+        List<BlockPos> sails = bearing.getSails();
+        for (int i = 0; i < sails.size(); i++) {
+            BlockPos offset = sails.get(i);
+            ClothColor color = bearing.getSailColor(i);
+            BlockState sail = plain.setValue(WindmillSailBlock.COLOR, color);
+            BakedModel model = dispatcher.getBlockModel(sail);
+            int tint = color.tint();
             poseStack.pushPose();
             poseStack.translate(offset.getX() - 0.5F, offset.getY() - 0.5F, offset.getZ() - 0.5F);
             int sailLight = bearing.getLevel() == null ? light : LevelRenderer.getLightColor(bearing.getLevel(), bearing.getBlockPos().offset(offset));
-            dispatcher.getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(RenderType.cutout()), sail, model, 1.0F, 1.0F, 1.0F, sailLight, OverlayTexture.NO_OVERLAY);
+            dispatcher.getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), sail, model, FastColor.ARGB32.red(tint) / 255.0F, FastColor.ARGB32.green(tint) / 255.0F, FastColor.ARGB32.blue(tint) / 255.0F, sailLight, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
         poseStack.popPose();
@@ -147,6 +155,7 @@ public class WindmillBearingRenderer implements BlockEntityRenderer<WindmillBear
                 consumer.addVertex(pose, face[corner * 3] / 16.0F, face[corner * 3 + 1] / 16.0F, face[corner * 3 + 2] / 16.0F)
                         .setColor(-1)
                         .setUv(sprite.getU(uvs[corner][0] / 16.0F), sprite.getV(uvs[corner][1] / 16.0F))
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
                         .setLight(light)
                         .setNormal(pose, face[12], face[13], face[14]);
             }
@@ -181,6 +190,7 @@ public class WindmillBearingRenderer implements BlockEntityRenderer<WindmillBear
         consumer.addVertex(pose, point[0] / 16.0F, point[1] / 16.0F, GEAR_Z / 16.0F)
                 .setColor(-1)
                 .setUv(sprite.getU(u / 16.0F), sprite.getV(point[3] / 16.0F))
+                .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light)
                 .setNormal(pose, 0.0F, 0.0F, normal);
     }

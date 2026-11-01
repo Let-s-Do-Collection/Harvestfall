@@ -63,6 +63,8 @@ public class TerminalBlock extends HorizontalDirectionalBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    public static final int CABLE_POWER = 51;
+
     public static void power(ServerLevel level, BlockPos pos, BlockState state) {
         level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, 1.6F);
         if (!state.getValue(POWERED)) {

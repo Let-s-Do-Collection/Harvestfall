@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:polished_dustclay_brick_stairs_from_stonecutting"
+      }
+    },
+    "has_polished_dustclay_bricks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:polished_dustclay_bricks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_polished_dustclay_bricks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:polished_dustclay_brick_stairs_from_stonecutting"
+    ]
+  }
+}

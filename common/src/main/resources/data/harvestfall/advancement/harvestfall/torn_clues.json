@@ -1,5 +1,5 @@
 {
-  "parent": "harvestfall:harvestfall/clue",
+  "parent": "harvestfall:harvestfall/root",
   "display": {
     "icon": {
       "id": "harvestfall:torn_clue_left"

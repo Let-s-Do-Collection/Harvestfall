@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:cut_rusty_metal_stairs"
+      }
+    },
+    "has_cut_rusty_metal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:cut_rusty_metal"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cut_rusty_metal"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:cut_rusty_metal_stairs"
+    ]
+  }
+}

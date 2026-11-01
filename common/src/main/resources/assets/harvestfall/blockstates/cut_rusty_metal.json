@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "harvestfall:block/cut_rusty_metal",
+        "weight": 1
+      }
+    ]
+  }
+}

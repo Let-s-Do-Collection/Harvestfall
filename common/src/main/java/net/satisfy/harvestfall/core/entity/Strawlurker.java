@@ -246,14 +246,14 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     }
 
     private static boolean isTorch(DamageSource source) {
-        if (source.getDirectEntity() instanceof ThrownTorch) {
+        if (source.getDirectEntity() instanceof ThrownRaiderTorch) {
             return true;
         }
         if (!(source.getDirectEntity() instanceof LivingEntity attacker) || attacker != source.getEntity()) {
             return false;
         }
         ItemStack held = attacker.getMainHandItem();
-        return held.is(ObjectRegistry.TORCH.get()) || held.is(Items.TORCH) || held.is(Items.SOUL_TORCH);
+        return held.is(ObjectRegistry.RAIDER_TORCH.get()) || held.is(Items.TORCH) || held.is(Items.SOUL_TORCH);
     }
 
     @Override

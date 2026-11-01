@@ -12,6 +12,9 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.satisfy.harvestfall.core.block.entity.DroppedRaiderTorchBlockEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,12 +23,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class DroppedRaiderTorchBlock extends HorizontalDirectionalBlock {
+public class DroppedRaiderTorchBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final MapCodec<DroppedRaiderTorchBlock> CODEC = simpleCodec(DroppedRaiderTorchBlock::new);
     private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 2.0D, 14.0D);
-    private static final double FLAME_X = 0.22D;
-    private static final double FLAME_Z = -0.22D;
+    private static final double FLAME_X = -0.125D;
+    private static final double FLAME_Z = 0.125D;
 
     public DroppedRaiderTorchBlock(Properties properties) {
         super(properties);
@@ -67,7 +71,12 @@ public class DroppedRaiderTorchBlock extends HorizontalDirectionalBlock {
 
     @Override
     public @NotNull ItemStack getCloneItemStack(@NotNull LevelReader level, @NotNull BlockPos pos, @NotNull BlockState state) {
-        return new ItemStack(ObjectRegistry.TORCH.get());
+        return new ItemStack(ObjectRegistry.RAIDER_TORCH.get());
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
+        return new DroppedRaiderTorchBlockEntity(pos, state);
     }
 
     @Override
@@ -81,7 +90,7 @@ public class DroppedRaiderTorchBlock extends HorizontalDirectionalBlock {
             x = rotated;
         }
         double px = pos.getX() + 0.5D + x;
-        double py = pos.getY() + 0.12D;
+        double py = pos.getY() + 0.35D;
         double pz = pos.getZ() + 0.5D + z;
         level.addParticle(ParticleTypes.SMOKE, px, py + 0.05D, pz, 0.0D, 0.02D, 0.0D);
         if (random.nextInt(2) == 0) {

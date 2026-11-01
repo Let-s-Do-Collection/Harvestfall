@@ -83,12 +83,12 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.bigCheeseSprayDamage;
     }
 
-    public static int getBigCheeseMinRavers() {
-        return HarvestfallNeoForgeConfig.bigCheeseMinRavers;
+    public static int getBigCheeseMinRavingPillagers() {
+        return HarvestfallNeoForgeConfig.bigCheeseMinRavingPillagers;
     }
 
-    public static int getBigCheeseMaxRavers() {
-        return HarvestfallNeoForgeConfig.bigCheeseMaxRavers;
+    public static int getBigCheeseMaxRavingPillagers() {
+        return HarvestfallNeoForgeConfig.bigCheeseMaxRavingPillagers;
     }
 
     public static int getBigCheeseAfterhourHealth() {
@@ -153,6 +153,30 @@ public class PlatformHelperImpl {
 
     public static int getStrawlurkerSlamDamage() {
         return HarvestfallNeoForgeConfig.strawlurkerSlamDamage;
+    }
+
+    public static boolean isDustDevilsEnabled() {
+        return HarvestfallNeoForgeConfig.enableDustDevils;
+    }
+
+    public static float getDustDevilSpawnChance() {
+        return HarvestfallNeoForgeConfig.dustDevilSpawnChance / 100.0F;
+    }
+
+    public static int getDustDevilMaxNearby() {
+        return HarvestfallNeoForgeConfig.dustDevilMaxNearby;
+    }
+
+    public static int getDustDevilNightMaxNearby() {
+        return HarvestfallNeoForgeConfig.dustDevilNightMaxNearby;
+    }
+
+    public static float getDustDevilStormSpawnChance() {
+        return HarvestfallNeoForgeConfig.dustDevilStormSpawnChance / 100.0F;
+    }
+
+    public static int getDustDevilStormMaxNearby() {
+        return HarvestfallNeoForgeConfig.dustDevilStormMaxNearby;
     }
 
     public static boolean isDustStormsEnabled() {
@@ -251,16 +275,16 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.COURIER_HEALTH.get();
     }
 
-    public static int getRaverHealth() {
-        return HarvestfallNeoForgeConfig.RAVER_HEALTH.get();
+    public static int getRavingPillagerHealth() {
+        return HarvestfallNeoForgeConfig.RAVING_PILLAGER_HEALTH.get();
     }
 
     public static int getDustDevilHealth() {
         return HarvestfallNeoForgeConfig.DUST_DEVIL_HEALTH.get();
     }
 
-    public static boolean isRaverDamageEnabled() {
-        return HarvestfallNeoForgeConfig.ENABLE_RAVER_DAMAGE.get();
+    public static boolean isRavingPillagerDamageEnabled() {
+        return HarvestfallNeoForgeConfig.ENABLE_RAVING_PILLAGER_DAMAGE.get();
     }
 
     public static boolean showSettlersBowlInfo() {
@@ -307,6 +331,18 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.showSpotlightInfo;
     }
 
+    public static double getStaggeredEffectDurationMultiplier() {
+        return HarvestfallNeoForgeConfig.staggeredEffectDurationMultiplier;
+    }
+
+    public static double getShockedEffectDurationMultiplier() {
+        return HarvestfallNeoForgeConfig.shockedEffectDurationMultiplier;
+    }
+
+    public static double getConcussedEffectDurationMultiplier() {
+        return HarvestfallNeoForgeConfig.concussedEffectDurationMultiplier;
+    }
+
     public static int getBleedingEffectDuration() {
         return HarvestfallNeoForgeConfig.bleedingEffectDuration;
     }
@@ -317,6 +353,10 @@ public class PlatformHelperImpl {
 
     public static int getBleedingEffectDamage() {
         return HarvestfallNeoForgeConfig.bleedingEffectDamage;
+    }
+
+    public static boolean isBumpSwingingEnabled() {
+        return HarvestfallNeoForgeConfig.enableBumpSwinging;
     }
 
     public static boolean reduceFlashingLights() {
@@ -379,6 +419,10 @@ public class PlatformHelperImpl {
 
     public static boolean isShutterBreakingPotsEnabled() {
         return HarvestfallNeoForgeConfig.enableShutterBreakingPots;
+    }
+
+    public static boolean isSiloExplosionEnabled() {
+        return HarvestfallNeoForgeConfig.enableSiloExplosion;
     }
 
     public static int getWarningLightRange() {

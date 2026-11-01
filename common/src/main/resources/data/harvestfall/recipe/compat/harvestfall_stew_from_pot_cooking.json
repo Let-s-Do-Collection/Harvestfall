@@ -1,0 +1,42 @@
+{
+  "type": "farm_and_charm:pot_cooking",
+  "ingredients": [
+    {
+      "tag": "farm_and_charm:raw_beef"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "minecraft:carrot"
+    },
+    {
+      "tag": "farm_and_charm:onion"
+    }
+  ],
+  "requireContainer": true,
+  "container": {
+    "id": "harvestfall:settlers_bowl",
+    "count": 1
+  },
+  "result": {
+    "id": "harvestfall:harvestfall_stew",
+    "count": 1
+  },
+  "requiresLearning": false,
+  "experience": 0.35,
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "farm_and_charm"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farm_and_charm"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+	"format_version": "26.3",
+	"credit": "Made by Satisfy",
+	"ambientocclusion": false,
+	"textures": {
+		"particle": "harvestfall:block/rusty_ladder",
+		"texture": "harvestfall:block/rusty_ladder"
+	},
+	"elements": [
+		{
+			"from": [0, 0, 15.2],
+			"to": [16, 16, 15.2],
+			"shade_direction_override": "up",
+			"faces": {
+				"north": {"uv": [0, 0, 16, 16], "texture": "#texture"},
+				"south": {"uv": [16, 0, 0, 16], "texture": "#texture"}
+			}
+		},
+		{
+			"from": [0, 16, 15.2],
+			"to": [16, 18, 17.2],
+			"shade_direction_override": "up",
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 16, 0]},
+			"faces": {
+				"north": {"uv": [0, 11, 16, 13], "texture": "#texture"},
+				"south": {"uv": [0, 11, 16, 13], "texture": "#texture"},
+				"up": {"uv": [0, 7, 16, 9], "texture": "#texture"}
+			}
+		},
+		{
+			"from": [16, 16, 15.2],
+			"to": [0, 18, 17.2],
+			"shade_direction_override": "up",
+			"rotation": {"angle": 0, "axis": "y", "origin": [16, 16, 0]},
+			"faces": {
+				"north": {"uv": [0, 11, 16, 13], "texture": "#texture"},
+				"south": {"uv": [0, 11, 16, 13], "texture": "#texture"},
+				"up": {"uv": [0, 7, 16, 9], "texture": "#texture"}
+			}
+		}
+	]
+}

@@ -17,12 +17,12 @@
         ]
       }
     },
-    "has_iron_ingot": {
+    "has_rusty_plates": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "minecraft:iron_ingot"
+            "items": "harvestfall:rusty_plates"
           }
         ]
       }
@@ -42,7 +42,7 @@
     [
       "has_the_recipe",
       "has_mesquite_planks",
-      "has_iron_ingot",
+      "has_rusty_plates",
       "has_mesquite_beam"
     ]
   ],

@@ -5,8 +5,8 @@
     "1": "harvestfall:block/water_pump_side_bottom",
     "2": "harvestfall:block/water_pump_side",
     "3": "harvestfall:block/water_pump_top",
-    "5": "harvestfall:block/metal_block",
-    "particle": "harvestfall:block/metal_block"
+    "5": "harvestfall:block/rusty_metal_block",
+    "particle": "harvestfall:block/rusty_metal_block"
   },
   "elements": [
     {

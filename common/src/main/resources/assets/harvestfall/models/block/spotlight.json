@@ -1,80 +1,23 @@
 {
-  "credit": "Made by Satisfy",
-  "parent": "minecraft:block/block",
-  "textures": {
-    "0": "harvestfall:block/spotlight_side",
-    "1": "harvestfall:block/spotlight_base",
-    "particle": "harvestfall:block/spotlight_base"
-  },
-  "elements": [
-    {
-      "name": "cube",
-      "from": [
-        2,
-        0,
-        2
-      ],
-      "to": [
-        14,
-        2,
-        14
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            12,
-            12,
-            14
-          ],
-          "texture": "#1"
-        },
-        "east": {
-          "uv": [
-            0,
-            12,
-            12,
-            14
-          ],
-          "texture": "#1"
-        },
-        "south": {
-          "uv": [
-            0,
-            12,
-            12,
-            14
-          ],
-          "texture": "#1"
-        },
-        "west": {
-          "uv": [
-            0,
-            12,
-            12,
-            14
-          ],
-          "texture": "#1"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            12,
-            12
-          ],
-          "texture": "#1"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            12,
-            12
-          ],
-          "texture": "#1"
-        }
-      }
-    }
-  ]
+	"format_version": "26.3",
+	"credit": "Made by Satisfy",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"1": "harvestfall:block/spotlight_base",
+		"particle": "harvestfall:block/spotlight_base"
+	},
+	"elements": [
+		{
+			"from": [2, 0, 2],
+			"to": [14, 2, 14],
+			"faces": {
+				"north": {"uv": [2, 13, 14, 15], "texture": "#1"},
+				"east": {"uv": [2, 13, 14, 15], "texture": "#1"},
+				"south": {"uv": [2, 13, 14, 15], "texture": "#1"},
+				"west": {"uv": [2, 13, 14, 15], "texture": "#1"},
+				"up": {"uv": [2, 1, 14, 13], "texture": "#1"},
+				"down": {"uv": [2, 1, 14, 13], "texture": "#1"}
+			}
+		}
+	]
 }

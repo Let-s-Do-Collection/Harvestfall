@@ -40,13 +40,13 @@ final class BigCheeseCrowd {
         this.stage = stage;
     }
 
-    void spawnRavers(ServerLevel level) {
+    void spawnRavingPillagers(ServerLevel level) {
         if (this.stage.floor().isEmpty()) {
             this.stage.collectFloor();
         }
         RandomSource random = this.boss.getRandom();
-        int min = Math.min(PlatformHelper.getBigCheeseMinRavers(), PlatformHelper.getBigCheeseMaxRavers());
-        int max = Math.max(PlatformHelper.getBigCheeseMinRavers(), PlatformHelper.getBigCheeseMaxRavers());
+        int min = Math.min(PlatformHelper.getBigCheeseMinRavingPillagers(), PlatformHelper.getBigCheeseMaxRavingPillagers());
+        int max = Math.max(PlatformHelper.getBigCheeseMinRavingPillagers(), PlatformHelper.getBigCheeseMaxRavingPillagers());
         int count = Math.max(0, min + random.nextInt(max - min + 1) + this.boss.pick(-1, 0, 1));
         List<BlockPos> spots = new ArrayList<>();
         for (BlockPos tile : this.stage.floor()) {
@@ -61,15 +61,15 @@ final class BigCheeseCrowd {
         Collections.shuffle(spots, new Random(random.nextLong()));
         for (int i = 0; i < Math.min(count, spots.size()); i++) {
             BlockPos spot = spots.get(i);
-            Raver raver = EntityTypeRegistry.RAVER.get().create(level);
-            if (raver == null) {
+            RavingPillager raving_pillager = EntityTypeRegistry.RAVING_PILLAGER.get().create(level);
+            if (raving_pillager == null) {
                 continue;
             }
             float yaw = faceBoss(spot);
-            raver.moveTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, yaw, 0.0F);
-            raver.setYHeadRot(yaw);
-            raver.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.MOB_SUMMONED, null);
-            level.addFreshEntity(raver);
+            raving_pillager.moveTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, yaw, 0.0F);
+            raving_pillager.setYHeadRot(yaw);
+            raving_pillager.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.MOB_SUMMONED, null);
+            level.addFreshEntity(raving_pillager);
         }
     }
 

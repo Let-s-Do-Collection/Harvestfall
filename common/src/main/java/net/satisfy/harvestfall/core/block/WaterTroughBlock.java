@@ -51,7 +51,7 @@ public class WaterTroughBlock extends BaseEntityBlock {
     public static final MapCodec<WaterTroughBlock> CODEC = simpleCodec(WaterTroughBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
-    private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
+    private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
 
     public WaterTroughBlock(Properties properties) {
         super(properties);

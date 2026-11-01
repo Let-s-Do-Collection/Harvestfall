@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/door_bottom_left",
-  "textures": {
-    "top": "harvestfall:block/iron_banded_door_top",
-    "bottom": "harvestfall:block/iron_banded_door_bottom"
-  }
-}

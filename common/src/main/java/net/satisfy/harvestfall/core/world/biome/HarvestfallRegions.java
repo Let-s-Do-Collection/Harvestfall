@@ -40,6 +40,7 @@ public final class HarvestfallRegions {
     private static volatile Holder<Biome> river;
     private static volatile BiomeProbe probe;
     private static volatile long generation;
+    private static final int MAX_CACHED_REGIONS = 4096;
     private static final Map<Long, Region> REGIONS = new ConcurrentHashMap<>();
 
     private HarvestfallRegions() {
@@ -184,6 +185,9 @@ public final class HarvestfallRegions {
         Region region = REGIONS.get(key);
         if (region == null) {
             Region found = findRegion(current, cellX, cellZ);
+            if (REGIONS.size() >= MAX_CACHED_REGIONS) {
+                REGIONS.clear();
+            }
             region = REGIONS.putIfAbsent(key, found);
             if (region == null) {
                 region = found;

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "harvestfall:item/harvestfall_compass_18"
+    "layer0": "harvestfall:item/harvestfall_compass_17"
   }
 }

@@ -1,0 +1,14 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "harvestfall:mine/mine_entrance",
+        "processors": "harvestfall:mine_level_1",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

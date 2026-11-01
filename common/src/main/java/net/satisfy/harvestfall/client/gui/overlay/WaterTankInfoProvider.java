@@ -24,6 +24,11 @@ public class WaterTankInfoProvider implements BlockInfoProvider {
         }
         WaterTankBlockEntity.Group group = WaterTankBlockEntity.group(level, pos);
         List<InfoSection> sections = new ArrayList<>();
+        if (group.boiling(level)) {
+            sections.add(InfoSection.title(Component.translatable("hud.harvestfall.water_tank.boiling").withStyle(ChatFormatting.GOLD)));
+        } else if (group.heated(level)) {
+            sections.add(InfoSection.title(Component.translatable("hud.harvestfall.water_tank.needs_water").withStyle(ChatFormatting.GOLD)));
+        }
         if (group.space() == 0) {
             sections.add(InfoSection.title(Component.translatable("hud.harvestfall.water_tank.full").withStyle(ChatFormatting.GREEN)));
         } else if (group.amount() > 0) {

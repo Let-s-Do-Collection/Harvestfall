@@ -218,9 +218,10 @@ public final class HarvestfallRoads {
             case WINDMILL -> Blocks.GREEN_WOOL.defaultBlockState();
             case HOUSE -> Blocks.PURPLE_WOOL.defaultBlockState();
             case MINE -> Blocks.BLACK_WOOL.defaultBlockState();
-            case CHURCH -> Blocks.WHITE_WOOL.defaultBlockState();
-            case INN -> Blocks.ORANGE_WOOL.defaultBlockState();
-            case RESIDENCE -> Blocks.LIGHT_BLUE_WOOL.defaultBlockState();
+            case TOWNHOUSE -> Blocks.WHITE_WOOL.defaultBlockState();
+            case ARMORER -> Blocks.ORANGE_WOOL.defaultBlockState();
+            case MASON -> Blocks.LIGHT_BLUE_WOOL.defaultBlockState();
+            case BLACKSMITH, BUTCHER, HOUSE_1, HOUSE_2, HOUSE_3 -> Blocks.RED_WOOL.defaultBlockState();
             case NONE -> null;
         };
     }

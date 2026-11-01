@@ -20,6 +20,7 @@ import java.util.Map;
 public class WardData extends SavedData {
     private static final String NAME = Harvestfall.MOD_ID + "_wards";
     private final Map<BlockPos, List<BoundingBox>> wards = new HashMap<>();
+    private final Map<BlockPos, List<BoundingBox>> barred = new HashMap<>();
 
     public static WardData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new Factory<>(WardData::new, WardData::load, null), NAME);
@@ -32,7 +33,23 @@ public class WardData extends SavedData {
         }
     }
 
+    public void bar(BlockPos beacon, List<BoundingBox> areas) {
+        this.barred.put(beacon.immutable(), List.copyOf(areas));
+    }
+
+    public boolean bars(BlockPos pos) {
+        for (List<BoundingBox> areas : this.barred.values()) {
+            for (BoundingBox area : areas) {
+                if (area.isInside(pos)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public void remove(BlockPos beacon) {
+        this.barred.remove(beacon);
         if (this.wards.remove(beacon) != null) {
             setDirty();
         }

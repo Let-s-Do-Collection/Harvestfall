@@ -197,7 +197,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "harvestfall:torch"
+          "name": "harvestfall:raider_torch"
         }
       ],
       "conditions": [

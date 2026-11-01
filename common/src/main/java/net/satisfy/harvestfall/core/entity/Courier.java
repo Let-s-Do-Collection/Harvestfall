@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.core.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -17,7 +19,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.platform.PlatformHelper;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -47,6 +48,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
+import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.satisfy.harvestfall.core.entity.ai.CourierFollowEscortGoal;
@@ -60,6 +62,7 @@ import java.util.UUID;
 
 public class Courier extends PathfinderMob {
     public static final int COWER_LENGTH = 60;
+    public static final float COWER_HEIGHT = 0.65F;
     private static final double ALERT_RANGE = 24.0D;
     private static final double PATROL_DESPAWN_DISTANCE = 16384.0D;
     private static final EntityDataAccessor<Integer> COWER = SynchedEntityData.defineId(Courier.class, EntityDataSerializers.INT);
@@ -104,6 +107,20 @@ public class Courier extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(COWER, 0);
         builder.define(SHIELDED, false);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (COWER.equals(accessor)) {
+            this.refreshDimensions();
+        }
+    }
+
+    @Override
+    protected @NotNull EntityDimensions getDefaultDimensions(@NotNull Pose pose) {
+        EntityDimensions dimensions = super.getDefaultDimensions(pose);
+        return isCowering() ? dimensions.scale(1.0F, Courier.COWER_HEIGHT) : dimensions;
     }
 
     public int getCowerTicks() {
@@ -168,8 +185,8 @@ public class Courier extends PathfinderMob {
         if (shielded != isShielded()) {
             this.entityData.set(SHIELDED, shielded);
             if (!shielded) {
-                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY() + 1.0D, this.getZ(), 30, 0.5D, 0.8D, 0.5D, 0.1D);
-                this.playSound(SoundEvents.BEACON_DEACTIVATE, 1.0F, 1.2F);
+                serverLevel.sendParticles(ParticleTypeRegistry.ELECTRIC_SPARK.get(), this.getX(), this.getY() + 1.0D, this.getZ(), 30, 0.5D, 0.8D, 0.5D, 0.1D);
+                this.playSound(SoundEvents.SHIELD_BREAK, 1.0F, 1.0F);
             }
         }
     }

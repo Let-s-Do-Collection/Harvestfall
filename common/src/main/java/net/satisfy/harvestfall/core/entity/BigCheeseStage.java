@@ -315,8 +315,8 @@ final class BigCheeseStage {
         if (deck != null) {
             deck.remember(this.boss.blockPosition(), this.boss.getYRot(), broken);
         }
-        for (Raver raver : level.getEntitiesOfClass(Raver.class, this.boss.getBoundingBox().inflate(BigCheese.ARENA_RANGE))) {
-            raver.kill();
+        for (RavingPillager raving_pillager : level.getEntitiesOfClass(RavingPillager.class, this.boss.getBoundingBox().inflate(BigCheese.ARENA_RANGE))) {
+            raving_pillager.kill();
         }
         this.floor.clear();
     }

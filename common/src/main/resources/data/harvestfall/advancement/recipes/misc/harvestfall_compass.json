@@ -17,12 +17,12 @@
         ]
       }
     },
-    "has_iron_nugget": {
+    "has_rusty_plates": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "minecraft:iron_nugget"
+            "items": "harvestfall:rusty_plates"
           }
         ]
       }
@@ -52,7 +52,7 @@
     [
       "has_the_recipe",
       "has_copper_ingot",
-      "has_iron_nugget",
+      "has_rusty_plates",
       "has_compass",
       "has_wheat"
     ]

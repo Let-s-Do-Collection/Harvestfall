@@ -15,13 +15,11 @@ import net.satisfy.harvestfall.core.entity.DustDevil;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
+import net.satisfy.harvestfall.platform.PlatformHelper;
 
 public final class DustDevilSpawner {
     private static final int CHECK_INTERVAL = 20 * 10;
-    private static final float CHANCE = 0.25F;
-    private static final float STORM_CHANCE = 0.6F;
     private static final int NEARBY_RADIUS = 96;
-    private static final int NIGHT_MAX_NEARBY = 3;
     private static final int MIN_DISTANCE = 24;
     private static final int MAX_DISTANCE = 48;
     private static final int ATTEMPTS = 24;
@@ -38,16 +36,18 @@ public final class DustDevilSpawner {
     }
 
     private static void tick(ServerLevel level) {
-        if (level.getGameTime() % CHECK_INTERVAL != 0 || level.dimension() != Level.OVERWORLD || level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (level.getGameTime() % CHECK_INTERVAL != 0 || level.dimension() != Level.OVERWORLD || level.getDifficulty() == Difficulty.PEACEFUL || !PlatformHelper.isDustDevilsEnabled()) {
             return;
         }
         RandomSource random = level.getRandom();
         boolean storm = DustStorm.isRaging(level);
+        float chance = storm ? PlatformHelper.getDustDevilStormSpawnChance() : PlatformHelper.getDustDevilSpawnChance();
+        int maxNearby = storm ? PlatformHelper.getDustDevilStormMaxNearby() : level.isNight() ? PlatformHelper.getDustDevilNightMaxNearby() : PlatformHelper.getDustDevilMaxNearby();
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HarvestfallBiomeKeys.IS_HARVESTFALL) || random.nextFloat() >= (storm ? STORM_CHANCE : CHANCE)) {
+            if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HarvestfallBiomeKeys.IS_HARVESTFALL) || random.nextFloat() >= chance) {
                 continue;
             }
-            if (level.getEntities(EntityTypeRegistry.DUST_DEVIL.get(), player.getBoundingBox().inflate(NEARBY_RADIUS), e -> true).size() >= (level.isNight() ? NIGHT_MAX_NEARBY : 1)) {
+            if (level.getEntities(EntityTypeRegistry.DUST_DEVIL.get(), player.getBoundingBox().inflate(NEARBY_RADIUS), e -> true).size() >= maxNearby) {
                 continue;
             }
             for (int i = 0; i < ATTEMPTS; i++) {

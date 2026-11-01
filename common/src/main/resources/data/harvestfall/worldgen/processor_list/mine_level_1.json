@@ -1,0 +1,349 @@
+{
+  "processors": [
+    {
+      "processor_type": "harvestfall:mine_palette",
+      "replace": [
+        "minecraft:stone",
+        "minecraft:cobblestone",
+        "minecraft:mossy_cobblestone",
+        "harvestfall:caliche",
+        "harvestfall:cobbled_caliche",
+        "harvestfall:mossy_cobbled_caliche"
+      ],
+      "wall": {
+        "type": "minecraft:weighted_state_provider",
+        "entries": [
+          {
+            "weight": 4,
+            "data": {
+              "Name": "minecraft:cobblestone"
+            }
+          },
+          {
+            "weight": 4,
+            "data": {
+              "Name": "minecraft:stone"
+            }
+          },
+          {
+            "weight": 3,
+            "data": {
+              "Name": "minecraft:mossy_cobblestone"
+            }
+          }
+        ]
+      },
+      "floor": {
+        "type": "minecraft:weighted_state_provider",
+        "entries": [
+          {
+            "weight": 4,
+            "data": {
+              "Name": "minecraft:stone_bricks"
+            }
+          },
+          {
+            "weight": 3,
+            "data": {
+              "Name": "minecraft:stone"
+            }
+          },
+          {
+            "weight": 3,
+            "data": {
+              "Name": "minecraft:cobblestone"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "processor_type": "harvestfall:mine_ore_vein",
+      "veins": [
+        {
+          "target": "minecraft:stone",
+          "ore": {
+            "Name": "minecraft:coal_ore"
+          },
+          "chance": 0.012,
+          "size": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 2,
+            "max_inclusive": 5
+          }
+        },
+        {
+          "target": "minecraft:stone",
+          "ore": {
+            "Name": "minecraft:copper_ore"
+          },
+          "chance": 0.008,
+          "size": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 2,
+            "max_inclusive": 5
+          }
+        },
+        {
+          "target": "minecraft:stone",
+          "ore": {
+            "Name": "minecraft:iron_ore"
+          },
+          "chance": 0.005,
+          "size": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 4
+          }
+        }
+      ]
+    },
+    {
+      "processor_type": "harvestfall:mine_decoration",
+      "chance": 0.08,
+      "entries": [
+        {
+          "state": {
+            "Name": "minecraft:barrel",
+            "Properties": {
+              "facing": "up"
+            }
+          },
+          "weight": 6,
+          "loot_table": "harvestfall:chests/mine",
+          "stack_chance": 0.25,
+          "stack_state": {
+            "Name": "minecraft:barrel",
+            "Properties": {
+              "facing": "up"
+            }
+          }
+        },
+        {
+          "state": {
+            "Name": "minecraft:barrel",
+            "Properties": {
+              "facing": "north"
+            }
+          },
+          "weight": 4,
+          "stack_chance": 0.3,
+          "stack_state": {
+            "Name": "minecraft:barrel",
+            "Properties": {
+              "facing": "up"
+            }
+          }
+        },
+        {
+          "state": {
+            "Name": "minecraft:chest",
+            "Properties": {
+              "facing": "north"
+            }
+          },
+          "weight": 2,
+          "loot_table": "harvestfall:chests/mine",
+          "stack_chance": 0.2,
+          "stack_state": {
+            "Name": "minecraft:barrel",
+            "Properties": {
+              "facing": "up"
+            }
+          }
+        },
+        {
+          "state": {
+            "Name": "minecraft:stone_bricks"
+          },
+          "weight": 4,
+          "stack_chance": 0.3,
+          "stack_state": {
+            "Name": "minecraft:stone_brick_slab",
+            "Properties": {
+              "type": "bottom"
+            }
+          }
+        },
+        {
+          "state": {
+            "Name": "minecraft:cracked_stone_bricks"
+          },
+          "weight": 3,
+          "stack_chance": 0.2,
+          "stack_state": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "state": {
+            "Name": "minecraft:stone_brick_slab",
+            "Properties": {
+              "type": "bottom"
+            }
+          },
+          "weight": 4
+        },
+        {
+          "state": {
+            "Name": "minecraft:gravel"
+          },
+          "weight": 3,
+          "stack_chance": 0.3,
+          "stack_state": {
+            "Name": "harvestfall:caliche_rubble_slab",
+            "Properties": {
+              "type": "bottom"
+            }
+          }
+        },
+        {
+          "state": {
+            "Name": "harvestfall:caliche_rubble"
+          },
+          "weight": 3,
+          "stack_chance": 0.25,
+          "stack_state": {
+            "Name": "harvestfall:caliche_rubble_slab",
+            "Properties": {
+              "type": "bottom"
+            }
+          }
+        },
+        {
+          "state": {
+            "Name": "harvestfall:cobbled_caliche"
+          },
+          "weight": 2,
+          "stack_chance": 0.3,
+          "stack_state": {
+            "Name": "harvestfall:cobbled_caliche_slab",
+            "Properties": {
+              "type": "bottom"
+            }
+          }
+        },
+        {
+          "state": {
+            "Name": "harvestfall:caliche_rubble_slab",
+            "Properties": {
+              "type": "bottom"
+            }
+          },
+          "weight": 4
+        },
+        {
+          "state": {
+            "Name": "harvestfall:cobbled_caliche_slab",
+            "Properties": {
+              "type": "bottom"
+            }
+          },
+          "weight": 3
+        },
+        {
+          "state": {
+            "Name": "harvestfall:hay_pile",
+            "Properties": {
+              "type": "double",
+              "lurking": "false"
+            }
+          },
+          "weight": 8,
+          "stack_chance": 0.6,
+          "stack_state": {
+            "Name": "harvestfall:hay_pile",
+            "Properties": {
+              "type": "bottom",
+              "lurking": "false"
+            }
+          },
+          "scatter": {
+            "Name": "harvestfall:hay_pile_carpet",
+            "Properties": {
+              "style": "strands"
+            }
+          },
+          "cluster": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 3,
+            "max_inclusive": 6
+          },
+          "cluster_state": {
+            "Name": "harvestfall:hay_pile",
+            "Properties": {
+              "type": "double",
+              "lurking": "false"
+            }
+          }
+        },
+        {
+          "state": {
+            "Name": "harvestfall:hay_pile",
+            "Properties": {
+              "type": "double",
+              "lurking": "true"
+            }
+          },
+          "weight": 4,
+          "stack_chance": 0.6,
+          "stack_state": {
+            "Name": "harvestfall:hay_pile",
+            "Properties": {
+              "type": "bottom",
+              "lurking": "false"
+            }
+          },
+          "scatter": {
+            "Name": "harvestfall:hay_pile_carpet",
+            "Properties": {
+              "style": "strands"
+            }
+          },
+          "cluster": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 3,
+            "max_inclusive": 6
+          },
+          "cluster_state": {
+            "Name": "harvestfall:hay_pile",
+            "Properties": {
+              "type": "double",
+              "lurking": "false"
+            }
+          }
+        },
+        {
+          "state": {
+            "Name": "harvestfall:hay_pile_carpet",
+            "Properties": {
+              "style": "flat"
+            }
+          },
+          "weight": 5
+        },
+        {
+          "state": {
+            "Name": "harvestfall:hay_pile_carpet",
+            "Properties": {
+              "style": "strands"
+            }
+          },
+          "weight": 4
+        }
+      ],
+      "ceiling_chance": 0.08,
+      "ceiling_entries": [
+        {
+          "state": {
+            "Name": "minecraft:cobweb"
+          },
+          "weight": 1
+        }
+      ],
+      "minecart_chance": 0.02,
+      "chest_minecart_chance": 0.4,
+      "minecart_loot_table": "harvestfall:chests/mine"
+    }
+  ]
+}

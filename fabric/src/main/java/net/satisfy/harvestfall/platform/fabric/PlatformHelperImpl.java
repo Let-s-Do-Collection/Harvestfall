@@ -4,400 +4,448 @@ import me.shedaniel.autoconfig.AutoConfig;
 import net.satisfy.harvestfall.fabric.config.HarvestfallFabricConfig;
 
 public class PlatformHelperImpl {
+    private static HarvestfallFabricConfig config() {
+        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig();
+    }
+
     public static double getWindmillSpeedMultiplier() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().windmill.windmillSpeedMultiplier;
+        return config().windmill.windmillSpeedMultiplier;
     }
 
     public static boolean isWeatherWindEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().windmill.enableWeatherWind;
+        return config().windmill.enableWeatherWind;
     }
 
     public static boolean isRaiderPatrolsEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.raiders.enableRaiderPatrols;
+        return config().mobs.raiders.enableRaiderPatrols;
     }
 
     public static boolean isRaiderAmbushesEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.raiders.enableRaiderAmbushes;
+        return config().mobs.raiders.enableRaiderAmbushes;
     }
 
     public static boolean isRaiderProwlersEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.raiders.enableRaiderProwlers;
+        return config().mobs.raiders.enableRaiderProwlers;
     }
 
     public static int getRaiderSpawnInterval() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.raiders.raiderSpawnInterval;
+        return config().mobs.raiders.raiderSpawnInterval;
     }
 
     public static int getRaiderMaxNearby() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.raiders.raiderMaxNearby;
+        return config().mobs.raiders.raiderMaxNearby;
     }
 
     public static float getRaiderCriticalChance() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.raiders.raiderCriticalChance / 100.0F;
+        return config().mobs.raiders.raiderCriticalChance / 100.0F;
     }
 
     public static int getRaiderReinforcementRange() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.raiders.raiderReinforcementRange;
+        return config().mobs.raiders.raiderReinforcementRange;
     }
 
     public static int getRaiderReinforcementMaxNearby() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.raiders.raiderReinforcementMaxNearby;
+        return config().mobs.raiders.raiderReinforcementMaxNearby;
     }
 
     public static float getCinderraiderChance() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.cinderraiders.cinderraiderChance / 100.0F;
+        return config().mobs.cinderraiders.cinderraiderChance / 100.0F;
     }
 
     public static float getCinderraiderHealerChance() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.cinderraiders.cinderraiderHealerChance / 100.0F;
+        return config().mobs.cinderraiders.cinderraiderHealerChance / 100.0F;
     }
 
     public static int getCinderraiderBoltDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.cinderraiders.cinderraiderBoltDamage;
+        return config().mobs.cinderraiders.cinderraiderBoltDamage;
     }
 
     public static int getCinderraiderRingDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.cinderraiders.cinderraiderRingDamage;
+        return config().mobs.cinderraiders.cinderraiderRingDamage;
     }
 
     public static boolean isHarrowerAlarmEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.harrowers.enableHarrowerAlarm;
+        return config().mobs.harrowers.enableHarrowerAlarm;
     }
 
     public static int getHarrowerAlarmCooldown() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.harrowers.harrowerAlarmCooldown;
+        return config().mobs.harrowers.harrowerAlarmCooldown;
     }
 
     public static int getBigCheeseWarningTime() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.bigCheese.bigCheeseWarningTime;
+        return config().mobs.bigCheese.bigCheeseWarningTime;
     }
 
     public static int getBigCheeseSteamDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.bigCheese.bigCheeseSteamDamage;
+        return config().mobs.bigCheese.bigCheeseSteamDamage;
     }
 
     public static int getBigCheeseSprayInterval() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.bigCheese.bigCheeseSprayInterval;
+        return config().mobs.bigCheese.bigCheeseSprayInterval;
     }
 
     public static int getBigCheeseSprayDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.bigCheese.bigCheeseSprayDamage;
+        return config().mobs.bigCheese.bigCheeseSprayDamage;
     }
 
-    public static int getBigCheeseMinRavers() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.bigCheese.bigCheeseMinRavers;
+    public static int getBigCheeseMinRavingPillagers() {
+        return config().mobs.bigCheese.bigCheeseMinRavingPillagers;
     }
 
-    public static int getBigCheeseMaxRavers() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.bigCheese.bigCheeseMaxRavers;
+    public static int getBigCheeseMaxRavingPillagers() {
+        return config().mobs.bigCheese.bigCheeseMaxRavingPillagers;
     }
 
     public static int getBigCheeseAfterhourHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.bigCheese.bigCheeseAfterhourHealth;
+        return config().mobs.bigCheese.bigCheeseAfterhourHealth;
     }
 
     public static int getBigCheeseShockDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.bigCheese.bigCheeseShockDamage;
+        return config().mobs.bigCheese.bigCheeseShockDamage;
     }
 
     public static int getBigCheeseShockDuration() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.bigCheese.bigCheeseShockDuration;
+        return config().mobs.bigCheese.bigCheeseShockDuration;
     }
 
     public static int getBigCheeseSpeakerDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.bigCheese.bigCheeseSpeakerDamage;
+        return config().mobs.bigCheese.bigCheeseSpeakerDamage;
     }
 
     public static boolean isHarvestersEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.harvesters.enableHarvesters;
+        return config().mobs.harvesters.enableHarvesters;
     }
 
     public static boolean isHarvesterRemainsEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.harvesters.enableHarvesterRemains;
+        return config().mobs.harvesters.enableHarvesterRemains;
     }
 
     public static float getHarvesterAggressiveChance() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.harvesters.harvesterAggressiveChance / 100.0F;
+        return config().mobs.harvesters.harvesterAggressiveChance / 100.0F;
     }
 
     public static int getHarvesterCriticalDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.harvesters.harvesterCriticalDamage;
+        return config().mobs.harvesters.harvesterCriticalDamage;
     }
 
     public static int getHarvesterKickDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.harvesters.harvesterKickDamage;
+        return config().mobs.harvesters.harvesterKickDamage;
     }
 
     public static int getHarvesterCompanionDuration() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.harvesters.harvesterCompanionDuration;
+        return config().mobs.harvesters.harvesterCompanionDuration;
     }
 
     public static int getHarvesterArrowChargeCost() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.harvesters.harvesterArrowChargeCost;
+        return config().mobs.harvesters.harvesterArrowChargeCost;
     }
 
     public static int getShockedArrowDuration() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.harvesters.shockedArrowDuration;
+        return config().mobs.harvesters.shockedArrowDuration;
     }
 
     public static boolean isHayPileAmbushesEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.strawlurkers.enableHayPileAmbushes;
+        return config().mobs.strawlurkers.enableHayPileAmbushes;
     }
 
     public static float getStrawlurkerCriticalChance() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.strawlurkers.strawlurkerCriticalChance / 100.0F;
+        return config().mobs.strawlurkers.strawlurkerCriticalChance / 100.0F;
     }
 
     public static int getStrawlurkerCriticalDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.strawlurkers.strawlurkerCriticalDamage;
+        return config().mobs.strawlurkers.strawlurkerCriticalDamage;
     }
 
     public static int getStrawlurkerSlamDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.strawlurkers.strawlurkerSlamDamage;
+        return config().mobs.strawlurkers.strawlurkerSlamDamage;
+    }
+
+    public static boolean isDustDevilsEnabled() {
+        return config().mobs.dustDevils.enableDustDevils;
+    }
+
+    public static float getDustDevilSpawnChance() {
+        return config().mobs.dustDevils.dustDevilSpawnChance / 100.0F;
+    }
+
+    public static int getDustDevilMaxNearby() {
+        return config().mobs.dustDevils.dustDevilMaxNearby;
+    }
+
+    public static int getDustDevilNightMaxNearby() {
+        return config().mobs.dustDevils.dustDevilNightMaxNearby;
+    }
+
+    public static float getDustDevilStormSpawnChance() {
+        return config().mobs.dustDevils.dustDevilStormSpawnChance / 100.0F;
+    }
+
+    public static int getDustDevilStormMaxNearby() {
+        return config().mobs.dustDevils.dustDevilStormMaxNearby;
     }
 
     public static boolean isDustStormsEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().dustStorms.enableDustStorms;
+        return config().dustStorms.enableDustStorms;
     }
 
     public static boolean isDustStormCropDamageEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().dustStorms.enableDustStormCropDamage;
+        return config().dustStorms.enableDustStormCropDamage;
     }
 
     public static float getDustStormCropDamageChance() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().dustStorms.dustStormCropDamageChance / 100.0F;
+        return config().dustStorms.dustStormCropDamageChance / 100.0F;
     }
 
     public static int getRaiderHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.raiderHealth;
+        return config().mobStats.raiderHealth;
     }
 
     public static int getRaiderAttackDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.raiderAttackDamage;
+        return config().mobStats.raiderAttackDamage;
     }
 
     public static int getRaiderArmor() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.raiderArmor;
+        return config().mobStats.raiderArmor;
     }
 
     public static float getIronwardenPatrolChance() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.ironwardens.ironwardenPatrolChance / 100.0F;
+        return config().mobs.ironwardens.ironwardenPatrolChance / 100.0F;
     }
 
     public static float getIronwardenBlockChance() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobs.ironwardens.ironwardenBlockChance / 100.0F;
+        return config().mobs.ironwardens.ironwardenBlockChance / 100.0F;
     }
 
     public static int getIronwardenHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.ironwardenHealth;
+        return config().mobStats.ironwardenHealth;
     }
 
     public static int getIronwardenAttackDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.ironwardenAttackDamage;
+        return config().mobStats.ironwardenAttackDamage;
     }
 
     public static int getIronwardenArmor() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.ironwardenArmor;
+        return config().mobStats.ironwardenArmor;
     }
 
     public static int getCinderraiderHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.cinderraiderHealth;
+        return config().mobStats.cinderraiderHealth;
     }
 
     public static int getCinderraiderAttackDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.cinderraiderAttackDamage;
+        return config().mobStats.cinderraiderAttackDamage;
     }
 
     public static int getHarrowerHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.harrowerHealth;
+        return config().mobStats.harrowerHealth;
     }
 
     public static int getHarvesterHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.harvesterHealth;
+        return config().mobStats.harvesterHealth;
     }
 
     public static int getHarvesterAttackDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.harvesterAttackDamage;
+        return config().mobStats.harvesterAttackDamage;
     }
 
     public static int getHarvesterArmor() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.harvesterArmor;
+        return config().mobStats.harvesterArmor;
     }
 
     public static int getStrawlurkerHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.strawlurkerHealth;
+        return config().mobStats.strawlurkerHealth;
     }
 
     public static int getStrawlurkerAttackDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.strawlurkerAttackDamage;
+        return config().mobStats.strawlurkerAttackDamage;
     }
 
     public static int getStrawlurkerArmor() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.strawlurkerArmor;
+        return config().mobStats.strawlurkerArmor;
     }
 
     public static int getBigCheeseHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.bigCheeseHealth;
+        return config().mobStats.bigCheeseHealth;
     }
 
     public static int getBigCheeseArmor() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.bigCheeseArmor;
+        return config().mobStats.bigCheeseArmor;
     }
 
     public static int getSpeakerHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.speakerHealth;
+        return config().mobStats.speakerHealth;
     }
 
     public static int getCourierHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.courierHealth;
+        return config().mobStats.courierHealth;
     }
 
-    public static int getRaverHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.raverHealth;
+    public static int getRavingPillagerHealth() {
+        return config().mobStats.ravingPillagerHealth;
     }
 
     public static int getDustDevilHealth() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.dustDevilHealth;
+        return config().mobStats.dustDevilHealth;
     }
 
-    public static boolean isRaverDamageEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().mobStats.enableRaverDamage;
+    public static boolean isRavingPillagerDamageEnabled() {
+        return config().mobStats.enableRavingPillagerDamage;
     }
 
     public static boolean showSettlersBowlInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showSettlersBowlInfo;
+        return config().infoTooltips.showSettlersBowlInfo;
     }
 
     public static boolean showWindmillInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showWindmillInfo;
+        return config().infoTooltips.showWindmillInfo;
     }
 
     public static boolean showWindVaneInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showWindVaneInfo;
+        return config().infoTooltips.showWindVaneInfo;
     }
 
     public static boolean showRaidDeckInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showRaidDeckInfo;
+        return config().infoTooltips.showRaidDeckInfo;
     }
 
     public static boolean showWaterPumpInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showWaterPumpInfo;
+        return config().infoTooltips.showWaterPumpInfo;
     }
 
     public static boolean showWaterTankInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showWaterTankInfo;
+        return config().infoTooltips.showWaterTankInfo;
     }
 
     public static boolean showCellarInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showCellarInfo;
+        return config().infoTooltips.showCellarInfo;
     }
 
     public static boolean showMailboxInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showMailboxInfo;
+        return config().infoTooltips.showMailboxInfo;
     }
 
     public static boolean showSaddleRackInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showSaddleRackInfo;
+        return config().infoTooltips.showSaddleRackInfo;
     }
 
     public static boolean showHarvesterInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showHarvesterInfo;
+        return config().infoTooltips.showHarvesterInfo;
     }
 
     public static boolean showSpotlightInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showSpotlightInfo;
+        return config().infoTooltips.showSpotlightInfo;
+    }
+
+    public static double getStaggeredEffectDurationMultiplier() {
+        return config().effects.staggered.staggeredEffectDurationMultiplier;
+    }
+
+    public static double getShockedEffectDurationMultiplier() {
+        return config().effects.shocked.shockedEffectDurationMultiplier;
+    }
+
+    public static double getConcussedEffectDurationMultiplier() {
+        return config().effects.concussed.concussedEffectDurationMultiplier;
     }
 
     public static int getBleedingEffectDuration() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().effects.bleeding.bleedingEffectDuration;
+        return config().effects.bleeding.bleedingEffectDuration;
     }
 
     public static int getBleedingEffectInterval() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().effects.bleeding.bleedingEffectInterval;
+        return config().effects.bleeding.bleedingEffectInterval;
     }
 
     public static int getBleedingEffectDamage() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().effects.bleeding.bleedingEffectDamage;
+        return config().effects.bleeding.bleedingEffectDamage;
+    }
+
+    public static boolean isBumpSwingingEnabled() {
+        return config().misc.enableBumpSwinging;
     }
 
     public static boolean reduceFlashingLights() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().misc.reduceFlashingLights;
+        return config().misc.reduceFlashingLights;
     }
 
     public static void setReduceFlashingLights(boolean reduce) {
-        AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().misc.reduceFlashingLights = reduce;
+        config().misc.reduceFlashingLights = reduce;
         AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).save();
     }
 
     public static boolean isFirefliesEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().misc.enableFireflies;
+        return config().misc.enableFireflies;
     }
 
     public static int getHarvestfallStewNutrition() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().food.harvestfallStewNutrition;
+        return config().food.harvestfallStewNutrition;
     }
 
     public static double getHarvestfallStewSaturation() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().food.harvestfallStewSaturation;
+        return config().food.harvestfallStewSaturation;
     }
 
     public static int getTransformerRange() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.transformerRange;
+        return config().transformer.transformerRange;
     }
 
     public static boolean isTransformerOverloadEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.enableTransformerOverload;
+        return config().transformer.enableTransformerOverload;
     }
 
     public static int getTransformerMaxLoad() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.transformerMaxLoad;
+        return config().transformer.transformerMaxLoad;
     }
 
     public static int getTransformerOverloadDuration() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.transformerOverloadDuration;
+        return config().transformer.transformerOverloadDuration;
     }
 
     public static boolean isTransformerLightningEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.enableTransformerLightning;
+        return config().transformer.enableTransformerLightning;
     }
 
     public static int getTransformerOverchargeDuration() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.transformerOverchargeDuration;
+        return config().transformer.transformerOverchargeDuration;
     }
 
     public static double getTransformerOverchargeMultiplier() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().transformer.transformerOverchargeMultiplier;
+        return config().transformer.transformerOverchargeMultiplier;
     }
 
     public static boolean showTransformerInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showTransformerInfo;
+        return config().infoTooltips.showTransformerInfo;
     }
 
     public static boolean isShutterSwingingEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().shutters.enableShutterSwinging;
+        return config().shutters.enableShutterSwinging;
     }
 
     public static boolean isShutterBreakingPotsEnabled() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().shutters.enableShutterBreakingPots;
+        return config().shutters.enableShutterBreakingPots;
+    }
+
+    public static boolean isSiloExplosionEnabled() {
+        return config().wardBeacon.enableSiloExplosion;
     }
 
     public static int getWarningLightRange() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().warningLight.warningLightRange;
+        return config().warningLight.warningLightRange;
     }
 
     public static boolean showWarningLightInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showWarningLightInfo;
+        return config().infoTooltips.showWarningLightInfo;
     }
 
     public static boolean showBigButtonInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showBigButtonInfo;
+        return config().infoTooltips.showBigButtonInfo;
     }
 
     public static boolean showShutterInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showShutterInfo;
+        return config().infoTooltips.showShutterInfo;
     }
 
     public static boolean showWindowsillLedgeInfo() {
-        return AutoConfig.getConfigHolder(HarvestfallFabricConfig.class).getConfig().infoTooltips.showWindowsillLedgeInfo;
+        return config().infoTooltips.showWindowsillLedgeInfo;
     }
 }

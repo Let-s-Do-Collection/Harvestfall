@@ -1,10 +1,13 @@
 package net.satisfy.harvestfall.core.redstone;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -118,19 +121,34 @@ public final class TransformerField {
     public static void notifyArea(Level level, BlockPos center, Block source, int radius) {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int radiusSqr = radius * radius;
-        for (int x = -radius; x <= radius; x++) {
-            for (int y = -radius; y <= radius; y++) {
-                for (int z = -radius; z <= radius; z++) {
-                    if (x * x + y * y + z * z > radiusSqr) {
+        int minSectionY = SectionPos.blockToSectionCoord(Math.max(level.getMinBuildHeight(), center.getY() - radius));
+        int maxSectionY = SectionPos.blockToSectionCoord(Math.min(level.getMaxBuildHeight() - 1, center.getY() + radius));
+        for (int chunkX = SectionPos.blockToSectionCoord(center.getX() - radius); chunkX <= SectionPos.blockToSectionCoord(center.getX() + radius); chunkX++) {
+            for (int chunkZ = SectionPos.blockToSectionCoord(center.getZ() - radius); chunkZ <= SectionPos.blockToSectionCoord(center.getZ() + radius); chunkZ++) {
+                if (!(level.getChunkSource().getChunkNow(chunkX, chunkZ) instanceof LevelChunk chunk)) {
+                    continue;
+                }
+                for (int sectionY = minSectionY; sectionY <= maxSectionY; sectionY++) {
+                    LevelChunkSection section = chunk.getSection(chunk.getSectionIndexFromSectionY(sectionY));
+                    if (section.hasOnlyAir()) {
                         continue;
                     }
-                    cursor.set(center.getX() + x, center.getY() + y, center.getZ() + z);
-                    if (!level.isLoaded(cursor)) {
-                        continue;
-                    }
-                    BlockState state = level.getBlockState(cursor);
-                    if (!state.isAir()) {
-                        level.neighborChanged(cursor.immutable(), source, center);
+                    for (int y = 0; y < 16; y++) {
+                        int dy = SectionPos.sectionToBlockCoord(sectionY) + y - center.getY();
+                        for (int x = 0; x < 16; x++) {
+                            int dx = SectionPos.sectionToBlockCoord(chunkX) + x - center.getX();
+                            for (int z = 0; z < 16; z++) {
+                                int dz = SectionPos.sectionToBlockCoord(chunkZ) + z - center.getZ();
+                                if (dx * dx + dy * dy + dz * dz > radiusSqr) {
+                                    continue;
+                                }
+                                BlockState state = section.getBlockState(x, y, z);
+                                if (!state.isAir()) {
+                                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                                    level.neighborChanged(cursor.immutable(), source, center);
+                                }
+                            }
+                        }
                     }
                 }
             }

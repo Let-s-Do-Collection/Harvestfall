@@ -18,7 +18,7 @@ public abstract class HorseRendererMixin extends AbstractHorseRenderer<Horse, Ho
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void harvestfall_addBannerLayer(EntityRendererProvider.Context context, CallbackInfo ci) {
+    private void harvestfall$addBannerLayer(EntityRendererProvider.Context context, CallbackInfo ci) {
         this.addLayer(new HorseBannerLayer<>(this, context.getModelSet()));
     }
 }

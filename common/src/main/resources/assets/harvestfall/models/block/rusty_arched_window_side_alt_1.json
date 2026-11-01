@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side_alt",
+  "textures": {
+    "pane": "harvestfall:block/rusty_arched_window_1",
+    "edge": "harvestfall:block/rusty_arched_window_side"
+  }
+}
