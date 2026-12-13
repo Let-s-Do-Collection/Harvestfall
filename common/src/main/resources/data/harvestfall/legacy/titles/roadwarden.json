@@ -8,7 +8,7 @@
   "trigger": {
     "type": "statistic",
     "stat_type": "minecraft:killed",
-    "stat": "harvestfall:raider",
+    "stat": "harvestfall:outlaw",
     "value": 150
   }
 }

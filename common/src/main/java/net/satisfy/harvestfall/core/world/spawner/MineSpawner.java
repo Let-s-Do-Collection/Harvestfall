@@ -46,7 +46,7 @@ public final class MineSpawner {
     private static final double REINFORCEMENT_MIN_DISTANCE = 6.0D;
     private static final int NEIGHBOUR_HEIGHT = 4;
     private static final List<Supplier<? extends EntityType<? extends Mob>>> RAIDERS = List.of(
-            EntityTypeRegistry.RAIDER, EntityTypeRegistry.RAIDER, EntityTypeRegistry.RAIDER, EntityTypeRegistry.RAIDER,
+            EntityTypeRegistry.OUTLAW, EntityTypeRegistry.OUTLAW, EntityTypeRegistry.OUTLAW, EntityTypeRegistry.OUTLAW,
             EntityTypeRegistry.CINDERRAIDER,
             EntityTypeRegistry.IRONWARDEN, EntityTypeRegistry.IRONWARDEN);
     private static final Tier FLOOR_1 = new Tier(List.of(EntityTypeRegistry.CINDERRAIDER, EntityTypeRegistry.HARVESTER, EntityTypeRegistry.HARVESTER, EntityTypeRegistry.HARROWER), 1, 2, 3, 0.5F);

@@ -1,7 +1,7 @@
 {
   "variants": {
     "axis=x": {
-      "model": "harvestfall:block/stripped_mesquite_wood_horizontal",
+      "model": "harvestfall:block/stripped_mesquite_wood",
       "x": 90,
       "y": 90
     },
@@ -9,7 +9,7 @@
       "model": "harvestfall:block/stripped_mesquite_wood"
     },
     "axis=z": {
-      "model": "harvestfall:block/stripped_mesquite_wood_horizontal",
+      "model": "harvestfall:block/stripped_mesquite_wood",
       "x": 90
     }
   }

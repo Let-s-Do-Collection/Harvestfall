@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.satisfy.harvestfall.client.TerminalScreens;
 import net.satisfy.harvestfall.client.gui.overlay.ScreenNotices;
+import net.satisfy.harvestfall.client.gui.overlay.PlaceTitles;
 import net.satisfy.harvestfall.client.sound.MineMusic;
 import net.minecraft.network.chat.Component;
 import net.satisfy.harvestfall.core.block.TerminalBlock;
@@ -23,8 +24,13 @@ import net.satisfy.harvestfall.core.block.entity.SpotlightBlockEntity;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.ward.WardCode;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 public class HarvestfallNetwork {
     private static final double TERMINAL_REACH = 8.0D;
+    private static final long TERMINAL_COOLDOWN = 20L;
+    private static final Map<ServerPlayer, Long> TERMINAL_ATTEMPTS = new WeakHashMap<>();
 
     public static void init() {
         NetworkManager.registerReceiver(NetworkManager.c2s(), TerminalCodePayload.TYPE, TerminalCodePayload.CODEC, (payload, context) -> context.queue(() -> handleTerminalCode(payload, context.getPlayer())));
@@ -39,6 +45,7 @@ public class HarvestfallNetwork {
             NetworkManager.registerReceiver(NetworkManager.s2c(), TerminalResultPayload.TYPE, TerminalResultPayload.CODEC, (payload, context) -> context.queue(() -> TerminalScreens.handle(payload)));
             NetworkManager.registerReceiver(NetworkManager.s2c(), StatusSyncPayload.TYPE, StatusSyncPayload.CODEC, (payload, context) -> context.queue(() -> StatusClientState.handle(payload)));
             NetworkManager.registerReceiver(NetworkManager.s2c(), MineSyncPayload.TYPE, MineSyncPayload.CODEC, (payload, context) -> context.queue(() -> MineMusic.handle(payload)));
+            NetworkManager.registerReceiver(NetworkManager.s2c(), PlaceSyncPayload.TYPE, PlaceSyncPayload.CODEC, (payload, context) -> context.queue(() -> PlaceTitles.handle(payload)));
             NetworkManager.registerReceiver(NetworkManager.s2c(), ScreenNoticePayload.TYPE, ScreenNoticePayload.CODEC, (payload, context) -> context.queue(() -> ScreenNotices.handle(payload)));
         } else {
             NetworkManager.registerS2CPayloadType(StaggeredSyncPayload.TYPE, StaggeredSyncPayload.CODEC);
@@ -46,6 +53,7 @@ public class HarvestfallNetwork {
             NetworkManager.registerS2CPayloadType(StatusSyncPayload.TYPE, StatusSyncPayload.CODEC);
             NetworkManager.registerS2CPayloadType(TerminalResultPayload.TYPE, TerminalResultPayload.CODEC);
             NetworkManager.registerS2CPayloadType(MineSyncPayload.TYPE, MineSyncPayload.CODEC);
+            NetworkManager.registerS2CPayloadType(PlaceSyncPayload.TYPE, PlaceSyncPayload.CODEC);
             NetworkManager.registerS2CPayloadType(ScreenNoticePayload.TYPE, ScreenNoticePayload.CODEC);
         }
     }
@@ -77,10 +85,20 @@ public class HarvestfallNetwork {
             return;
         }
         BlockPos pos = payload.pos();
-        BlockState state = level.getBlockState(pos);
-        if (!state.is(ObjectRegistry.TERMINAL.get()) || serverPlayer.distanceToSqr(pos.getCenter()) > TERMINAL_REACH * TERMINAL_REACH) {
+        if (serverPlayer.distanceToSqr(pos.getCenter()) > TERMINAL_REACH * TERMINAL_REACH || !level.isLoaded(pos)) {
             return;
         }
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(ObjectRegistry.TERMINAL.get())) {
+            return;
+        }
+        long now = level.getGameTime();
+        Long last = TERMINAL_ATTEMPTS.get(serverPlayer);
+        if (last != null && now - last < TERMINAL_COOLDOWN) {
+            NetworkManager.sendToPlayer(serverPlayer, new TerminalResultPayload(false));
+            return;
+        }
+        TERMINAL_ATTEMPTS.put(serverPlayer, now);
         boolean granted = WardCode.matches(level, payload.code());
         if (granted) {
             TerminalBlock.power(level, pos, state);

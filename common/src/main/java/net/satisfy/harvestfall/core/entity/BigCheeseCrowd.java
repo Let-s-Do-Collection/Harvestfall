@@ -26,10 +26,10 @@ final class BigCheeseCrowd {
     private static final double CROWD_MIN_DISTANCE = 2.5D;
     private static final double CROWD_MAX_DISTANCE = 7.5D;
     private static final Guard[][] PACKS = {
-            {Guard.RAIDER, Guard.RAIDER},
-            {Guard.RAIDER, Guard.RAIDER, Guard.MAGE},
-            {Guard.RAIDER, Guard.RAIDER},
-            {Guard.RAIDER, Guard.RAIDER, Guard.MAGE}
+            {Guard.OUTLAW, Guard.OUTLAW},
+            {Guard.OUTLAW, Guard.OUTLAW, Guard.MAGE},
+            {Guard.OUTLAW, Guard.OUTLAW},
+            {Guard.OUTLAW, Guard.OUTLAW, Guard.MAGE}
     };
 
     private final BigCheese boss;
@@ -97,7 +97,7 @@ final class BigCheeseCrowd {
     }
 
     private @Nullable Mob summon(ServerLevel level, Guard type, BlockPos spot) {
-        Mob guard = type == Guard.MAGE ? EntityTypeRegistry.CINDERRAIDER.get().create(level) : EntityTypeRegistry.RAIDER.get().create(level);
+        Mob guard = type == Guard.MAGE ? EntityTypeRegistry.CINDERRAIDER.get().create(level) : EntityTypeRegistry.OUTLAW.get().create(level);
         if (guard == null) {
             return null;
         }
@@ -106,7 +106,7 @@ final class BigCheeseCrowd {
         if (guard instanceof Cinderraider mage) {
             mage.setHealer(false);
             mage.setBouncer();
-        } else if (guard instanceof Raider raider) {
+        } else if (guard instanceof Outlaw raider) {
             raider.setArcher(false);
             raider.setBouncer(true);
             raider.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ObjectRegistry.TRUESIGHT_GOGGLES.get()));
@@ -120,6 +120,6 @@ final class BigCheeseCrowd {
     }
 
     private enum Guard {
-        RAIDER, MAGE
+        OUTLAW, MAGE
     }
 }

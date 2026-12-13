@@ -55,11 +55,15 @@ final class FarmLayout {
 
     static final double WINDMILL_PAD = 7.5D;
 
-    static final double WATER_TOWER_CHANCE = 0.45D;
+    static final double WINDMILL_ROAD_CLEARANCE = 16.0D;
 
-    static final double WATER_TOWER_PAD = 3.0D;
+    static final double WINDMILL_DRIVE_CLEARANCE = 22.0D;
 
-    static final int WATER_TOWER_TRIES = 6;
+    static final double WINDMILL_SPACING = 128.0D;
+
+    static final int WINDMILL_SPOT_STEPS = 8;
+
+    static final double WINDMILL_SPOT_REACH = 0.35D;
 
     static final double HOUSE_YARD_CLEARANCE = 16.0D;
 
@@ -177,7 +181,41 @@ final class FarmLayout {
     }
 
     static Farm farmFor(Site home) {
-        return cached(caches().farms, home.id(), key -> computeFarm(home));
+        return cached(caches().farms, home.id(), key -> spaceWindmill(home, layoutFor(home)));
+    }
+
+    static Farm layoutFor(Site home) {
+        return cached(caches().layouts, home.id(), key -> computeFarm(home));
+    }
+
+    static Farm spaceWindmill(Site home, Farm farm) {
+        if (farm.type() != BranchType.WINDMILL) {
+            return farm;
+        }
+        double priority = windmillPriority(home);
+        for (Site other : nearbySites(home.x(), home.z())) {
+            if (other.id() == home.id()) {
+                continue;
+            }
+            Farm neighbour = layoutFor(other);
+            if (neighbour.type() != BranchType.WINDMILL || squaredDistance(farm.markerX(), farm.markerZ(), neighbour.markerX(), neighbour.markerZ()) >= WINDMILL_SPACING * WINDMILL_SPACING) {
+                continue;
+            }
+            double otherPriority = windmillPriority(other);
+            if (otherPriority < priority || (otherPriority == priority && other.id() < home.id())) {
+                return asHouse(farm);
+            }
+        }
+        return farm;
+    }
+
+    static double windmillPriority(Site site) {
+        return unitDouble(site.seed() ^ 0x8BB84B93962EACC9L);
+    }
+
+    static Farm asHouse(Farm farm) {
+        double[] yard = unwarp(farm.yardX(), farm.yardZ());
+        return new Farm(true, farm.yardX(), farm.yardZ(), farm.normalX(), farm.normalZ(), farm.bend(), farm.seed(), BranchType.HOUSE, (int) Math.floor(yard[0]), (int) Math.floor(yard[1]), farm.plots(), farm.setback(), farm.lots(), farm.alley(), farm.tail());
     }
 
     static Farm computeFarm(Site home) {
@@ -227,7 +265,7 @@ final class FarmLayout {
         if (town) {
             Alley[] alley = new Alley[1];
             Lot[] lots = computeLots(home.seed(), yardX, yardZ, normalX, normalZ, bend, setback, alley);
-            return new Farm(true, yardX, yardZ, normalX, normalZ, bend, home.seed(), BranchType.NONE, 0, 0, new Plot[0], setback, lots, alley[0], streetTail(lots), WaterTower.NONE);
+            return new Farm(true, yardX, yardZ, normalX, normalZ, bend, home.seed(), BranchType.NONE, 0, 0, new Plot[0], setback, lots, alley[0], streetTail(lots));
         }
         BranchType type = unitDouble(home.seed() ^ 0x94D049BB133111EBL) < WINDMILL_CHANCE ? BranchType.WINDMILL : BranchType.HOUSE;
 
@@ -238,54 +276,51 @@ final class FarmLayout {
             markerZ += yardZ - warpedZ(markerX, markerZ);
         }
         Plot[] plots = computePlots(home, sites, yardX, yardZ, normalX, normalZ);
-        Plot windmill = null;
         if (type == BranchType.WINDMILL) {
-            windmill = windmillField(plots);
-            if (windmill != null) {
-                markerX = windmill.x();
-                markerZ = windmill.z();
+            double[] spot = windmillSpot(plots, home, sites, yardX, yardZ, normalX, normalZ, setback);
+            if (spot == null) {
+                type = BranchType.HOUSE;
+            } else {
+                markerX = spot[0];
+                markerZ = spot[1];
             }
         }
 
-        WaterTower tower = waterTower(plots, windmill, home.seed());
-        return new Farm(true, yardX, yardZ, normalX, normalZ, bend, home.seed(), type, (int) Math.floor(markerX), (int) Math.floor(markerZ), plots, setback, new Lot[0], Alley.NONE, -STREET_TAIL, tower);
+        return new Farm(true, yardX, yardZ, normalX, normalZ, bend, home.seed(), type, (int) Math.floor(markerX), (int) Math.floor(markerZ), plots, setback, new Lot[0], Alley.NONE, -STREET_TAIL);
     }
 
-    static WaterTower waterTower(Plot[] plots, Plot windmill, long farmSeed) {
-        long seed = farmSeed ^ 0x8C4F2B6D1E93A057L;
-        if (plots.length == 0 || unitDouble(seed) >= WATER_TOWER_CHANCE) {
-            return WaterTower.NONE;
-        }
-        for (int attempt = 0; attempt < WATER_TOWER_TRIES; attempt++) {
-            long attemptSeed = hash1D(attempt, seed);
-            Plot plot = plots[rangedInt(attemptSeed ^ 0x3A5D1C7E9B2F4860L, 0, plots.length - 1)];
-            if (plot == windmill) {
-                continue;
-            }
-            double angle = unitDouble(attemptSeed ^ 0x6E1B9D3F7A4C2085L) * Math.PI * 2.0D;
-            double reach = unitDouble(attemptSeed ^ 0x1D7F3B5A9C2E6048L) * plot.radiusB() * 0.5D;
-            double x = plot.x() + (Math.cos(angle) * reach);
-            double z = plot.z() + (Math.sin(angle) * reach);
-            if (plotInside(plot, x, z) > WATER_TOWER_PAD + HEDGE_HALF_WIDTH * 4.0D
-                    && HarvestfallRegions.isBuildable((int) Math.floor(x), (int) Math.floor(z))) {
-                return new WaterTower(true, (int) Math.floor(x), (int) Math.floor(z), attemptSeed);
-            }
-        }
-        return WaterTower.NONE;
-    }
-
-    static Plot windmillField(Plot[] plots) {
-        Plot best = null;
+    static double[] windmillSpot(Plot[] plots, Site home, Site[] sites, double yardX, double yardZ, double normalX, double normalZ, double setback) {
+        double[] best = null;
         double bestArea = 0.0D;
         for (Plot plot : plots) {
             double area = plot.radiusA() * plot.radiusB();
-            if (area > bestArea && plotInside(plot, plot.x(), plot.z()) > WINDMILL_PAD + HEDGE_HALF_WIDTH * 2.0D
-                    && HarvestfallRegions.isBuildable((int) Math.floor(plot.x()), (int) Math.floor(plot.z()))) {
-                best = plot;
-                bestArea = area;
+            if (area <= bestArea) {
+                continue;
+            }
+            for (int step = 0; step <= WINDMILL_SPOT_STEPS; step++) {
+                double offset = step == 0 ? 0.0D : plot.radiusB() * WINDMILL_SPOT_REACH;
+                double angle = step * (Math.PI * 2.0D / WINDMILL_SPOT_STEPS);
+                double spotX = plot.x() + (Math.cos(angle) * offset);
+                double spotZ = plot.z() + (Math.sin(angle) * offset);
+                if (windmillFits(plot, spotX, spotZ, home, sites, yardX, yardZ, normalX, normalZ, setback)) {
+                    best = new double[]{spotX, spotZ};
+                    bestArea = area;
+                    break;
+                }
             }
         }
         return best;
+    }
+
+    static boolean windmillFits(Plot plot, double worldX, double worldZ, Site home, Site[] sites, double yardX, double yardZ, double normalX, double normalZ, double setback) {
+        if (plotInside(plot, worldX, worldZ) <= WINDMILL_PAD + HEDGE_HALF_WIDTH * 2.0D
+                || !HarvestfallRegions.isBuildable((int) Math.floor(worldX), (int) Math.floor(worldZ))) {
+            return false;
+        }
+        double px = warpedX(worldX, worldZ);
+        double pz = warpedZ(worldX, worldZ);
+        return distanceToParcelEdge(px, pz, home, sites) >= WINDMILL_ROAD_CLEARANCE
+                && segmentDistance(px, pz, yardX, yardZ, yardX + (normalX * setback), yardZ + (normalZ * setback)) >= WINDMILL_DRIVE_CLEARANCE;
     }
 
     static boolean isTownSite(Site home) {
@@ -508,8 +543,8 @@ final class FarmLayout {
         }
     }
 
-    record Farm(boolean present, double yardX, double yardZ, double normalX, double normalZ, double bend, long seed, BranchType type, int markerX, int markerZ, Plot[] plots, double setback, Lot[] lots, Alley alley, double tail, WaterTower tower) {
-        static final Farm NONE = new Farm(false, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0L, BranchType.NONE, 0, 0, new Plot[0], FARM_SETBACK, new Lot[0], Alley.NONE, -STREET_TAIL, WaterTower.NONE);
+    record Farm(boolean present, double yardX, double yardZ, double normalX, double normalZ, double bend, long seed, BranchType type, int markerX, int markerZ, Plot[] plots, double setback, Lot[] lots, Alley alley, double tail) {
+        static final Farm NONE = new Farm(false, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0L, BranchType.NONE, 0, 0, new Plot[0], FARM_SETBACK, new Lot[0], Alley.NONE, -STREET_TAIL);
 
         boolean town() {
             return lots.length > 0;

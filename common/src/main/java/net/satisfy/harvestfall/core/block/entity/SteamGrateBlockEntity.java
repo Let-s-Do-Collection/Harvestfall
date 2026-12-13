@@ -1,5 +1,6 @@
 package net.satisfy.harvestfall.core.block.entity;
 
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -20,8 +21,6 @@ import net.satisfy.harvestfall.core.block.PipeClampBlock;
 import net.satisfy.harvestfall.core.block.SteamGrateBlock;
 import net.satisfy.harvestfall.core.block.WaterPipeBlock;
 import net.satisfy.harvestfall.core.block.WaterTankBlock;
-import net.satisfy.harvestfall.core.entity.Cinderraider;
-import net.satisfy.harvestfall.core.entity.Raider;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 
 import java.util.ArrayDeque;
@@ -125,10 +124,6 @@ public class SteamGrateBlockEntity extends BlockEntity {
         }
     }
 
-    private static boolean isRaider(LivingEntity entity) {
-        return entity instanceof net.minecraft.world.entity.raid.Raider || entity instanceof Raider || entity instanceof Cinderraider;
-    }
-
     private static void scald(ServerLevel level, BlockPos pos, Direction facing, int reach) {
         if (reach <= 0) {
             return;
@@ -137,7 +132,7 @@ public class SteamGrateBlockEntity extends BlockEntity {
         DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SCALD));
         Vec3 push = Vec3.atLowerCornerOf(facing.getNormal()).scale(PUSH);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, area)) {
-            if (isRaider(entity)) {
+            if (HarvestBrawlStars.isRaidingParty(entity)) {
                 continue;
             }
             if (entity.hurt(source, DAMAGE)) {

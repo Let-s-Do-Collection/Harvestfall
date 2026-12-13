@@ -7,7 +7,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.block.LevelEvent;
-import net.satisfy.harvestfall.core.entity.Raider;
+import net.satisfy.harvestfall.core.entity.Outlaw;
 import net.satisfy.harvestfall.core.registry.MobEffectRegistry;
 
 import java.util.EnumSet;
@@ -20,10 +20,10 @@ public class RaiderRangedStrikeGoal extends Goal {
     private static final double REACH = 20.0D;
     private static final float DAMAGE = 2.0F;
     private static final int STAGGER_DURATION = 20 * 3;
-    private final Raider raider;
+    private final Outlaw raider;
     private int ticks;
 
-    public RaiderRangedStrikeGoal(Raider raider) {
+    public RaiderRangedStrikeGoal(Outlaw raider) {
         this.raider = raider;
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }
@@ -57,7 +57,7 @@ public class RaiderRangedStrikeGoal extends Goal {
     public void start() {
         ticks = 0;
         raider.getNavigation().stop();
-        raider.setAction(Raider.ACTION_RANGED);
+        raider.setAction(Outlaw.ACTION_RANGED);
     }
 
     @Override
@@ -86,8 +86,8 @@ public class RaiderRangedStrikeGoal extends Goal {
 
     @Override
     public void stop() {
-        if (raider.getAction() == Raider.ACTION_RANGED) {
-            raider.setAction(Raider.ACTION_NONE);
+        if (raider.getAction() == Outlaw.ACTION_RANGED) {
+            raider.setAction(Outlaw.ACTION_NONE);
         }
         raider.setRangedStrikeUsed(true);
     }

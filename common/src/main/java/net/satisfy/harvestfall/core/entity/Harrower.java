@@ -7,6 +7,7 @@ import net.satisfy.harvestfall.client.sound.OccludedSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -19,7 +20,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -34,13 +34,11 @@ import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.InteractGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.LookAtTradingPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.TradeWithPlayerGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
@@ -48,13 +46,16 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.satisfy.harvestfall.core.item.RunestoneItem;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.satisfy.harvestfall.core.entity.ai.HarrowerAlarmGoal;
 import net.satisfy.harvestfall.core.entity.ai.HarrowerPressButtonGoal;
 import net.satisfy.harvestfall.core.entity.ai.HarrowerRoadWalkGoal;
+import net.satisfy.harvestfall.core.entity.ai.HarrowerTradeGoal;
 import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,7 +66,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-public class Harrower extends AbstractVillager {
+public class Harrower extends AbstractIllager implements Merchant {
     public static final int HORN_LENGTH = 40;
     public static final int HORN_SOUND_TICK = 8;
     private static final byte HORN_EVENT = 90;
@@ -91,8 +92,12 @@ public class Harrower extends AbstractVillager {
     private UUID buttonTarget;
     @Nullable
     private BlockPos home;
+    @Nullable
+    private Player tradingPlayer;
+    @Nullable
+    private MerchantOffers offers;
 
-    public Harrower(EntityType<? extends AbstractVillager> type, Level level) {
+    public Harrower(EntityType<? extends Harrower> type, Level level) {
         super(type, level);
         this.xpReward = 5;
     }
@@ -108,8 +113,7 @@ public class Harrower extends AbstractVillager {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
-        this.goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
+        this.goalSelector.addGoal(1, new HarrowerTradeGoal(this));
         this.goalSelector.addGoal(1, new HarrowerPressButtonGoal(this));
         this.goalSelector.addGoal(2, new HarrowerAlarmGoal(this));
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 8.0F, 0.6D, 0.75D, HarvestBrawlStars::isUndead));
@@ -357,7 +361,71 @@ public class Harrower extends AbstractVillager {
     }
 
     @Override
-    protected void updateTrades() {
+    public @Nullable Player getTradingPlayer() {
+        return this.tradingPlayer;
+    }
+
+    @Override
+    public void setTradingPlayer(@Nullable Player player) {
+        this.tradingPlayer = player;
+    }
+
+    public boolean isTrading() {
+        return this.tradingPlayer != null;
+    }
+
+    @Override
+    public @NotNull MerchantOffers getOffers() {
+        if (this.level().isClientSide()) {
+            throw new IllegalStateException("Cannot load Harrower offers on the client");
+        }
+        if (this.offers == null) {
+            this.offers = new MerchantOffers();
+            updateTrades();
+        }
+        return this.offers;
+    }
+
+    @Override
+    public void overrideOffers(@NotNull MerchantOffers offers) {
+    }
+
+    @Override
+    public void notifyTrade(@NotNull MerchantOffer offer) {
+        offer.increaseUses();
+        this.ambientSoundTime = -this.getAmbientSoundInterval();
+        rewardTradeXp(offer);
+    }
+
+    @Override
+    public void notifyTradeUpdated(@NotNull ItemStack stack) {
+        if (!this.level().isClientSide() && this.ambientSoundTime > -this.getAmbientSoundInterval() + 20) {
+            this.ambientSoundTime = -this.getAmbientSoundInterval();
+            this.playSound(getTradeUpdatedSound(!stack.isEmpty()), this.getSoundVolume(), this.getVoicePitch());
+        }
+    }
+
+    @Override
+    public int getVillagerXp() {
+        return 0;
+    }
+
+    @Override
+    public void overrideXp(int xp) {
+    }
+
+    @Override
+    public boolean isClientSide() {
+        return this.level().isClientSide();
+    }
+
+    @Override
+    public void die(@NotNull DamageSource source) {
+        super.die(source);
+        this.setTradingPlayer(null);
+    }
+
+    private void updateTrades() {
         MerchantOffers offers = this.getOffers();
         if (this.isTicketSeller()) {
             offers.add(sell(ObjectRegistry.MYSTERIOUS_TICKET.get(), 24, 1, TICKET_USES));
@@ -405,8 +473,7 @@ public class Harrower extends AbstractVillager {
         return new MerchantOffer(new ItemCost(ObjectRegistry.REAVERS_MARK.get(), marks), new ItemStack(item, count), uses, 5, 0.05F);
     }
 
-    @Override
-    protected void rewardTradeXp(@NotNull MerchantOffer offer) {
+    private void rewardTradeXp(MerchantOffer offer) {
         if (offer.shouldRewardExp()) {
             this.level().addFreshEntity(new ExperienceOrb(this.level(), this.getX(), this.getY() + 0.5D, this.getZ(), 3 + this.random.nextInt(4)));
         }
@@ -418,8 +485,37 @@ public class Harrower extends AbstractVillager {
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob partner) {
-        return null;
+    public void applyRaidBuffs(@NotNull ServerLevel level, int wave, boolean unused) {
+    }
+
+    @Override
+    public @NotNull SoundEvent getCelebrateSound() {
+        return SoundEvents.VINDICATOR_CELEBRATE;
+    }
+
+    @Override
+    public boolean canBeLeader() {
+        return false;
+    }
+
+    @Override
+    public boolean canJoinPatrol() {
+        return false;
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
+    }
+
+    @Override
+    public boolean isPreventingPlayerRest(@NotNull Player player) {
+        return false;
+    }
+
+    @Override
+    public float getWalkTargetValue(@NotNull BlockPos pos, @NotNull LevelReader level) {
+        return 0.0F;
     }
 
     @Override
@@ -428,13 +524,15 @@ public class Harrower extends AbstractVillager {
         if (this.home == null) {
             setHome(this.blockPosition());
         }
-        this.setPersistenceRequired();
+        if (spawnType != MobSpawnType.EVENT) {
+            this.setPersistenceRequired();
+        }
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Override
     public boolean removeWhenFarAway(double distance) {
-        return false;
+        return !this.isTicketSeller();
     }
 
     @Override
@@ -471,8 +569,7 @@ public class Harrower extends AbstractVillager {
         return SoundEvents.VINDICATOR_CELEBRATE;
     }
 
-    @Override
-    protected @NotNull SoundEvent getTradeUpdatedSound(boolean positive) {
+    private SoundEvent getTradeUpdatedSound(boolean positive) {
         return positive ? SoundEvents.VINDICATOR_CELEBRATE : SoundEvents.VINDICATOR_AMBIENT;
     }
 
@@ -486,6 +583,9 @@ public class Harrower extends AbstractVillager {
         if (this.home != null) {
             tag.put("Home", NbtUtils.writeBlockPos(this.home));
         }
+        if (this.offers != null) {
+            MerchantOffers.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), this.offers).ifSuccess(offers -> tag.put("Offers", offers));
+        }
     }
 
     @Override
@@ -494,6 +594,9 @@ public class Harrower extends AbstractVillager {
         setProfession(HarrowerProfession.byId(tag.getInt("Profession")));
         this.alarmCooldown = tag.getInt("AlarmCooldown");
         this.alarmist = !tag.contains("Alarmist") || tag.getBoolean("Alarmist");
+        if (tag.contains("Offers")) {
+            MerchantOffers.CODEC.parse(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), tag.get("Offers")).ifSuccess(offers -> this.offers = offers);
+        }
         this.setTicketSeller(tag.getBoolean("TicketSeller"));
         NbtUtils.readBlockPos(tag, "Home").ifPresent(this::setHome);
     }

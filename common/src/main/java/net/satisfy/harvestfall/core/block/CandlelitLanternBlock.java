@@ -109,6 +109,7 @@ public class CandlelitLanternBlock extends LanternBlock implements EntityBlock {
         if (random.nextFloat() < 0.3F) {
             level.addParticle(ParticleTypes.SMOKE, x, y + 0.25, z, 0.0, 0.0, 0.0);
         }
+        level.addParticle(ParticleTypes.SMALL_FLAME, x, y, z, 0.0, 0.0, 0.0);
     }
 
     private static double flameHeight(BlockState state) {

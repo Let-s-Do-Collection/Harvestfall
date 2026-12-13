@@ -11,8 +11,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.satisfy.harvestfall.core.block.entity.DiscoBallBlockEntity;
-import net.satisfy.harvestfall.core.block.entity.SpotlightBlockEntity;
 import net.satisfy.harvestfall.core.entity.BigCheese;
 import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
 import org.jetbrains.annotations.Nullable;
@@ -70,8 +68,7 @@ public final class BigCheeseMusic {
             float loopBeat = ((level.getGameTime() - startTick) * BigCheese.BEATS_PER_TICK) % LOOP_BEATS;
             motif = loopBeat >= MOTIF_START && loopBeat < MOTIF_END;
         }
-        SpotlightBlockEntity.motif = motif;
-        DiscoBallBlockEntity.motif = motif;
+        BigCheese.setMotif(motif);
         if (playing) {
             minecraft.getMusicManager().stopPlaying();
             float wanted = OccludedSounds.canSee(level, camera, full.cheese.position()) ? 1.0F : 0.0F;

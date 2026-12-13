@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:red_dye_from_dustbloom"
+      }
+    },
+    "has_dustbloom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:dustbloom"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dustbloom"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:red_dye_from_dustbloom"
+    ]
+  }
+}

@@ -56,9 +56,11 @@ dependencies {
 
     modCompileOnlyApi("maven.modrinth:embeddium:0.3.31+mc1.20.1")
     modCompileOnlyApi("maven.modrinth:oculus:1.20.1-1.7.0")
+    modCompileOnly("dev.emi:emi-neoforge:${rootProject.emi_version}:api")
+    modLocalRuntime("dev.emi:emi-neoforge:${rootProject.emi_version}")
     modLocalRuntime("maven.modrinth:worldedit:WTAFvuRx")
 
-    include(modImplementation("net.satisfy.foundation:foundation-neoforge:${rootProject.foundation_version}") { transitive = false })
+    modImplementation("net.satisfy.foundation:foundation-neoforge:${rootProject.foundation_version}") { transitive = false }
 }
 
 processResources {
@@ -120,6 +122,7 @@ modrinth {
     additionalFiles = [tasks.sourcesJar.archiveFile]
 
     dependencies {
+        required.project "lets-do-foundation"
         required.project "architectury-api"
     }
 }
@@ -138,6 +141,7 @@ curseforge {
         }
 
         relations {
+            requiredDependency "lets-do-foundation"
             requiredDependency "architectury-api"
         }
     }

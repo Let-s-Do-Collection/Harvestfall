@@ -77,6 +77,7 @@ public class WindmillBearingRenderer implements BlockEntityRenderer<WindmillBear
         int bearingLight = surroundingLight(bearing, light);
         dispatcher.getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(RenderType.solid()), bearingState, dispatcher.getBlockModel(bearingState), 1.0F, 1.0F, 1.0F, bearingLight, OverlayTexture.NO_OVERLAY);
         float gearAngle = bearing.getGearAngle(partialTick);
+        poseStack.rotateAround(Axis.YP.rotationDegrees(180.0F - facing.toYRot()), 0.5F, 0.5F, 0.5F);
         renderGears(gearAngle, poseStack.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), bearingLight);
         renderShaft(gearAngle, poseStack, buffers.getBuffer(Sheets.cutoutBlockSheet()), bearingLight);
         poseStack.popPose();

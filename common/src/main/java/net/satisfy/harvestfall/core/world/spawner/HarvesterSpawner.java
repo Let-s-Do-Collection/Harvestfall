@@ -71,8 +71,11 @@ public final class HarvesterSpawner {
             if (!Harvester.isField(x, z) || !Harvester.isField(x + 1, z) || !Harvester.isField(x, z + 1) || !Harvester.isField(x - 1, z - 1)) {
                 continue;
             }
+            if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+                continue;
+            }
             BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-            if (level.hasChunkAt(pos) && level.getBiome(pos).is(HarvestfallBiomeKeys.IS_HARVESTFALL) && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) {
+            if (level.getBiome(pos).is(HarvestfallBiomeKeys.IS_HARVESTFALL) && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) {
                 return pos;
             }
         }

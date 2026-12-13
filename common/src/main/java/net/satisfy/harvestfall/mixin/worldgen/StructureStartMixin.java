@@ -7,6 +7,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -15,6 +16,7 @@ import net.satisfy.harvestfall.core.world.structure.MineStructure;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(StructureStart.class)
@@ -25,7 +27,7 @@ public abstract class StructureStartMixin {
 
     @WrapWithCondition(method = "placeInChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/StructurePiece;postProcess(Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/levelgen/structure/BoundingBox;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/core/BlockPos;)V"))
     private boolean harvestfall$keepOutOfMine(StructurePiece piece, WorldGenLevel level, StructureManager manager, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunkPos, BlockPos pivot) {
-        if (structure instanceof MineStructure) {
+        if (structure instanceof MineStructure || !harvestfall$underground(structure)) {
             return true;
         }
         BoundingBox pieceBox = piece.getBoundingBox();
@@ -37,5 +39,11 @@ public abstract class StructureStartMixin {
             }
         }
         return true;
+    }
+
+    @Unique
+    private static boolean harvestfall$underground(Structure structure) {
+        GenerationStep.Decoration step = structure.step();
+        return step == GenerationStep.Decoration.UNDERGROUND_STRUCTURES || step == GenerationStep.Decoration.STRONGHOLDS;
     }
 }

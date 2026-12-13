@@ -36,8 +36,8 @@ public class PlatformHelperImpl {
         return config().mobs.raiders.raiderMaxNearby;
     }
 
-    public static float getRaiderCriticalChance() {
-        return config().mobs.raiders.raiderCriticalChance / 100.0F;
+    public static float getOutlawCriticalChance() {
+        return config().mobs.raiders.outlawCriticalChance / 100.0F;
     }
 
     public static int getRaiderReinforcementRange() {
@@ -62,6 +62,10 @@ public class PlatformHelperImpl {
 
     public static int getCinderraiderRingDamage() {
         return config().mobs.cinderraiders.cinderraiderRingDamage;
+    }
+
+    public static boolean isHarrowerSpawnsEnabled() {
+        return config().mobs.harrowers.enableHarrowerSpawns;
     }
 
     public static boolean isHarrowerAlarmEnabled() {
@@ -196,16 +200,16 @@ public class PlatformHelperImpl {
         return config().dustStorms.dustStormCropDamageChance / 100.0F;
     }
 
-    public static int getRaiderHealth() {
-        return config().mobStats.raiderHealth;
+    public static int getOutlawHealth() {
+        return config().mobStats.outlawHealth;
     }
 
-    public static int getRaiderAttackDamage() {
-        return config().mobStats.raiderAttackDamage;
+    public static int getOutlawAttackDamage() {
+        return config().mobStats.outlawAttackDamage;
     }
 
-    public static int getRaiderArmor() {
-        return config().mobStats.raiderArmor;
+    public static int getOutlawArmor() {
+        return config().mobStats.outlawArmor;
     }
 
     public static float getIronwardenPatrolChance() {
@@ -324,8 +328,32 @@ public class PlatformHelperImpl {
         return config().infoTooltips.showMailboxInfo;
     }
 
+    public static boolean showWardrobeInfo() {
+        return config().infoTooltips.showWardrobeInfo;
+    }
+
     public static boolean showSaddleRackInfo() {
         return config().infoTooltips.showSaddleRackInfo;
+    }
+
+    public static boolean isPlaceNamesEnabled() {
+        return config().placeNames.enablePlaceNames;
+    }
+
+    public static double getPlaceNameSizeMultiplier() {
+        return config().placeNames.placeNameSizeMultiplier;
+    }
+
+    public static int getPlaceNameOffsetX() {
+        return config().placeNames.placeNameOffsetX;
+    }
+
+    public static int getPlaceNameOffsetY() {
+        return config().placeNames.placeNameOffsetY;
+    }
+
+    public static int getPlaceNameDuration() {
+        return config().placeNames.placeNameDuration;
     }
 
     public static boolean showHarvesterInfo() {

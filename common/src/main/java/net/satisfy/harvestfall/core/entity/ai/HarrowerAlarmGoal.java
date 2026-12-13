@@ -14,11 +14,13 @@ import java.util.EnumSet;
 public class HarrowerAlarmGoal extends Goal {
     private static final double SPOT_RANGE = 10.0D;
     private static final int NOTICE_TICKS = 30;
+    private static final int SCAN_INTERVAL = 10;
 
     private final Harrower mob;
     @Nullable
     private LivingEntity suspect;
     private int watching;
+    private int scanCooldown;
 
     public HarrowerAlarmGoal(Harrower mob) {
         this.mob = mob;
@@ -30,9 +32,10 @@ public class HarrowerAlarmGoal extends Goal {
         if (this.mob.isBlowingHorn()) {
             return true;
         }
-        if (!this.mob.canSoundAlarm() || this.mob.isTrading()) {
+        if (!this.mob.canSoundAlarm() || this.mob.isTrading() || --this.scanCooldown > 0) {
             return false;
         }
+        this.scanCooldown = reducedTickDelay(SCAN_INTERVAL);
         this.suspect = this.mob.level().getNearestPlayer(this.mob.getX(), this.mob.getY(), this.mob.getZ(), SPOT_RANGE,
                 entity -> entity instanceof Player player && !player.isCreative() && !player.isSpectator() && !Harrower.isDisguised(player) && this.mob.hasLineOfSight(player));
         if (this.suspect == null) {

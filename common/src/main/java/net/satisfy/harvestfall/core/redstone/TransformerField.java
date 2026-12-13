@@ -20,7 +20,7 @@ public final class TransformerField {
     public static final int ALARM_RANGE = 3;
     private static final Map<Level, Map<BlockPos, Integer>> ACTIVE = new WeakHashMap<>();
     private static final Map<Level, Set<BlockPos>> ALARMS = new WeakHashMap<>();
-    private static boolean suppressed;
+    private static final ThreadLocal<int[]> SUPPRESSED = ThreadLocal.withInitial(() -> new int[1]);
 
     private TransformerField() {
     }
@@ -43,7 +43,7 @@ public final class TransformerField {
     }
 
     public static int strengthAt(Object level, BlockPos pos) {
-        if (suppressed || ACTIVE.isEmpty()) {
+        if (ACTIVE.isEmpty() || SUPPRESSED.get()[0] > 0) {
             return 0;
         }
         Map<BlockPos, Integer> sources = ACTIVE.get(level);
@@ -106,15 +106,15 @@ public final class TransformerField {
     }
 
     public static void suppress(boolean suppress) {
-        suppressed = suppress;
+        SUPPRESSED.get()[0] += suppress ? 1 : -1;
     }
 
     public static boolean hasInput(Level level, BlockPos pos) {
-        suppressed = true;
+        suppress(true);
         try {
             return level.hasNeighborSignal(pos);
         } finally {
-            suppressed = false;
+            suppress(false);
         }
     }
 

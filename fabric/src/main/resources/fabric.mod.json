@@ -14,7 +14,7 @@
     "homepage": "https://github.com/Let-s-Do-Collection/Harvestfall",
     "issues": "https://github.com/Let-s-Do-Collection/Harvestfall/issues"
   },
-  "license": "Custom",
+  "license": "All-Rights-Reserved",
   "icon": "pack.png",
   "environment": "*",
   "entrypoints": {
@@ -26,6 +26,9 @@
     ],
     "modmenu": [
       "net.satisfy.harvestfall.fabric.config.ModMenu"
+    ],
+    "emi": [
+      "net.satisfy.harvestfall.core.compat.emi.HarvestfallEmiPlugin"
     ]
   },
   "mixins": [
@@ -37,6 +40,6 @@
     "java": ">=21",
     "architectury": ">=13.0.8",
     "fabric-api": ">=0.114.0",
-    "foundation": ">=1.0.14"
+    "foundation": ">=1.1.0"
   }
 }

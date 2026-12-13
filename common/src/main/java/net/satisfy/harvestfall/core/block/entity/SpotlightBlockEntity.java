@@ -49,7 +49,6 @@ public class SpotlightBlockEntity extends BlockEntity {
     public static final double PIVOT_HEIGHT = 7.0D / 16.0D;
     private static final Map<UUID, GlobalPos> AIMING = new HashMap<>();
     private static final double MOTIF_RANGE = 32.0D;
-    public static boolean motif;
     private static final int[] COLORS = {0xB026FF, 0xE1FF00, 0x00E5FF, 0xFF2BD6};
     private static final int HELPER_COLOR = 0x39FF14;
     private static final float TURN_SPEED = 0.12F;
@@ -174,7 +173,7 @@ public class SpotlightBlockEntity extends BlockEntity {
         if (this.helperTarget != null) {
             return Vec3.atCenterOf(this.helperTarget).add(0.0D, 0.5D, 0.0D);
         }
-        if (motif && (hash(this.worldPosition) & 1) == 0) {
+        if (BigCheese.isMotif() && (hash(this.worldPosition) & 1) == 0) {
             BigCheese cheese = this.motifTarget >= 0 && level.getEntity(this.motifTarget) instanceof BigCheese found && found.isAlive() ? found : null;
             if (searchTick(level)) {
                 Vec3 center = Vec3.atCenterOf(this.worldPosition);

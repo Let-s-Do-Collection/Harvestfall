@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PGP",
+    "PGP"
+  ],
+  "key": {
+    "P": {
+      "item": "harvestfall:mesquite_planks"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "id": "harvestfall:mesquite_window_pane",
+    "count": 4
+  }
+}

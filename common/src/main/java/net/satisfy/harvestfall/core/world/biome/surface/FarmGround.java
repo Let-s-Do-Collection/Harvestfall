@@ -119,16 +119,6 @@ final class FarmGround {
                 return new FarmSample(roll < 0.75D ? Ground.PATH_DIRT : Ground.PATH_COARSE, markerType, FarmZone.CLEAR);
             }
         }
-        WaterTower tower = farm.tower();
-        if (tower.present()) {
-            double padX = x - tower.x();
-            double padZ = z - tower.z();
-            double padRadius = WATER_TOWER_PAD + ((sampleValueNoise2D(x, z, 2.0D, tower.seed() ^ 0x243F6A8885A308D3L) - 0.5D) * 1.5D);
-            if ((padX * padX) + (padZ * padZ) <= padRadius * padRadius) {
-                double roll = unitDouble(hash2D(x, z) ^ 0x2127599BF4325C37L);
-                return new FarmSample(roll < 0.6D ? Ground.PATH_DIRT : Ground.PATH_COARSE, BranchType.NONE, FarmZone.CLEAR);
-            }
-        }
         if (yardDistance > FARM_SETBACK + DRIVE_CLEARANCE + 8.0D) {
             return FarmSample.NONE;
         }

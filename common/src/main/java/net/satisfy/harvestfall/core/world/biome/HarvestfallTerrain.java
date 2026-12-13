@@ -7,6 +7,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 
 public final class HarvestfallTerrain implements DensityFunction {
     public static final double BASE_HEIGHT = 70.0D;
+    public static final double SURFACE_OFFSET = 0.5D;
     public static final double SOLID_DEPTH = 24.0D;
     public static final double CAVE_FADE = 16.0D;
     public static final double GRADIENT = 16.0D;
@@ -123,7 +124,7 @@ public final class HarvestfallTerrain implements DensityFunction {
             } else {
                 sample.weight = 0.0D;
             }
-            double flat = BASE_HEIGHT + undulation(blockX, blockZ);
+            double flat = BASE_HEIGHT + SURFACE_OFFSET;
             if (sample.weight <= 0.0D) {
                 sample.height = Double.NaN;
             } else {
@@ -170,10 +171,6 @@ public final class HarvestfallTerrain implements DensityFunction {
         double rise = Mth.smoothstep(Mth.clamp((scaled - floor - TERRACE_FLAT) / (1.0D - TERRACE_FLAT), 0.0D, 1.0D));
         double offset = valueNoise(blockX / 36.0D, blockZ / 36.0D, 0x58C7L) * 0.45D;
         return Mth.lerp(amount, height, (floor + rise - offset) * step);
-    }
-
-    private static double undulation(int blockX, int blockZ) {
-        return valueNoise(blockX / 160.0D, blockZ / 160.0D, 0x51A7L) * 2.5D + valueNoise(blockX / 48.0D, blockZ / 48.0D, 0x9E37L) * 0.6D;
     }
 
     private static double valueNoise(double x, double z, long salt) {

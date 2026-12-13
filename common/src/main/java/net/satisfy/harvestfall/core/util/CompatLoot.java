@@ -12,7 +12,7 @@ import net.satisfy.harvestfall.Harvestfall;
 import java.util.Set;
 
 public final class CompatLoot {
-    private static final Set<String> RAIDERS = Set.of("entities/raider", "entities/cinderraider", "entities/ironwarden");
+    private static final Set<String> RAIDERS = Set.of("entities/outlaw", "entities/cinderraider", "entities/ironwarden");
     private static final Set<String> DRINK_MODS = Set.of("brewery", "vinery");
 
     private CompatLoot() {

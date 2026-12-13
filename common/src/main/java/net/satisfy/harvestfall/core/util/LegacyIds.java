@@ -21,7 +21,9 @@ public final class LegacyIds {
             Map.entry("arched_window", "rusty_arched_window"),
             Map.entry("candelaber", "candelabra"),
             Map.entry("raver", "raving_pillager"),
-            Map.entry("raver_spawn_egg", "raving_pillager_spawn_egg")
+            Map.entry("raver_spawn_egg", "raving_pillager_spawn_egg"),
+            Map.entry("raider", "outlaw"),
+            Map.entry("raider_spawn_egg", "outlaw_spawn_egg")
     );
 
     private LegacyIds() {

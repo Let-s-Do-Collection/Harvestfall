@@ -29,7 +29,6 @@ import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class BigBlueButtonBlock extends BigButtonBlock {
@@ -59,13 +58,7 @@ public class BigBlueButtonBlock extends BigButtonBlock {
     private void press(ServerLevel level, BlockPos pos, BlockState state, @Nullable Entity presser) {
         level.setBlock(pos, state.setValue(POWERED, true), Block.UPDATE_ALL);
         level.scheduleTick(pos, this, RELEASE_DELAY);
-        List<BlockPos> redButtons = new ArrayList<>();
-        for (BlockPos other : AlarmSequence.areaAbove(pos)) {
-            BlockState otherState = level.getBlockState(other);
-            if (otherState.getBlock() instanceof BigRedButtonBlock && otherState.getValue(POWERED)) {
-                redButtons.add(other.immutable());
-            }
-        }
+        List<BlockPos> redButtons = AlarmSequence.findAbove(level, pos, other -> other.getBlock() instanceof BigRedButtonBlock && other.getValue(POWERED));
         for (BlockPos redButton : redButtons) {
             BigRedButtonBlock.reset(level, redButton, level.getBlockState(redButton), presser);
         }

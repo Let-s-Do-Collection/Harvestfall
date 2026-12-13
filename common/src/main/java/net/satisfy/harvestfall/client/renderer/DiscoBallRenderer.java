@@ -77,11 +77,11 @@ public class DiscoBallRenderer implements BlockEntityRenderer<DiscoBallBlockEnti
         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         this.ball.render(poseStack, buffer.getBuffer(RenderType.entityCutout(TEXTURE)), packedLight, packedOverlay);
         boolean calm = PlatformHelper.reduceFlashingLights();
-        boolean lit = calm || !DiscoBallBlockEntity.motif || flicker(level.getGameTime(), disco);
+        boolean lit = calm || !BigCheese.isMotif() || flicker(level.getGameTime(), disco);
         if (lit) {
             float beat = BigCheese.beats(level.getGameTime(), partialTick);
             float glint = Mth.sin(beat * Mth.PI);
-            int shade = calm || DiscoBallBlockEntity.motif ? 255 : (int) (GLINT_MIN + glint * glint * (255.0F - GLINT_MIN));
+            int shade = calm || BigCheese.isMotif() ? 255 : (int) (GLINT_MIN + glint * glint * (255.0F - GLINT_MIN));
             this.ball.render(poseStack, buffer.getBuffer(RenderType.eyes(GLOW)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFF000000 | shade << 16 | shade << 8 | shade);
         }
         poseStack.popPose();

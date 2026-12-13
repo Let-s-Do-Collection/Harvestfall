@@ -1,16 +1,14 @@
 package net.satisfy.harvestfall.core.block;
 
+import net.minecraft.ChatFormatting;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -409,13 +407,6 @@ public class RailingBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        int beige = 0xF5DEB3;
-        int gold = 0xFFD700;
-        if (!Screen.hasShiftDown()) {
-            Component key = Component.literal("[SHIFT]").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(gold)));
-            list.add(Component.translatable("tooltip.harvestfall.tooltip_information.hold", key).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(beige))));
-            return;
-        }
-        list.add(Component.translatable("tooltip.harvestfall.railing.info_0").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(beige))));
+        list.add(Component.translatable("tooltip.harvestfall.railing.hint").withStyle(ChatFormatting.GRAY));
     }
 }

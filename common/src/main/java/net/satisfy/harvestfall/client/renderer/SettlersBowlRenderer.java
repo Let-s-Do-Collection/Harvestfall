@@ -3,6 +3,7 @@ package net.satisfy.harvestfall.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
@@ -17,6 +18,7 @@ import net.satisfy.harvestfall.Harvestfall;
 import net.satisfy.harvestfall.core.block.entity.SettlersBowlBlockEntity;
 
 public class SettlersBowlRenderer implements BlockEntityRenderer<SettlersBowlBlockEntity> {
+    private static final ResourceLocation INNER_TEXTURE = Harvestfall.identifier("block/bowl_inner");
     private static final float INNER_MIN = 4.0F / 16.0F;
     private static final float INNER_MAX = 12.0F / 16.0F;
     private static final float FLOOR = 1.2F / 16.0F;
@@ -35,7 +37,7 @@ public class SettlersBowlRenderer implements BlockEntityRenderer<SettlersBowlBlo
         }
         float slosh = Mth.sin(wobble * 1.7F) * Math.min(1.0F, bowl.getWhiskSpeed()) * 0.25F / 16.0F;
         float height = FLOOR + fill * (BRIM - FLOOR) + slosh;
-        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(Harvestfall.identifier("block/bowl_inner"));
+        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(INNER_TEXTURE);
         VertexConsumer consumer = buffers.getBuffer(Sheets.cutoutBlockSheet());
         PoseStack.Pose pose = poseStack.last();
         float u0 = sprite.getU(INNER_MIN);

@@ -2,6 +2,6 @@
   "ambientocclusion": false,
   "parent": "minecraft:block/tinted_cross",
   "textures": {
-    "cross": "harvestfall:block/buffalo_grass_0"
+    "cross": "harvestfall:block/buffalo_grass_2"
   }
 }

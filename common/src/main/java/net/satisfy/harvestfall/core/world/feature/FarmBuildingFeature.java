@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -39,9 +40,12 @@ import net.satisfy.harvestfall.core.block.SupportBlock;
 import net.satisfy.harvestfall.core.block.entity.WindmillBearingBlockEntity;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallRegions;
+import net.satisfy.harvestfall.core.world.biome.RegionSlots;
 import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
+import net.satisfy.harvestfall.core.world.structure.MineFootprints;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,8 +53,7 @@ import java.util.Optional;
 public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
     private static final ResourceLocation WINDMILL = Harvestfall.identifier("windmill");
     private static final BlockPos WINDMILL_PIVOT = new BlockPos(8, 0, 7);
-    private static final ResourceLocation WATER_TOWER = Harvestfall.identifier("water_tower");
-    private static final BlockPos WATER_TOWER_PIVOT = new BlockPos(1, 0, 1);
+    private static final Rotation WINDMILL_ROTATION = Rotation.CLOCKWISE_90;
     private static final Map<HarvestfallRoadLayer.BranchType, ResourceLocation> TOWN_BUILDINGS = Map.of(
             HarvestfallRoadLayer.BranchType.TOWNHOUSE, Harvestfall.identifier("town/townhouse"),
             HarvestfallRoadLayer.BranchType.ARMORER, Harvestfall.identifier("town/armorer"),
@@ -60,15 +63,18 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
             HarvestfallRoadLayer.BranchType.HOUSE_1, Harvestfall.identifier("town/house1"),
             HarvestfallRoadLayer.BranchType.HOUSE_2, Harvestfall.identifier("town/house2"),
             HarvestfallRoadLayer.BranchType.HOUSE_3, Harvestfall.identifier("town/house3"));
-    private static final Map<HarvestfallRoadLayer.BranchType, Integer> TOWN_GROUND_LAYERS = Map.of(
-            HarvestfallRoadLayer.BranchType.TOWNHOUSE, 5,
-            HarvestfallRoadLayer.BranchType.ARMORER, 4,
-            HarvestfallRoadLayer.BranchType.MASON, 0,
-            HarvestfallRoadLayer.BranchType.BLACKSMITH, 0,
-            HarvestfallRoadLayer.BranchType.BUTCHER, 0,
-            HarvestfallRoadLayer.BranchType.HOUSE_1, 0,
-            HarvestfallRoadLayer.BranchType.HOUSE_2, 0,
-            HarvestfallRoadLayer.BranchType.HOUSE_3, 0);
+    private static final Map<HarvestfallRoadLayer.BranchType, List<ResourceLocation>> TOWN_CELLARS = Map.of(
+            HarvestfallRoadLayer.BranchType.TOWNHOUSE, List.of(
+                    Harvestfall.identifier("town/cellar/townhouse_library"),
+                    Harvestfall.identifier("town/cellar/townhouse_pantry"),
+                    Harvestfall.identifier("town/cellar/townhouse_vault"),
+                    Harvestfall.identifier("town/cellar/townhouse_hideout"),
+                    Harvestfall.identifier("town/cellar/townhouse_great_cellar")),
+            HarvestfallRoadLayer.BranchType.ARMORER, List.of(
+                    Harvestfall.identifier("town/cellar/armorer_bunker"),
+                    Harvestfall.identifier("town/cellar/armorer_forge"),
+                    Harvestfall.identifier("town/cellar/armorer_armory"),
+                    Harvestfall.identifier("town/cellar/armorer_collapsed")));
     private static final List<ResourceLocation> FARMHOUSES = List.of(
             Harvestfall.identifier("farm/farmhouse_1"),
             Harvestfall.identifier("farm/farmhouse_2"),
@@ -92,12 +98,23 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
     private static final double WATCHTOWER_CHANCE = 0.012D;
     private static final double WATCHTOWER_MIN_EDGE = 12.0D;
     private static final double WATCHTOWER_MAX_EDGE = 48.0D;
+    private static final int WATCHTOWER_SPACING = 12;
+    private static final List<HiddenCellar> HIDDEN_CELLARS = List.of(
+            new HiddenCellar(List.of(Harvestfall.identifier("hidden_cellar/hidden_cellar_entrance_1")), HarvestfallRoadLayer.BranchType.TOWNHOUSE, 3, 5, true, 0x2545F4914F6CDD1DL),
+            new HiddenCellar(List.of(Harvestfall.identifier("hidden_cellar/hidden_cellar_entrance_2")), HarvestfallRoadLayer.BranchType.ARMORER, 2, 3, false, 0x5851F42D4C957F2DL));
+    private static final int HIDDEN_CELLAR_SPACING = 48;
+    private static final double HIDDEN_CELLAR_MIN_EDGE = 16.0D;
+    private static final double HIDDEN_CELLAR_TOWN_MARGIN = 24.0D;
+    private static final double HIDDEN_CELLAR_CLEARANCE = 4.0D;
+    private static final double HIDDEN_CELLAR_OPEN_CLEARANCE = 10.0D;
+    private static final int HIDDEN_CELLAR_REACH = 4;
     private static final int BLEND_REACH = 2;
     private static final int BLEND_SPIKE = 3;
     private static final float BLEND_COARSE_CHANCE = 0.6F;
     private static final int TOWN_LAMP_HEIGHT = 4;
     private static final double TOWN_FENCE_GAP_CHANCE = 0.08D;
     private static final int MAX_FOOTING = 8;
+    private static final int MINE_CLEARANCE = 2;
 
     public FarmBuildingFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -125,9 +142,6 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
-        for (HarvestfallRoadLayer.WaterTower tower : HarvestfallRoadLayer.waterTowers(chunkX, chunkZ)) {
-            placed |= placeWaterTower(level, tower, chunkX, chunkZ);
-        }
         for (HarvestfallRoadLayer.FarmMarker marker : HarvestfallRoadLayer.townMarkers(chunkX, chunkZ)) {
             ResourceLocation building = TOWN_BUILDINGS.get(marker.type());
             if (building != null) {
@@ -152,8 +166,15 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
         if (RoadWallFeature.unit(chunkX, chunkZ, 0x3C79AC492BA7B653L) < ROADSIDE_CHEST_CHANCE) {
             placed |= placeRoadsideChests(level, chunkX, chunkZ);
         }
-        if (RoadWallFeature.unit(chunkX, chunkZ, 0x1C69B3F74AC4AE35L) < WATCHTOWER_CHANCE) {
+        if (watchtowerChunk(chunkX, chunkZ)) {
             placed |= placeWatchtower(level, chunkX, chunkZ);
+        }
+        for (HiddenCellar hidden : HIDDEN_CELLARS) {
+            for (BlockPos slot : RegionSlots.slots(chunkX + 8, chunkZ + 8, hidden.salt(), hidden.minCount(), hidden.maxCount(), HIDDEN_CELLAR_SPACING, (x, z) -> hiddenCellarSite(hidden, x, z))) {
+                if (RegionSlots.inChunk(slot, chunkX, chunkZ)) {
+                    placed |= placeHiddenCellar(level, hidden, slot, chunkX, chunkZ);
+                }
+            }
         }
         return placed;
     }
@@ -163,9 +184,10 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
         if (template.isEmpty()) {
             return false;
         }
-        int groundLayer = TOWN_GROUND_LAYERS.get(marker.type());
+        List<ResourceLocation> cellars = TOWN_CELLARS.get(marker.type());
+        Optional<StructureTemplate> cellar = cellars == null ? Optional.empty() : farmTemplate(level, cellars, marker.seed() ^ 0x9E3779B97F4A7C15L);
         clearMarker(level, marker.x(), marker.z());
-        return placeBuilding(level, template.get(), streetRotation(template.get(), marker, groundLayer), marker.x(), marker.z(), groundLayer, chunkX, chunkZ, RandomSource.create(marker.seed() ^ 0x51ED2701C3A4B6F9L), true);
+        return placeBuilding(level, template.get(), cellar, streetRotation(template.get(), marker), marker.x(), marker.z(), chunkX, chunkZ, RandomSource.create(marker.seed() ^ 0x51ED2701C3A4B6F9L), true);
     }
 
     private static boolean placeFarmhouse(WorldGenLevel level, HarvestfallRoadLayer.FarmMarker marker, int chunkX, int chunkZ) {
@@ -174,7 +196,7 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
         clearMarker(level, marker.x(), marker.z());
-        return placeBuilding(level, template.get(), streetRotation(template.get(), marker, 0), marker.x(), marker.z(), 0, chunkX, chunkZ, RandomSource.create(marker.seed() ^ 0x6A09E667F3BCC909L), false);
+        return placeBuilding(level, template.get(), Optional.empty(), streetRotation(template.get(), marker), marker.x(), marker.z(), chunkX, chunkZ, RandomSource.create(marker.seed() ^ 0x6A09E667F3BCC909L), false);
     }
 
     private static boolean placeBarn(WorldGenLevel level, HarvestfallRoadLayer.FarmMarker marker, int chunkX, int chunkZ) {
@@ -191,8 +213,8 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
         if (street.getAxis() == Direction.Axis.Y) {
             return false;
         }
-        Rotation barnRotation = streetRotation(barn.get(), marker, 0);
-        Vec3i houseSize = house.get().getSize(streetRotation(house.get(), marker, 0));
+        Rotation barnRotation = streetRotation(barn.get(), marker);
+        Vec3i houseSize = house.get().getSize(streetRotation(house.get(), marker));
         Vec3i barnSize = barn.get().getSize(barnRotation);
         Direction first = random.nextBoolean() ? street.getClockWise() : street.getCounterClockWise();
         int stagger = BARN_STAGGER_MIN + random.nextInt(BARN_STAGGER_MAX - BARN_STAGGER_MIN + 1);
@@ -209,7 +231,7 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
         if (center == null || (center.getX() & ~15) != chunkX || (center.getZ() & ~15) != chunkZ) {
             return false;
         }
-        return placeBuilding(level, barn.get(), barnRotation, center.getX(), center.getZ(), 0, chunkX, chunkZ, RandomSource.create(marker.seed() ^ 0x13198A2E03707344L), false);
+        return placeBuilding(level, barn.get(), Optional.empty(), barnRotation, center.getX(), center.getZ(), chunkX, chunkZ, RandomSource.create(marker.seed() ^ 0x13198A2E03707344L), false);
     }
 
     private static boolean barnYard(HarvestfallRoadLayer.FarmMarker marker) {
@@ -233,7 +255,7 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
         return level.getLevel().getServer().getStructureManager().get(pool.get(Math.floorMod(seed, pool.size())));
     }
 
-    private static boolean placeBuilding(WorldGenLevel level, StructureTemplate template, Rotation rotation, int x, int z, int groundLayer, int chunkX, int chunkZ, RandomSource random, boolean town) {
+    private static boolean placeBuilding(WorldGenLevel level, StructureTemplate template, Optional<StructureTemplate> cellar, Rotation rotation, int x, int z, int chunkX, int chunkZ, RandomSource random, boolean town) {
         BlockPos pivot = new BlockPos(template.getSize().getX() / 2, 0, template.getSize().getZ() / 2);
         int ground = averageGround(level, x, z, Math.max(pivot.getX(), pivot.getZ()));
         StructurePlaceSettings settings = new StructurePlaceSettings()
@@ -241,11 +263,30 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
                 .setRotationPivot(pivot)
                 .setBoundingBox(new BoundingBox(chunkX - 16, level.getMinBuildHeight(), chunkZ - 16, chunkX + 31, level.getMaxBuildHeight(), chunkZ + 31))
                 .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
-        BlockPos origin = new BlockPos(x - pivot.getX(), ground - 1 - groundLayer, z - pivot.getZ());
+        BlockPos origin = new BlockPos(x - pivot.getX(), ground - 1, z - pivot.getZ());
+        BoundingBox footprint = template.getBoundingBox(settings, origin);
+        if (cellar.isPresent()) {
+            footprint.encapsulate(cellar.get().getBoundingBox(settings, origin.below(cellar.get().getSize().getY())));
+        }
+        if (overlapsMine(footprint)) {
+            return false;
+        }
+        Map<BlockPos, BlockState> original = new HashMap<>();
+        if (!town) {
+            for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(origin, settings, Blocks.GRASS_BLOCK)) {
+                if (info.pos().getY() == origin.getY()) {
+                    original.put(info.pos(), level.getBlockState(info.pos()));
+                }
+            }
+        }
         if (!template.placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS)) {
             return false;
         }
-        int groundY = origin.getY() + groundLayer;
+        if (cellar.isPresent()) {
+            BlockPos cellarOrigin = origin.below(cellar.get().getSize().getY());
+            cellar.get().placeInWorld(level, cellarOrigin, cellarOrigin, settings, random, Block.UPDATE_CLIENTS);
+        }
+        int groundY = origin.getY();
         if (town) {
             for (Block soil : List.of(Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.DIRT_PATH, ObjectRegistry.PARCHED_DIRT.get(), ObjectRegistry.COARSE_PARCHED_DIRT.get(), ObjectRegistry.PARCHED_DIRT_PATH.get())) {
                 for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(origin, settings, soil)) {
@@ -262,10 +303,16 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
             int reach = wallDistance(level, info.pos(), groundY);
             if (reach <= 1 || reach == 2 && random.nextFloat() < BLEND_COARSE_CHANCE) {
                 level.setBlock(info.pos(), ObjectRegistry.COARSE_PARCHED_DIRT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            } else if (original.containsKey(info.pos()) && isSoil(original.get(info.pos()))) {
+                level.setBlock(info.pos(), original.get(info.pos()), Block.UPDATE_CLIENTS);
             }
         }
         blendSurroundings(level, template.getBoundingBox(settings, origin), groundY, chunkX, chunkZ, random);
         return true;
+    }
+
+    private static boolean overlapsMine(BoundingBox box) {
+        return MineFootprints.overlaps(box.inflatedBy(MINE_CLEARANCE));
     }
 
     private static void fillHole(WorldGenLevel level, int x, int z, int groundY) {
@@ -367,9 +414,9 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
                 || state.is(ObjectRegistry.COARSE_PARCHED_DIRT.get()) || state.is(ObjectRegistry.PARCHED_DIRT_PATH.get());
     }
 
-    private static Rotation streetRotation(StructureTemplate template, HarvestfallRoadLayer.FarmMarker marker, int groundLayer) {
+    private static Rotation streetRotation(StructureTemplate template, HarvestfallRoadLayer.FarmMarker marker) {
         Direction street = Direction.getNearest(marker.yardX() - marker.x(), 0, marker.yardZ() - marker.z());
-        Direction front = templateFront(template, groundLayer);
+        Direction front = templateFront(template);
         if (street.getAxis() == Direction.Axis.Y || front == null) {
             return facing(marker);
         }
@@ -381,7 +428,7 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
         return Rotation.NONE;
     }
 
-    private static Direction templateFront(StructureTemplate template, int groundLayer) {
+    private static Direction templateFront(StructureTemplate template) {
         StructurePlaceSettings plain = new StructurePlaceSettings();
         for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(BlockPos.ZERO, plain, ObjectRegistry.MAILBOX.get())) {
             if (info.state().getValue(MailBoxBlock.HALF) == Half.BOTTOM) {
@@ -391,7 +438,7 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
         StructureTemplate.StructureBlockInfo entrance = null;
         for (Holder<Block> door : BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.DOORS)) {
             for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(BlockPos.ZERO, plain, door.value())) {
-                if (info.pos().getY() > groundLayer && info.state().getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER && (entrance == null || info.pos().getY() < entrance.pos().getY())) {
+                if (info.pos().getY() > 0 && info.state().getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER && (entrance == null || info.pos().getY() < entrance.pos().getY())) {
                     entrance = info;
                 }
             }
@@ -531,6 +578,39 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
+    private static double watchtowerRoll(int chunkX, int chunkZ) {
+        return RoadWallFeature.unit(chunkX, chunkZ, 0x1C69B3F74AC4AE35L);
+    }
+
+    private static boolean watchtowerSite(int chunkX, int chunkZ) {
+        if (watchtowerRoll(chunkX, chunkZ) >= WATCHTOWER_CHANCE) {
+            return false;
+        }
+        double edge = HarvestfallRegions.edgeDistance(chunkX + 8, chunkZ + 8);
+        return edge >= WATCHTOWER_MIN_EDGE && edge <= WATCHTOWER_MAX_EDGE && HarvestfallRoadLayer.clearance(chunkX + 8, chunkZ + 8) >= 6.0D;
+    }
+
+    private static boolean watchtowerChunk(int chunkX, int chunkZ) {
+        if (!watchtowerSite(chunkX, chunkZ)) {
+            return false;
+        }
+        double roll = watchtowerRoll(chunkX, chunkZ);
+        for (int offsetX = -WATCHTOWER_SPACING; offsetX <= WATCHTOWER_SPACING; offsetX++) {
+            for (int offsetZ = -WATCHTOWER_SPACING; offsetZ <= WATCHTOWER_SPACING; offsetZ++) {
+                if (offsetX == 0 && offsetZ == 0 || offsetX * offsetX + offsetZ * offsetZ > WATCHTOWER_SPACING * WATCHTOWER_SPACING) {
+                    continue;
+                }
+                int otherX = chunkX + (offsetX << 4);
+                int otherZ = chunkZ + (offsetZ << 4);
+                double otherRoll = watchtowerRoll(otherX, otherZ);
+                if ((otherRoll < roll || otherRoll == roll && (otherX < chunkX || otherX == chunkX && otherZ < chunkZ)) && watchtowerSite(otherX, otherZ)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     private static boolean placeWatchtower(WorldGenLevel level, int chunkX, int chunkZ) {
         Optional<StructureTemplate> template = level.getLevel().getServer().getStructureManager().get(WATCHTOWER);
         if (template.isEmpty()) {
@@ -538,10 +618,6 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
         }
         int x = chunkX + 8;
         int z = chunkZ + 8;
-        double edge = HarvestfallRegions.edgeDistance(x, z);
-        if (edge < WATCHTOWER_MIN_EDGE || edge > WATCHTOWER_MAX_EDGE || HarvestfallRoadLayer.clearance(x, z) < 6.0D) {
-            return false;
-        }
         BlockPos pivot = new BlockPos(template.get().getSize().getX() / 2, 0, template.get().getSize().getZ() / 2);
         int ground = averageGround(level, x, z, Math.max(pivot.getX(), pivot.getZ()));
         if (!level.getFluidState(new BlockPos(x, ground - 1, z)).isEmpty()) {
@@ -554,7 +630,133 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
                 .setBoundingBox(new BoundingBox(chunkX - 16, level.getMinBuildHeight(), chunkZ - 16, chunkX + 31, level.getMaxBuildHeight(), chunkZ + 31))
                 .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
         BlockPos origin = new BlockPos(x - pivot.getX(), ground - 1, z - pivot.getZ());
+        if (overlapsMine(template.get().getBoundingBox(settings, origin))) {
+            return false;
+        }
         return template.get().placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS);
+    }
+
+    private static boolean hiddenCellarSite(HiddenCellar hidden, int x, int z) {
+        if (HarvestfallRegions.edgeDistance(x, z) < HIDDEN_CELLAR_MIN_EDGE || HarvestfallRoadLayer.inTown(x, z, HIDDEN_CELLAR_TOWN_MARGIN)) {
+            return false;
+        }
+        for (int offsetX = -HIDDEN_CELLAR_REACH; offsetX <= HIDDEN_CELLAR_REACH; offsetX += HIDDEN_CELLAR_REACH) {
+            for (int offsetZ = -HIDDEN_CELLAR_REACH; offsetZ <= HIDDEN_CELLAR_REACH; offsetZ += HIDDEN_CELLAR_REACH) {
+                HarvestfallRoadLayer.Ground ground = HarvestfallRoadLayer.sample(x + offsetX, z + offsetZ).ground();
+                if (ground.isRoad() || !hidden.onFields() && ground.isField()) {
+                    return false;
+                }
+            }
+        }
+        if (hidden.onFields() && HarvestfallRoadLayer.sample(x, z).ground().isField()) {
+            return true;
+        }
+        return HarvestfallRoadLayer.clearance(x, z) >= (hidden.onFields() ? HIDDEN_CELLAR_CLEARANCE : HIDDEN_CELLAR_OPEN_CLEARANCE);
+    }
+
+    private static boolean placeHiddenCellar(WorldGenLevel level, HiddenCellar hidden, BlockPos slot, int chunkX, int chunkZ) {
+        RandomSource random = RandomSource.create(HarvestfallRoadLayer.hash2D(slot.getX(), slot.getZ()) ^ hidden.salt());
+        Optional<StructureTemplate> entrance = farmTemplate(level, hidden.entrances(), random.nextLong());
+        Optional<StructureTemplate> cellar = farmTemplate(level, TOWN_CELLARS.get(hidden.house()), random.nextLong());
+        if (entrance.isEmpty() || cellar.isEmpty()) {
+            return false;
+        }
+        Optional<BlockPos> entranceDoor = door(entrance.get());
+        Optional<BlockPos> entranceAnchor = entranceDoor.isPresent() ? entranceDoor : ladder(entrance.get(), true);
+        Optional<BlockPos> cellarAnchor = entranceDoor.isPresent() ? door(cellar.get()) : ladder(cellar.get(), false);
+        if (entranceAnchor.isEmpty() || cellarAnchor.isEmpty()) {
+            return false;
+        }
+        int groundLayer = 0;
+        for (StructureTemplate.StructureBlockInfo info : entrance.get().filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.GRASS_BLOCK)) {
+            groundLayer = Math.max(groundLayer, info.pos().getY());
+        }
+        BlockPos pivot = new BlockPos(entrance.get().getSize().getX() / 2, 0, entrance.get().getSize().getZ() / 2);
+        int ground = averageGround(level, slot.getX(), slot.getZ(), Math.max(pivot.getX(), pivot.getZ()));
+        if (!level.getFluidState(new BlockPos(slot.getX(), ground - 1, slot.getZ())).isEmpty()) {
+            return false;
+        }
+        Rotation rotation = Rotation.getRandom(random);
+        BoundingBox bounds = new BoundingBox(chunkX - 16, level.getMinBuildHeight(), chunkZ - 16, chunkX + 31, level.getMaxBuildHeight(), chunkZ + 31);
+        StructurePlaceSettings settings = new StructurePlaceSettings()
+                .setRotation(rotation)
+                .setRotationPivot(pivot)
+                .setBoundingBox(bounds)
+                .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
+        BlockPos origin = new BlockPos(slot.getX() - pivot.getX(), ground - 1 - groundLayer, slot.getZ() - pivot.getZ());
+        BlockPos anchor = origin.offset(StructureTemplate.calculateRelativePosition(settings, entranceAnchor.get()));
+        BlockPos cellarPivot = new BlockPos(cellarAnchor.get().getX(), 0, cellarAnchor.get().getZ());
+        int cellarAnchorY = entranceDoor.isPresent() ? anchor.getY() : origin.getY() + groundLayer - 1;
+        BlockPos cellarOrigin = new BlockPos(anchor.getX() - cellarPivot.getX(), cellarAnchorY - cellarAnchor.get().getY(), anchor.getZ() - cellarPivot.getZ());
+        StructurePlaceSettings cellarSettings = new StructurePlaceSettings()
+                .setRotation(rotation)
+                .setRotationPivot(cellarPivot)
+                .setBoundingBox(bounds)
+                .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
+        if (overlapsMine(entrance.get().getBoundingBox(settings, origin).encapsulate(cellar.get().getBoundingBox(cellarSettings, cellarOrigin)))) {
+            return false;
+        }
+        Map<BlockPos, BlockState> soil = new HashMap<>();
+        for (StructureTemplate.StructureBlockInfo info : entrance.get().filterBlocks(origin, settings, Blocks.GRASS_BLOCK)) {
+            soil.put(info.pos(), level.getBlockState(info.pos()));
+        }
+        if (entranceDoor.isPresent()) {
+            cellar.get().placeInWorld(level, cellarOrigin, cellarOrigin, cellarSettings, random, Block.UPDATE_CLIENTS);
+        }
+        if (!entrance.get().placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS)) {
+            return false;
+        }
+        restoreSoil(level, soil);
+        if (entranceDoor.isEmpty()) {
+            cellar.get().placeInWorld(level, cellarOrigin, cellarOrigin, cellarSettings, random, Block.UPDATE_CLIENTS);
+        }
+        return true;
+    }
+
+    private static Optional<BlockPos> door(StructureTemplate template) {
+        for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), ObjectRegistry.LOCKED_RUST_BANDED_DOOR.get())) {
+            if (info.state().getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER && info.state().getValue(DoorBlock.HINGE) == DoorHingeSide.LEFT) {
+                return Optional.of(info.pos());
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static Optional<BlockPos> ladder(StructureTemplate template, boolean lowest) {
+        BlockPos found = null;
+        for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), ObjectRegistry.RUSTY_LADDER.get())) {
+            if (found == null || (lowest ? info.pos().getY() < found.getY() : info.pos().getY() > found.getY())) {
+                found = info.pos();
+            }
+        }
+        return Optional.ofNullable(found);
+    }
+
+    private static void restoreSoil(WorldGenLevel level, Map<BlockPos, BlockState> soil) {
+        Map<Integer, Map<BlockState, Integer>> counts = new HashMap<>();
+        for (Map.Entry<BlockPos, BlockState> entry : soil.entrySet()) {
+            if (isSoil(entry.getValue())) {
+                counts.computeIfAbsent(entry.getKey().getY(), y -> new HashMap<>()).merge(entry.getValue(), 1, Integer::sum);
+            }
+        }
+        for (Map.Entry<BlockPos, BlockState> entry : soil.entrySet()) {
+            BlockState state = entry.getValue();
+            if (!isSoil(state)) {
+                Map<BlockState, Integer> layer = counts.get(entry.getKey().getY());
+                if (layer == null) {
+                    continue;
+                }
+                state = layer.entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
+            }
+            level.setBlock(entry.getKey(), state, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static boolean isSoil(BlockState state) {
+        return state.isSolid() && state.getFluidState().isEmpty() && !state.hasBlockEntity();
+    }
+
+    private record HiddenCellar(List<ResourceLocation> entrances, HarvestfallRoadLayer.BranchType house, int minCount, int maxCount, boolean onFields, long salt) {
     }
 
     private static Direction coarseSide(WorldGenLevel level, BlockPos ground) {
@@ -588,45 +790,13 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
         return heights.get(heights.size() * 2 / 3);
     }
 
-    private static boolean placeWaterTower(WorldGenLevel level, HarvestfallRoadLayer.WaterTower tower, int chunkX, int chunkZ) {
-        Optional<StructureTemplate> template = level.getLevel().getServer().getStructureManager().get(WATER_TOWER);
-        if (template.isEmpty()) {
-            return false;
-        }
-        int ground = clearMarker(level, tower.x(), tower.z());
-        RandomSource random = RandomSource.create(tower.seed() ^ 0x2D9E4B7A13C58F06L);
-        StructurePlaceSettings settings = new StructurePlaceSettings()
-                .setRotation(Rotation.getRandom(random))
-                .setRotationPivot(WATER_TOWER_PIVOT)
-                .setBoundingBox(new BoundingBox(chunkX - 16, level.getMinBuildHeight(), chunkZ - 16, chunkX + 31, level.getMaxBuildHeight(), chunkZ + 31))
-                .addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
-        BlockPos origin = new BlockPos(tower.x() - WATER_TOWER_PIVOT.getX(), ground, tower.z() - WATER_TOWER_PIVOT.getZ());
-        if (!template.get().placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS)) {
-            return false;
-        }
-        for (StructureTemplate.StructureBlockInfo info : template.get().filterBlocks(origin, settings, ObjectRegistry.MESQUITE_PILLAR.get())) {
-            if (info.pos().getY() == origin.getY()) {
-                extendLeg(level, info.pos().below(), info.state());
-            }
-        }
-        return true;
-    }
-
-    private static void extendLeg(WorldGenLevel level, BlockPos start, BlockState leg) {
-        BlockPos.MutableBlockPos pos = start.mutable();
-        for (int i = 0; i < MAX_FOOTING && level.getBlockState(pos).canBeReplaced(); i++) {
-            level.setBlock(pos, leg, Block.UPDATE_CLIENTS);
-            pos.move(0, -1, 0);
-        }
-    }
-
     private static boolean placeWindmill(WorldGenLevel level, HarvestfallRoadLayer.FarmMarker marker, int chunkX, int chunkZ) {
         Optional<StructureTemplate> template = level.getLevel().getServer().getStructureManager().get(WINDMILL);
         if (template.isEmpty()) {
             return false;
         }
         int ground = clearMarker(level, marker.x(), marker.z());
-        Rotation rotation = facing(marker);
+        Rotation rotation = WINDMILL_ROTATION;
         StructurePlaceSettings settings = new StructurePlaceSettings()
                 .setRotation(rotation)
                 .setRotationPivot(WINDMILL_PIVOT)
@@ -634,7 +804,7 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
                 .addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
         BlockPos origin = new BlockPos(marker.x() - WINDMILL_PIVOT.getX(), ground, marker.z() - WINDMILL_PIVOT.getZ());
         RandomSource random = RandomSource.create(marker.seed() ^ 0x7C3A9F2E51B4D6A3L);
-        if (!template.get().placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS)) {
+        if (overlapsMine(template.get().getBoundingBox(settings, origin)) || !template.get().placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS)) {
             return false;
         }
         for (StructureTemplate.StructureBlockInfo info : template.get().filterBlocks(origin, settings, ObjectRegistry.WINDMILL_BEARING.get())) {

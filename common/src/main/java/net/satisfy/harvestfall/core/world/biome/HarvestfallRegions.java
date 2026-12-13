@@ -259,10 +259,6 @@ public final class HarvestfallRegions {
         return edgeDistance(blockX, blockZ) < RIVER_FADE + BUILD_RIVER_MARGIN && riverDistance(blockX, blockZ) < BUILD_RIVER_MARGIN;
     }
 
-    public static boolean keepsRiver(int blockX, int blockZ) {
-        return edgeDistance(blockX, blockZ) < RIVER_FADE;
-    }
-
     public static double riverFactor(int blockX, int blockZ) {
         double fade = Mth.clamp(edgeDistance(blockX, blockZ) / RIVER_FADE, 0.0D, 1.0D);
         if (fade >= 1.0D) {

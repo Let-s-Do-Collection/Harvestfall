@@ -312,20 +312,20 @@
       }
     ]
   },
-  "entity.raider.laugh": {
-    "subtitle": "subtitles.harvestfall.entity.raider.laugh",
+  "entity.outlaw.laugh": {
+    "subtitle": "subtitles.harvestfall.entity.outlaw.laugh",
     "sounds": [
       "minecraft:mob/pillager/celebrate1",
       "minecraft:mob/pillager/celebrate3"
     ]
   },
-  "entity.raider.stealth": {
-    "subtitle": "subtitles.harvestfall.entity.raider.stealth",
+  "entity.outlaw.stealth": {
+    "subtitle": "subtitles.harvestfall.entity.outlaw.stealth",
     "sounds": [
-      "harvestfall:entity/raider/stealth1",
-      "harvestfall:entity/raider/stealth2",
-      "harvestfall:entity/raider/stealth3",
-      "harvestfall:entity/raider/stealth4"
+      "harvestfall:entity/outlaw/stealth1",
+      "harvestfall:entity/outlaw/stealth2",
+      "harvestfall:entity/outlaw/stealth3",
+      "harvestfall:entity/outlaw/stealth4"
     ]
   },
   "entity.speaker.bass": {
@@ -413,8 +413,8 @@
     "subtitle": "subtitles.harvestfall.block.ward_beacon.beam",
     "sounds": [
       {
-        "name": "harvestfall:block/ward_beam_loop",
-        "stream": true
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event"
       }
     ]
   }

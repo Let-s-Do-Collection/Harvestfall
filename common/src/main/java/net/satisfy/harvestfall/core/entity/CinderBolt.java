@@ -107,7 +107,7 @@ public class CinderBolt extends ThrowableProjectile implements ItemSupplier {
 
     @Override
     protected boolean canHitEntity(@NotNull Entity entity) {
-        return super.canHitEntity(entity) && !(entity instanceof Cinderraider) && !(entity instanceof Raider) && !(entity instanceof CinderBolt);
+        return super.canHitEntity(entity) && !(entity instanceof Cinderraider) && !(entity instanceof Outlaw) && !(entity instanceof CinderBolt);
     }
 
     @Override

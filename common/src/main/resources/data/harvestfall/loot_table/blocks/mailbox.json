@@ -7,16 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "harvestfall:mailbox",
-          "conditions": [
-            {
-              "condition": "minecraft:block_state_property",
-              "block": "harvestfall:mailbox",
-              "properties": {
-                "half": "bottom"
-              }
-            }
-          ]
+          "name": "harvestfall:mailbox"
         }
       ],
       "conditions": [

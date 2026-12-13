@@ -16,7 +16,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Locale;
 
 public class DiscoBallBlockEntity extends BlockEntity {
-    public static boolean motif;
     private Mood mood = Mood.PARTY;
 
     public DiscoBallBlockEntity(BlockPos pos, BlockState state) {

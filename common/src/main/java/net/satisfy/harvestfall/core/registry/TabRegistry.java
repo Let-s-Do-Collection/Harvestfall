@@ -29,6 +29,7 @@ public class TabRegistry {
         output.accept(ObjectRegistry.PARCHED_DIRT.get());
         output.accept(ObjectRegistry.COARSE_PARCHED_DIRT.get());
         output.accept(ObjectRegistry.PARCHED_LOAM.get());
+        output.accept(ObjectRegistry.PARCHED_DIRT_SLAB.get());
         output.accept(ObjectRegistry.PARCHED_DIRT_PATH.get());
         output.accept(ObjectRegistry.PARCHED_DIRT_PATH_SLAB.get());
         output.accept(ObjectRegistry.PARCHED_FARMLAND.get());
@@ -133,7 +134,7 @@ public class TabRegistry {
         output.accept(ObjectRegistry.SETTLERS_BED.get());
         output.accept(ObjectRegistry.MESQUITE_CHAIR.get());
         output.accept(ObjectRegistry.MESQUITE_TABLE.get());
-        output.accept(ObjectRegistry.MESQUITE_SIDEBOARD.get());
+        output.accept(ObjectRegistry.MESQUITE_DRESSER.get());
         output.accept(ObjectRegistry.MESQUITE_CABINET.get());
         output.accept(ObjectRegistry.MESQUITE_BAR.get());
         output.accept(ObjectRegistry.MESQUITE_WARDROBE.get());
@@ -224,7 +225,7 @@ public class TabRegistry {
     }
 
     public static void acceptSpawnEggs(CreativeModeTab.Output output) {
-        output.accept(ObjectRegistry.RAIDER_SPAWN_EGG.get());
+        output.accept(ObjectRegistry.OUTLAW_SPAWN_EGG.get());
         output.accept(ObjectRegistry.CINDERRAIDER_SPAWN_EGG.get());
         output.accept(ObjectRegistry.IRONWARDEN_SPAWN_EGG.get());
         output.accept(ObjectRegistry.COURIER_SPAWN_EGG.get());

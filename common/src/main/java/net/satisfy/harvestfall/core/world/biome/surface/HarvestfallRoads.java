@@ -15,6 +15,7 @@ import net.satisfy.harvestfall.core.world.biome.HarvestfallRegions;
 
 public final class HarvestfallRoads {
     private static final double DRY_START = 0.3D;
+    private static final double CHUNK_MARGIN = 48.0D;
     private static final float LOAM_SCALE = 0.02F;
     private static final float LOAM_WARP_SCALE = 0.015F;
     private static final double LOAM_WARP = 6.0D;
@@ -24,9 +25,21 @@ public final class HarvestfallRoads {
     private HarvestfallRoads() {
     }
 
+    private static boolean outsideRegions(int minX, int minZ) {
+        double threshold = DRY_START * HarvestfallRegions.EDGE_FADE - CHUNK_MARGIN;
+        return HarvestfallRegions.edgeDistance(minX, minZ) < threshold
+                && HarvestfallRegions.edgeDistance(minX + 15, minZ) < threshold
+                && HarvestfallRegions.edgeDistance(minX, minZ + 15) < threshold
+                && HarvestfallRegions.edgeDistance(minX + 15, minZ + 15) < threshold
+                && HarvestfallRegions.edgeDistance(minX + 8, minZ + 8) < threshold;
+    }
+
     public static void apply(ChunkAccess chunk) {
         int minX = chunk.getPos().getMinBlockX();
         int minZ = chunk.getPos().getMinBlockZ();
+        if (outsideRegions(minX, minZ)) {
+            return;
+        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int[] heights = new int[256];
         for (int localX = 0; localX < 16; localX++) {

@@ -5,7 +5,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.satisfy.harvestfall.core.entity.Raider;
+import net.satisfy.harvestfall.core.entity.Outlaw;
 import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,10 +17,10 @@ public class RaiderPatrolGoal extends Goal {
     private static final double ARRIVED = 9.0D;
     private static final double FOLLOW_DISTANCE = 16.0D;
     private static final int ATTEMPTS = 24;
-    private final Raider raider;
+    private final Outlaw raider;
     private int recalculate;
 
-    public RaiderPatrolGoal(Raider raider) {
+    public RaiderPatrolGoal(Outlaw raider) {
         this.raider = raider;
         this.setFlags(EnumSet.of(Flag.MOVE));
     }
@@ -33,9 +33,9 @@ public class RaiderPatrolGoal extends Goal {
         if (raider.isPatrolLeader()) {
             return true;
         }
-        Raider leader = raider.findPatrolLeader();
+        Outlaw leader = raider.findPatrolLeader();
         if (leader == null) {
-            Raider successor = Raider.findSuccessor(raider, raider.getPatrolLeaderId());
+            Outlaw successor = Outlaw.findSuccessor(raider, raider.getPatrolLeaderId());
             if (successor == null || successor == raider) {
                 raider.setPatrolLeaderId(null);
                 raider.setPatrolLeader(true);
@@ -79,7 +79,7 @@ public class RaiderPatrolGoal extends Goal {
             }
             return;
         }
-        Raider leader = raider.findPatrolLeader();
+        Outlaw leader = raider.findPatrolLeader();
         if (leader != null) {
             raider.getNavigation().moveTo(leader, FOLLOWER_SPEED);
         }
@@ -96,13 +96,16 @@ public class RaiderPatrolGoal extends Goal {
             double distance = 14.0D + random.nextDouble() * 14.0D;
             int x = Mth.floor(raider.getX() + Math.cos(angle) * distance);
             int z = Mth.floor(raider.getZ() + Math.sin(angle) * distance);
-            if (HarvestfallRoadLayer.sample(x, z).ground().isRoad()) {
+            if (HarvestfallRoadLayer.sample(x, z).ground().isRoad() && raider.level().hasChunkAt(new BlockPos(x, 0, z))) {
                 return new BlockPos(x, raider.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             }
         }
         double angle = heading + (random.nextDouble() * 2.0D - 1.0D) * Math.PI / 2.5D;
         int x = Mth.floor(raider.getX() + Math.cos(angle) * 16.0D);
         int z = Mth.floor(raider.getZ() + Math.sin(angle) * 16.0D);
+        if (!raider.level().hasChunkAt(new BlockPos(x, 0, z))) {
+            return null;
+        }
         return new BlockPos(x, raider.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
     }
 }

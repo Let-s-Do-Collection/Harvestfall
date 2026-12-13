@@ -4,7 +4,8 @@
 	"textures": {
 		"1": "harvestfall:block/windmill_sail_back",
 		"2": "harvestfall:block/windmill_sail_front",
-		"3": "harvestfall:block/windmill_sail_side"
+		"3": "harvestfall:block/windmill_sail_side",
+		"particle": "harvestfall:block/windmill_sail_side"
 	},
 	"elements": [
 		{

@@ -9,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.satisfy.harvestfall.core.entity.Raider;
+import net.satisfy.harvestfall.core.entity.Outlaw;
 import net.satisfy.harvestfall.core.entity.SignalFlare;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.world.spawner.RaiderSpawner;
@@ -23,11 +23,11 @@ public class RaiderSignalFlareGoal extends Goal {
     private static final int LAUNCH_TICK = 34;
     private static final int LENGTH = 44;
     private static final float HELD_DROP_CHANCE = 2.0F;
-    private final Raider raider;
+    private final Outlaw raider;
     private ItemStack weapon = ItemStack.EMPTY;
     private int ticks;
 
-    public RaiderSignalFlareGoal(Raider raider) {
+    public RaiderSignalFlareGoal(Outlaw raider) {
         this.raider = raider;
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }

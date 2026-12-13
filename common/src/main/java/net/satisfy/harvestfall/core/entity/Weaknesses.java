@@ -66,7 +66,7 @@ public final class Weaknesses {
         if (target instanceof Ironwarden) {
             return (shockArrow ? IRONWARDEN_SHOCK : arrow ? IRONWARDEN_ARROW : 1.0F) * (crossbow ? CROSSBOW : 1.0F);
         }
-        if (target instanceof Raider) {
+        if (target instanceof Outlaw) {
             float factor = arrow ? RAIDER_ARROW : attacker != null && attacker.getMainHandItem().getItem() instanceof SwordItem ? RAIDER_SWORD : 1.0F;
             return factor * (crossbow ? CROSSBOW : 1.0F);
         }

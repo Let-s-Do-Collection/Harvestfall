@@ -1,6 +1,7 @@
 package net.satisfy.harvestfall.mixin.worldgen;
 
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class NoiseBasedChunkGeneratorMixin {
     @Inject(method = "buildSurface(Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/chunk/ChunkAccess;)V", at = @At("TAIL"))
     private void harvestfall$placeRoads(WorldGenRegion region, StructureManager structures, RandomState random, ChunkAccess chunk, CallbackInfo ci) {
-        if (HarvestfallRegions.biome() != null) {
+        if (HarvestfallRegions.biome() != null && region.getLevel().dimension() == Level.OVERWORLD) {
             HarvestfallRoads.apply(chunk);
         }
     }

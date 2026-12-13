@@ -99,7 +99,7 @@ public class Cinderraider extends Monster {
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class, Cinderraider.class).setAlertOthers());
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Outlaw.class, Cinderraider.class).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         this.targetSelector.addGoal(HarvestBrawlStars.TARGET_PRIORITY, HarvestBrawlStars.brawlTargetGoal(this));
     }
@@ -204,15 +204,15 @@ public class Cinderraider extends Monster {
         this.patrolLeaderId = id;
     }
 
-    public @Nullable Raider findPatrolLeader() {
+    public @Nullable Outlaw findPatrolLeader() {
         if (this.patrolLeaderId == null || !(this.level() instanceof ServerLevel serverLevel)) {
             return null;
         }
         Entity entity = serverLevel.getEntity(this.patrolLeaderId);
-        if (entity instanceof Raider leader && leader.isAlive()) {
+        if (entity instanceof Outlaw leader && leader.isAlive()) {
             return leader;
         }
-        Raider successor = Raider.findSuccessor(this, this.patrolLeaderId);
+        Outlaw successor = Outlaw.findSuccessor(this, this.patrolLeaderId);
         this.patrolLeaderId = successor != null ? successor.getUUID() : null;
         return successor;
     }
@@ -298,7 +298,7 @@ public class Cinderraider extends Monster {
         this.playSound(SoundEvents.GENERIC_EXPLODE.value(), 0.7F, 1.4F);
         this.playSound(SoundEvents.FIRECHARGE_USE, 1.2F, 0.7F);
         AABB area = this.getBoundingBox().inflate(RING_RADIUS, 1.0D, RING_RADIUS);
-        for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, area, candidate -> candidate != this && !(candidate instanceof Raider) && !(candidate instanceof Cinderraider) && candidate.isAlive())) {
+        for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, area, candidate -> candidate != this && !(candidate instanceof Outlaw) && !(candidate instanceof Cinderraider) && candidate.isAlive())) {
             double distance = entity.distanceTo(this);
             if (distance > RING_RADIUS + 0.5D) {
                 continue;

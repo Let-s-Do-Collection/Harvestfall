@@ -24,6 +24,7 @@ import net.satisfy.harvestfall.core.world.feature.WindbreakFeature;
 import net.satisfy.harvestfall.core.world.placement.GroveNoisePlacement;
 import net.satisfy.harvestfall.core.world.placers.ScorchedFoliagePlacer;
 import net.satisfy.harvestfall.core.world.placers.MesquiteTrunkPlacer;
+import net.satisfy.harvestfall.core.world.structure.KeepGroundProcessor;
 import net.satisfy.harvestfall.core.world.structure.MineDecorationProcessor;
 import net.satisfy.harvestfall.core.world.structure.MineLevelProcessor;
 import net.satisfy.harvestfall.core.world.structure.MineOreVeinProcessor;
@@ -57,6 +58,7 @@ public class FeatureTypeRegistry {
     public static final RegistrySupplier<StructureProcessorType<MinePaletteProcessor>> MINE_PALETTE = STRUCTURE_PROCESSOR_TYPES.register("mine_palette", () -> () -> MinePaletteProcessor.CODEC);
     public static final RegistrySupplier<StructureProcessorType<MineLevelProcessor>> MINE_LEVEL = STRUCTURE_PROCESSOR_TYPES.register("mine_level", () -> () -> MineLevelProcessor.CODEC);
     public static final RegistrySupplier<StructureProcessorType<SpotlightAimProcessor>> SPOTLIGHT_AIM = STRUCTURE_PROCESSOR_TYPES.register("spotlight_aim", () -> () -> SpotlightAimProcessor.CODEC);
+    public static final RegistrySupplier<StructureProcessorType<KeepGroundProcessor>> KEEP_GROUND = STRUCTURE_PROCESSOR_TYPES.register("keep_ground", () -> () -> KeepGroundProcessor.CODEC);
 
     public static void init() {
         FEATURES.register();

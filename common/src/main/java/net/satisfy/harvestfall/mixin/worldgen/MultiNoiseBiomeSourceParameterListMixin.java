@@ -33,11 +33,7 @@ public abstract class MultiNoiseBiomeSourceParameterListMixin implements Harvest
     @Override
     public Holder<Biome> harvestfall$biome() {
         if (harvestfall$biome == null && harvestfall$biomes != null) {
-            try {
-                harvestfall$biome = harvestfall$biomes.get(HarvestfallBiomeKeys.HARVESTFALL).filter(Holder::isBound).orElse(null);
-            } catch (RuntimeException ignored) {
-                return null;
-            }
+            harvestfall$biome = harvestfall$biomes.get(HarvestfallBiomeKeys.HARVESTFALL).filter(Holder::isBound).orElse(null);
         }
         return harvestfall$biome;
     }
@@ -45,11 +41,7 @@ public abstract class MultiNoiseBiomeSourceParameterListMixin implements Harvest
     @Override
     public Holder<Biome> harvestfall$river() {
         if (harvestfall$river == null && harvestfall$biomes != null) {
-            try {
-                harvestfall$river = harvestfall$biomes.get(HarvestfallBiomeKeys.HARVESTFALL_RIVER).filter(Holder::isBound).orElse(null);
-            } catch (RuntimeException ignored) {
-                return null;
-            }
+            harvestfall$river = harvestfall$biomes.get(HarvestfallBiomeKeys.HARVESTFALL_RIVER).filter(Holder::isBound).orElse(null);
         }
         return harvestfall$river;
     }

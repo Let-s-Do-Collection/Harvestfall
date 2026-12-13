@@ -1,5 +1,6 @@
 package net.satisfy.harvestfall.core.item;
 
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -17,7 +18,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -144,7 +144,7 @@ public class ChampagneBottleItem extends Item {
             target.hurt(source, MAX_DAMAGE * shake);
             target.knockback(knockback, -look.x, -look.z);
             target.hurtMarked = true;
-            if (target instanceof Raider) {
+            if (HarvestBrawlStars.isRaidingParty(target)) {
                 int daze = Math.max(20, Mth.floor(MAX_DAZE * shake));
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, daze, 1), player);
                 target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, daze, 0), player);

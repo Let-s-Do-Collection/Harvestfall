@@ -26,6 +26,8 @@ public final class MineTracker {
     private static final String STEAM_ROOM = "harvestfall:mine/steam_room";
     private static final String ENTRANCE = "harvestfall:mine/mine_entrance";
     private static final String FARMHOUSE = "harvestfall:mine/farmhouse";
+    private static final String SMALL_SILO = "harvestfall:mine/small_mine_silo";
+    private static final String SMALL_ENTRANCE = "harvestfall:mine/small_mine_entrance";
     private static final String LEVEL_1 = "harvestfall:mine/level_1/";
     private static final String LEVEL_2 = "harvestfall:mine/level_2/";
     private static final String LEVEL_3 = "harvestfall:mine/level_3/";
@@ -54,7 +56,7 @@ public final class MineTracker {
 
     public static int floorAt(ServerLevel level, BlockPos pos) {
         String piece = pieceAt(level, pos);
-        if (piece.contains(ENTRANCE) || piece.contains(LEVEL_1)) {
+        if (piece.contains(ENTRANCE) || piece.contains(SMALL_ENTRANCE) || piece.contains(LEVEL_1)) {
             return 1;
         }
         if (piece.contains(LEVEL_2) || piece.contains(STEAM_ROOM)) {
@@ -79,12 +81,29 @@ public final class MineTracker {
         return "";
     }
 
+    public static boolean underground(ServerLevel level, BlockPos pos) {
+        if (mineAt(level, pos) == null) {
+            return false;
+        }
+        String piece = pieceAt(level, pos);
+        return !piece.contains(FARMHOUSE) && !piece.contains(SMALL_SILO);
+    }
+
+    public static boolean small(StructureStart start) {
+        for (StructurePiece piece : start.getPieces()) {
+            if (piece instanceof PoolElementStructurePiece pool && pool.getElement().toString().contains(SMALL_SILO)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static void tick(ServerLevel level) {
         if (level.getGameTime() % INTERVAL != 0) {
             return;
         }
         for (ServerPlayer player : level.players()) {
-            boolean inside = mineAt(level, player.blockPosition()) != null && !pieceAt(level, player.blockPosition()).contains(FARMHOUSE);
+            boolean inside = underground(level, player.blockPosition());
             if (inside == INSIDE.contains(player) && level.getGameTime() % RESYNC != 0) {
                 continue;
             }

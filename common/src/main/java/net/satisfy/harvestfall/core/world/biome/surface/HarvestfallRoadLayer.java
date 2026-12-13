@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.function.LongFunction;
 
 import static net.satisfy.harvestfall.core.world.biome.surface.RoadNetwork.*;
@@ -158,18 +159,6 @@ public final class HarvestfallRoadLayer {
         return gates;
     }
 
-    public static List<WaterTower> waterTowers(int minX, int minZ) {
-        List<WaterTower> towers = new ArrayList<>();
-        for (Site site : nearbySites(minX + 8.0D, minZ + 8.0D)) {
-            Farm farm = farmFor(site);
-            WaterTower tower = farm.tower();
-            if (farm.present() && tower.present() && tower.x() >= minX && tower.x() < minX + 16 && tower.z() >= minZ && tower.z() < minZ + 16) {
-                towers.add(tower);
-            }
-        }
-        return towers;
-    }
-
     public static List<TownLamp> townLamps(int minX, int minZ) {
         List<TownLamp> lamps = new ArrayList<>();
         for (Site site : nearbySites(minX + 8.0D, minZ + 8.0D)) {
@@ -253,6 +242,26 @@ public final class HarvestfallRoadLayer {
             }
         }
         return false;
+    }
+
+    public static OptionalLong farmsteadAt(int x, int z, double yardReach) {
+        double px = warpedX(x + 0.5D, z + 0.5D);
+        double pz = warpedZ(x + 0.5D, z + 0.5D);
+        for (Site site : nearbySites(px, pz)) {
+            Farm farm = farmFor(site);
+            if (!farm.present() || farm.town() || farm.type() == BranchType.NONE || farm.type() == BranchType.MINE) {
+                continue;
+            }
+            if (squaredDistance(px, pz, farm.yardX(), farm.yardZ()) <= yardReach * yardReach) {
+                return OptionalLong.of(farm.seed());
+            }
+            for (Plot plot : farm.plots()) {
+                if (squaredDistance(px, pz, plot.x(), plot.z()) <= plot.radiusA() * plot.radiusA()) {
+                    return OptionalLong.of(farm.seed());
+                }
+            }
+        }
+        return OptionalLong.empty();
     }
 
     public static List<FarmMarker> farmMarkers(int minX, int minZ) {
@@ -349,6 +358,7 @@ public final class HarvestfallRoadLayer {
     static final class Caches {
         final int generation;
         final Map<Long, Farm> farms = new HashMap<>();
+        final Map<Long, Farm> layouts = new HashMap<>();
         final Map<Long, FarmGate> gates = new HashMap<>();
 
         Caches(int generation) {
@@ -363,10 +373,6 @@ public final class HarvestfallRoadLayer {
     }
 
     public record FarmMarker(int x, int z, BranchType type, int yardX, int yardZ, long seed) {
-    }
-
-    public record WaterTower(boolean present, int x, int z, long seed) {
-        static final WaterTower NONE = new WaterTower(false, 0, 0, 0L);
     }
 
     public record FarmGate(boolean present, int x, int z, int roadX, int roadZ, int sideX, int sideZ, long seed) {

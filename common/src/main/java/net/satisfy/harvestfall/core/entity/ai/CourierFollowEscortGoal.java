@@ -2,7 +2,7 @@ package net.satisfy.harvestfall.core.entity.ai;
 
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.satisfy.harvestfall.core.entity.Courier;
-import net.satisfy.harvestfall.core.entity.Raider;
+import net.satisfy.harvestfall.core.entity.Outlaw;
 
 import java.util.EnumSet;
 
@@ -23,7 +23,7 @@ public class CourierFollowEscortGoal extends Goal {
         if (this.mob.isCowering() || this.mob.getEscortLeaderId() == null) {
             return false;
         }
-        Raider leader = this.mob.findEscortLeader();
+        Outlaw leader = this.mob.findEscortLeader();
         return leader != null && this.mob.distanceToSqr(leader) > FOLLOW_DISTANCE;
     }
 
@@ -48,7 +48,7 @@ public class CourierFollowEscortGoal extends Goal {
             return;
         }
         this.recalculate = 10;
-        Raider leader = this.mob.findEscortLeader();
+        Outlaw leader = this.mob.findEscortLeader();
         if (leader != null) {
             this.mob.getNavigation().moveTo(leader, SPEED);
         }

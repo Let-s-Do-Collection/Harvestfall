@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "harvestfall:white_dye_from_sunthorn_blossom"
+      }
+    },
+    "has_sunthorn_blossom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harvestfall:sunthorn_blossom"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sunthorn_blossom"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "harvestfall:white_dye_from_sunthorn_blossom"
+    ]
+  }
+}

@@ -17,7 +17,7 @@ import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.tags.TagKey;
 import net.satisfy.harvestfall.core.effect.BleedingEffect;
-import net.satisfy.harvestfall.core.entity.Raider;
+import net.satisfy.harvestfall.core.entity.Outlaw;
 import net.satisfy.harvestfall.core.registry.MobEffectRegistry;
 import org.jetbrains.annotations.NotNull;
 

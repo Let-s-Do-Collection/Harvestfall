@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.satisfy.harvestfall.core.world.biome.HarvestfallRegions;
+import net.satisfy.harvestfall.core.world.biome.RegionSlots;
 import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 import net.satisfy.harvestfall.Harvestfall;
 import net.minecraft.core.registries.Registries;
@@ -39,6 +41,15 @@ public class MineStructure extends Structure {
     public static final MapCodec<MineStructure> CODEC = simpleCodec(MineStructure::new);
 
     private static final BlockPos FARMHOUSE_CENTER = new BlockPos(10, 0, 10);
+    private static final BlockPos SMALL_SILO_CENTER = new BlockPos(3, 0, 3);
+    private static final double SMALL_TOWN_MARGIN = 64.0D;
+    private static final double SMALL_MIN_EDGE = 24.0D;
+    private static final int SMALL_REACH = 4;
+    private static final int SMALL_WINDMILL_DISTANCE = 48;
+    private static final int SMALL_SPACING = 96;
+    private static final int SMALL_MIN_COUNT = 1;
+    private static final int SMALL_MAX_COUNT = 2;
+    private static final long SMALL_SALT = 0x7A3D5C1E9B2F4A68L;
     private static final int ENTRANCE_DEPTH = 15;
     private static final int MIN_DEPTH_BELOW = 58;
     private static final int MAX_DISTANCE = 116;
@@ -57,10 +68,13 @@ public class MineStructure extends Structure {
     private static final String L3_CHECKROOM = "harvestfall:mine/level_3/checkroom";
     private static final String BOSS_ROOM = "harvestfall:hoedown_showdown";
     private static final String FARMHOUSE_SILO = "harvestfall:mine/farmhouse_silo";
+    private static final String SMALL_ENTRANCE_POOL = "harvestfall:small_mine/entrance";
 
     private static final StructurePoolElement FARMHOUSE = element("farmhouse");
     private static final List<StructurePoolElement> ENTRANCE = elements("mine_entrance");
     private static final List<StructurePoolElement> SILO = elements("farmhouse_silo");
+    private static final StructurePoolElement SMALL_SILO = element("small_mine_silo");
+    private static final List<StructurePoolElement> SMALL_ENTRANCE = elements("small_mine_entrance");
     private static final List<StructurePoolElement> L1_STRAIGHT = elements("level_1/level_1_corridor_0", "level_1/level_1_corridor_1", "level_1/level_1_corridor_2", "level_1/level_1_cave_in");
     private static final List<StructurePoolElement> L1_CORNERS = elements("level_1/level_1_corner_0", "level_1/level_1_corner_1");
     private static final List<StructurePoolElement> L1_TURN = concat(L1_CORNERS, elements("level_1/cross_connector_level1"));
@@ -72,6 +86,9 @@ public class MineStructure extends Structure {
     private static final List<StructurePoolElement> L1_STAIRS = elements("level_1/level_1_staircase");
     private static final List<StructurePoolElement> L1_BRANCH = concat(L1_STRAIGHT, L1_CORNERS, L1_DEAD_ENDS, L1_STAIRS);
     private static final List<StructurePoolElement> L1_BRANCH_TURN = concat(L1_CORNERS, L1_DEAD_ENDS, L1_STAIRS);
+    private static final List<StructurePoolElement> L1_SMALL_DEAD_ENDS = List.of(L1_DEAD_END, L1_DEAD_END_ORE, L1_DEAD_END_RICH);
+    private static final List<StructurePoolElement> L1_SMALL_BRANCH = concat(L1_STRAIGHT, L1_CORNERS, L1_SMALL_DEAD_ENDS, L1_STAIRS);
+    private static final List<StructurePoolElement> L1_SMALL_BRANCH_TURN = concat(L1_CORNERS, L1_SMALL_DEAD_ENDS, L1_STAIRS);
     private static final List<StructurePoolElement> L1_END = List.of(L1_DEAD_END, L1_DEAD_END, L1_DEAD_END_ORE, L1_DEAD_END_ORE, L1_DEAD_END_RICH, L1_SILO_END, L1_SILO_END);
     private static final List<StructurePoolElement> L1_CAP = elements("level_1/level_1_cap");
     private static final List<StructurePoolElement> L2_CAP = elements("level_2/level_2_cap");
@@ -107,8 +124,11 @@ public class MineStructure extends Structure {
                 processors.add(new MineLevelProcessor(ResourceKey.create(Registries.PROCESSOR_LIST, Harvestfall.identifier("mine_level_" + level))));
             }
         }
-        if (path.equals("mine_entrance")) {
+        if (path.equals("mine_entrance") || path.equals("small_mine_entrance")) {
             processors.add(new MineLevelProcessor(ResourceKey.create(Registries.PROCESSOR_LIST, Harvestfall.identifier("mine_level_1"))));
+        }
+        if (path.equals("small_mine_silo")) {
+            processors.add(KeepGroundProcessor.INSTANCE);
         }
         return StructurePoolElement.single("harvestfall:mine/" + path, Holder.direct(new StructureProcessorList(List.copyOf(processors)))).apply(StructureTemplatePool.Projection.RIGID);
     }
@@ -134,20 +154,56 @@ public class MineStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         RandomSource random = context.random();
         HarvestfallRoadLayer.FarmMarker marker = Stream.concat(HarvestfallRoadLayer.farmMarkers(context.chunkPos().getMinBlockX(), context.chunkPos().getMinBlockZ()).stream(), HarvestfallRoadLayer.townMarkers(context.chunkPos().getMinBlockX(), context.chunkPos().getMinBlockZ()).stream()).filter(candidate -> candidate.type() == HarvestfallRoadLayer.BranchType.MINE).findFirst().orElse(null);
-        if (marker == null) {
-            return Optional.empty();
+        if (marker != null) {
+            return generate(context, facing(marker), marker.x(), marker.z(), false);
         }
-        Rotation rotation = facing(marker);
-        BlockPos center = new BlockPos(FARMHOUSE_CENTER.getX(), 0, FARMHOUSE_CENTER.getZ()).rotate(rotation);
-        int x = marker.x() - center.getX();
-        int z = marker.z() - center.getZ();
-        int y = context.chunkGenerator().getBaseHeight(marker.x(), marker.z(), Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState()) - 1;
+        int chunkX = context.chunkPos().getMinBlockX();
+        int chunkZ = context.chunkPos().getMinBlockZ();
+        for (BlockPos slot : RegionSlots.slots(chunkX + 8, chunkZ + 8, SMALL_SALT, SMALL_MIN_COUNT, SMALL_MAX_COUNT, SMALL_SPACING, MineStructure::smallMineSite)) {
+            if (RegionSlots.inChunk(slot, chunkX, chunkZ)) {
+                return generate(context, Rotation.getRandom(random), slot.getX(), slot.getZ(), true);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static boolean smallMineSite(int x, int z) {
+        if (HarvestfallRegions.edgeDistance(x, z) < SMALL_MIN_EDGE || HarvestfallRoadLayer.inTown(x, z, SMALL_TOWN_MARGIN)) {
+            return false;
+        }
+        for (int offsetX = -SMALL_REACH; offsetX <= SMALL_REACH; offsetX += SMALL_REACH) {
+            for (int offsetZ = -SMALL_REACH; offsetZ <= SMALL_REACH; offsetZ += SMALL_REACH) {
+                if (!HarvestfallRoadLayer.sample(x + offsetX, z + offsetZ).ground().isField()) {
+                    return false;
+                }
+            }
+        }
+        for (int chunkX = (x - SMALL_WINDMILL_DISTANCE) & ~15; chunkX <= x + SMALL_WINDMILL_DISTANCE; chunkX += 16) {
+            for (int chunkZ = (z - SMALL_WINDMILL_DISTANCE) & ~15; chunkZ <= z + SMALL_WINDMILL_DISTANCE; chunkZ += 16) {
+                for (HarvestfallRoadLayer.FarmMarker marker : HarvestfallRoadLayer.farmMarkers(chunkX, chunkZ)) {
+                    if (marker.type() == HarvestfallRoadLayer.BranchType.WINDMILL && Math.abs(marker.x() - x) <= SMALL_WINDMILL_DISTANCE && Math.abs(marker.z() - z) <= SMALL_WINDMILL_DISTANCE) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private Optional<GenerationStub> generate(GenerationContext context, Rotation rotation, int markerX, int markerZ, boolean small) {
+        BlockPos center = (small ? SMALL_SILO_CENTER : FARMHOUSE_CENTER).rotate(rotation);
+        int x = markerX - center.getX();
+        int z = markerZ - center.getZ();
+        int y = context.chunkGenerator().getBaseHeight(markerX, markerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState()) - 1;
         y = Math.max(y, context.heightAccessor().getMinBuildHeight() + MIN_DEPTH_BELOW + ENTRANCE_DEPTH);
-        Builder builder = new Builder(context.structureTemplateManager(), random, rotation, new BlockPos(x, y, z), context.heightAccessor().getMinBuildHeight());
+        Builder builder = new Builder(context.structureTemplateManager(), context.random(), rotation, new BlockPos(x, y, z), context.heightAccessor().getMinBuildHeight(), small);
         if (!builder.build()) {
             return Optional.empty();
         }
-        return Optional.of(new GenerationStub(builder.origin, pieces -> builder.placed.forEach(placed -> pieces.addPiece(placed.piece))));
+        return Optional.of(new GenerationStub(builder.origin, pieces -> {
+            builder.placed.forEach(placed -> pieces.addPiece(placed.piece));
+            MineFootprints.record(context.chunkPos(), builder.placed.stream().map(placed -> placed.piece.getBoundingBox()).toList());
+        }));
     }
 
     private static Rotation facing(HarvestfallRoadLayer.FarmMarker marker) {
@@ -187,25 +243,39 @@ public class MineStructure extends Structure {
         private final Rotation rotation;
         private final BlockPos origin;
         private final int minY;
+        private final boolean small;
         private final List<Placed> placed = new ArrayList<>();
         private int attempts;
 
-        private Builder(StructureTemplateManager manager, RandomSource random, Rotation rotation, BlockPos origin, int minY) {
+        private Builder(StructureTemplateManager manager, RandomSource random, Rotation rotation, BlockPos origin, int minY, boolean small) {
             this.manager = manager;
             this.random = random;
             this.rotation = rotation;
             this.origin = origin;
             this.minY = minY;
+            this.small = small;
         }
 
         private boolean build() {
-            BoundingBox box = FARMHOUSE.getBoundingBox(manager, origin, rotation);
-            placed.add(create(FARMHOUSE, origin, rotation, box, 0));
-            if (!extend(placed.getFirst(), path(), 0)) {
+            StructurePoolElement top = small ? SMALL_SILO : FARMHOUSE;
+            BoundingBox box = top.getBoundingBox(manager, origin, rotation);
+            placed.add(create(top, origin, rotation, box, 0));
+            if (!extend(placed.getFirst(), small ? smallPath() : path(), 0)) {
                 return false;
             }
             fillBranches();
             return true;
+        }
+
+        private List<Step> smallPath() {
+            List<Step> steps = new ArrayList<>();
+            steps.add(new Step(SMALL_ENTRANCE_POOL, SMALL_ENTRANCE));
+            steps.add(new Step(L1_START, L1_STRAIGHT));
+            corridors(steps, L1_CORRIDORS, L1_STRAIGHT, L1_TURN, 2 + random.nextInt(2), 1);
+            steps.add(new Step(L1_CORRIDORS, L1_STAIRS));
+            corridors(steps, L1_CORRIDORS, L1_STRAIGHT, L1_TURN, 1 + random.nextInt(2), 0);
+            steps.add(new Step(L1_CORRIDORS, L1_SMALL_DEAD_ENDS));
+            return steps;
         }
 
         private List<Step> path() {
@@ -325,6 +395,9 @@ public class MineStructure extends Structure {
         }
 
         private List<StructurePoolElement> branchOptions(String pool, int depth, int straights) {
+            if (pool.equals(L1_CORRIDORS) && small) {
+                return depth >= BRANCH_DEPTH ? L1_SMALL_DEAD_ENDS : straights >= MAX_STRAIGHTS ? L1_SMALL_BRANCH_TURN : L1_SMALL_BRANCH;
+            }
             if (pool.equals(L1_CORRIDORS)) {
                 return depth >= BRANCH_DEPTH ? L1_END : straights >= MAX_STRAIGHTS ? L1_BRANCH_TURN : L1_BRANCH;
             }

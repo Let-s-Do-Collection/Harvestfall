@@ -2,6 +2,7 @@ package net.satisfy.harvestfall.core.redstone;
 
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -11,6 +12,8 @@ import net.minecraft.world.level.block.AbstractCandleBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.satisfy.harvestfall.core.block.CandelabraBlock;
 import net.satisfy.harvestfall.core.block.CandlelitLanternBlock;
 import net.satisfy.harvestfall.core.block.WaterPipeBlock;
@@ -19,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.Predicate;
 
 public final class AlarmSequence {
     private static final int RANGE = 16;
@@ -43,13 +47,7 @@ public final class AlarmSequence {
 
     public static void start(ServerLevel level, BlockPos button) {
         RUNS.removeIf(run -> run.level == level && run.button.equals(button));
-        List<BlockPos> lights = new ArrayList<>();
-        for (BlockPos pos : area(button)) {
-            BlockState state = level.getBlockState(pos);
-            if (isLight(state) && state.getValue(BlockStateProperties.LIT)) {
-                lights.add(pos.immutable());
-            }
-        }
+        List<BlockPos> lights = find(level, button.offset(-RANGE, -DEPTH, -RANGE), button.offset(RANGE, HEIGHT, RANGE), state -> isLight(state) && state.getValue(BlockStateProperties.LIT));
         lights.sort(Comparator.comparingDouble(pos -> pos.distSqr(button)));
         List<List<BlockPos>> waves = new ArrayList<>();
         for (int i = 0; i < WAVES; i++) {
@@ -65,15 +63,23 @@ public final class AlarmSequence {
 
     public static void stop(ServerLevel level, BlockPos button) {
         RUNS.removeIf(run -> run.level == level && run.button.equals(button));
-        restore(level, area(button));
+        restore(level, find(level, button.offset(-RANGE, -DEPTH, -RANGE), button.offset(RANGE, HEIGHT, RANGE), AlarmSequence::needsRestore));
     }
 
     public static void stopAbove(ServerLevel level, BlockPos button) {
-        restore(level, areaAbove(button));
+        restore(level, findAbove(level, button, AlarmSequence::needsRestore));
     }
 
-    private static void restore(ServerLevel level, Iterable<BlockPos> area) {
-        for (BlockPos pos : area) {
+    public static List<BlockPos> findAbove(ServerLevel level, BlockPos button, Predicate<BlockState> filter) {
+        return find(level, button.offset(-RANGE, -HEIGHT, -RANGE), button.offset(RANGE, DEPTH, RANGE), filter);
+    }
+
+    private static boolean needsRestore(BlockState state) {
+        return state.getBlock() instanceof WaterPipeBlock && state.getValue(WaterPipeBlock.STEAMING) || isLight(state) && !state.getValue(BlockStateProperties.LIT);
+    }
+
+    private static void restore(ServerLevel level, List<BlockPos> positions) {
+        for (BlockPos pos : positions) {
             BlockState state = level.getBlockState(pos);
             if (state.getBlock() instanceof WaterPipeBlock && state.getValue(WaterPipeBlock.STEAMING)) {
                 level.setBlock(pos, state.setValue(WaterPipeBlock.STEAMING, false), Block.UPDATE_CLIENTS);
@@ -115,11 +121,9 @@ public final class AlarmSequence {
     }
 
     private static void startSteam(ServerLevel level, BlockPos button) {
-        for (BlockPos pos : area(button)) {
+        for (BlockPos pos : find(level, button.offset(-RANGE, -DEPTH, -RANGE), button.offset(RANGE, HEIGHT, RANGE), state -> state.getBlock() instanceof WaterPipeBlock && !state.getValue(WaterPipeBlock.STEAMING))) {
             BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof WaterPipeBlock && !state.getValue(WaterPipeBlock.STEAMING)) {
-                level.setBlock(pos, state.setValue(WaterPipeBlock.STEAMING, true), Block.UPDATE_CLIENTS);
-            }
+            level.setBlock(pos, state.setValue(WaterPipeBlock.STEAMING, true), Block.UPDATE_CLIENTS);
         }
         level.playSound(null, button.below(DEPTH / 2), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 3.0F, 0.5F);
         level.playSound(null, button, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 2.0F, 0.6F);
@@ -130,12 +134,39 @@ public final class AlarmSequence {
         return (block instanceof CandlelitLanternBlock || block instanceof CandelabraBlock || block instanceof AbstractCandleBlock) && state.hasProperty(BlockStateProperties.LIT);
     }
 
-    private static Iterable<BlockPos> area(BlockPos center) {
-        return BlockPos.betweenClosed(center.offset(-RANGE, -DEPTH, -RANGE), center.offset(RANGE, HEIGHT, RANGE));
-    }
-
-    public static Iterable<BlockPos> areaAbove(BlockPos center) {
-        return BlockPos.betweenClosed(center.offset(-RANGE, -HEIGHT, -RANGE), center.offset(RANGE, DEPTH, RANGE));
+    private static List<BlockPos> find(ServerLevel level, BlockPos min, BlockPos max, Predicate<BlockState> filter) {
+        List<BlockPos> found = new ArrayList<>();
+        int minY = Math.max(min.getY(), level.getMinBuildHeight());
+        int maxY = Math.min(max.getY(), level.getMaxBuildHeight() - 1);
+        if (minY > maxY) {
+            return found;
+        }
+        for (int chunkX = SectionPos.blockToSectionCoord(min.getX()); chunkX <= SectionPos.blockToSectionCoord(max.getX()); chunkX++) {
+            for (int chunkZ = SectionPos.blockToSectionCoord(min.getZ()); chunkZ <= SectionPos.blockToSectionCoord(max.getZ()); chunkZ++) {
+                if (!(level.getChunkSource().getChunkNow(chunkX, chunkZ) instanceof LevelChunk chunk)) {
+                    continue;
+                }
+                for (int sectionY = SectionPos.blockToSectionCoord(minY); sectionY <= SectionPos.blockToSectionCoord(maxY); sectionY++) {
+                    LevelChunkSection section = chunk.getSection(chunk.getSectionIndexFromSectionY(sectionY));
+                    if (section.hasOnlyAir() || !section.maybeHas(filter)) {
+                        continue;
+                    }
+                    int baseX = SectionPos.sectionToBlockCoord(chunkX);
+                    int baseY = SectionPos.sectionToBlockCoord(sectionY);
+                    int baseZ = SectionPos.sectionToBlockCoord(chunkZ);
+                    for (int y = Math.max(minY, baseY); y <= Math.min(maxY, baseY + 15); y++) {
+                        for (int x = Math.max(min.getX(), baseX); x <= Math.min(max.getX(), baseX + 15); x++) {
+                            for (int z = Math.max(min.getZ(), baseZ); z <= Math.min(max.getZ(), baseZ + 15); z++) {
+                                if (filter.test(section.getBlockState(x - baseX, y - baseY, z - baseZ))) {
+                                    found.add(new BlockPos(x, y, z));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return found;
     }
 
     private static final class Run {

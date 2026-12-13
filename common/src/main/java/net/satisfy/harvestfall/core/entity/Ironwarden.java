@@ -45,7 +45,7 @@ import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
 import net.satisfy.harvestfall.platform.PlatformHelper;
 import org.jetbrains.annotations.NotNull;
 
-public class Ironwarden extends Raider {
+public class Ironwarden extends Outlaw {
     public static final byte ACTION_BLOCK = 4;
     public static final byte ACTION_CHARGE = 5;
     private static final int BLOCK_LENGTH = 10;
@@ -89,7 +89,7 @@ public class Ironwarden extends Raider {
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class).setAlertOthers());
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Outlaw.class).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
             @Override
             public boolean canUse() {

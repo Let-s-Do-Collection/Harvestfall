@@ -2,6 +2,7 @@ package net.satisfy.harvestfall.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -23,6 +24,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 public class MountedRedstoneCableRenderer implements BlockEntityRenderer<MountedRedstoneCableBlockEntity> {
+    private static final ResourceLocation DOT_TEXTURE = Harvestfall.identifier("block/redstone_cable_dot");
+    private static final ResourceLocation LINE0_TEXTURE = Harvestfall.identifier("block/redstone_cable_line0");
+    private static final ResourceLocation LINE1_TEXTURE = Harvestfall.identifier("block/redstone_cable_line1");
     private static final float ARM_HEIGHT = 0.25F / 16.0F;
     private static final float DOT_HEIGHT = 0.3F / 16.0F;
     private static final float MIN = 5.0F / 16.0F;
@@ -52,9 +56,9 @@ public class MountedRedstoneCableRenderer implements BlockEntityRenderer<Mounted
         BlockPos pos = cable.getBlockPos();
         BlockState state = cable.getBlockState();
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
-        TextureAtlasSprite dot = sprite("block/redstone_cable_dot");
-        TextureAtlasSprite line0 = sprite("block/redstone_cable_line0");
-        TextureAtlasSprite line1 = sprite("block/redstone_cable_line1");
+        TextureAtlasSprite dot = sprite(DOT_TEXTURE);
+        TextureAtlasSprite line0 = sprite(LINE0_TEXTURE);
+        TextureAtlasSprite line1 = sprite(LINE1_TEXTURE);
         PoseStack.Pose pose = poseStack.last();
         for (Direction side : Direction.values()) {
             if (!MountedRedstoneCableBlock.hasFace(state, side)) {
@@ -98,8 +102,8 @@ public class MountedRedstoneCableRenderer implements BlockEntityRenderer<Mounted
         }
     }
 
-    private static TextureAtlasSprite sprite(String path) {
-        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(Harvestfall.identifier(path));
+    private static TextureAtlasSprite sprite(ResourceLocation texture) {
+        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
     }
 
     private record Face(Direction side, Direction north, Direction east) {

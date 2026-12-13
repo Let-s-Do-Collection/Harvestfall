@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestfall:item/outlaw_spawn_egg"
+  }
+}

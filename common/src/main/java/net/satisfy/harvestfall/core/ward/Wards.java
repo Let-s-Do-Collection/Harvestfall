@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,8 +34,8 @@ public final class Wards {
 
     public static void init() {
         BlockEvent.BREAK.register((level, pos, state, player, xp) -> !player.isCreative() && (protects(level, pos) || state.is(ObjectRegistry.WARD_BEACON.get())) ? EventResult.interruptFalse() : EventResult.pass());
-        BlockEvent.PLACE.register((level, pos, state, entity) -> !(entity instanceof Player player && player.isCreative()) && protects(level, pos) ? EventResult.interruptFalse() : EventResult.pass());
-        InteractionEvent.RIGHT_CLICK_BLOCK.register((player, hand, pos, face) -> !player.isCreative() && player.level() instanceof ServerLevel level && !isPuzzle(level.getBlockState(pos)) && sealed(level, pos) ? EventResult.interruptFalse() : EventResult.pass());
+        BlockEvent.PLACE.register((level, pos, state, entity) -> !(entity instanceof Player player && player.isCreative()) && protects(level, pos) ? deny(entity) : EventResult.pass());
+        InteractionEvent.RIGHT_CLICK_BLOCK.register((player, hand, pos, face) -> !player.isCreative() && player.level() instanceof ServerLevel level && !isPuzzle(level.getBlockState(pos)) && sealed(level, pos) ? deny(player) : EventResult.pass());
         InteractionEvent.LEFT_CLICK_BLOCK.register((player, hand, pos, face) -> !player.isCreative() && player.level() instanceof ServerLevel level && level.getBlockState(pos).is(ObjectRegistry.WARD_BEACON.get()) ? EventResult.interruptFalse() : EventResult.pass());
         TickEvent.PLAYER_POST.register(Wards::repel);
         ExplosionEvent.DETONATE.register((level, explosion, entities) -> {
@@ -45,6 +46,13 @@ public final class Wards {
                 explosion.getToBlow().removeIf(pos -> arenas.stream().anyMatch(arena -> arena.contains(pos.getCenter())) || warded && wards.protects(pos));
             }
         });
+    }
+
+    private static EventResult deny(Entity entity) {
+        if (entity instanceof ServerPlayer player) {
+            player.containerMenu.sendAllDataToRemote();
+        }
+        return EventResult.interruptFalse();
     }
 
     public static boolean protects(Level level, BlockPos pos) {

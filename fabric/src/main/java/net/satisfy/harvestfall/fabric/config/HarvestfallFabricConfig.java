@@ -32,6 +32,9 @@ public class HarvestfallFabricConfig implements ConfigData {
     public MobStatsSettings mobStats = new MobStatsSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
+    public PlaceNamesSettings placeNames = new PlaceNamesSettings();
+
+    @ConfigEntry.Gui.CollapsibleObject
     public InfoTooltipsSettings infoTooltips = new InfoTooltipsSettings();
 
     @ConfigEntry.Gui.CollapsibleObject
@@ -50,6 +53,7 @@ public class HarvestfallFabricConfig implements ConfigData {
         effects.staggered.staggeredEffectDurationMultiplier = Math.max(0.0, Math.min(5.0, effects.staggered.staggeredEffectDurationMultiplier));
         effects.shocked.shockedEffectDurationMultiplier = Math.max(0.0, Math.min(5.0, effects.shocked.shockedEffectDurationMultiplier));
         effects.concussed.concussedEffectDurationMultiplier = Math.max(0.0, Math.min(5.0, effects.concussed.concussedEffectDurationMultiplier));
+        placeNames.placeNameSizeMultiplier = Math.max(0.5, Math.min(4.0, placeNames.placeNameSizeMultiplier));
         food.harvestfallStewSaturation = Math.max(0.0, Math.min(2.0, food.harvestfallStewSaturation));
     }
 
@@ -107,7 +111,7 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
-        public int raiderCriticalChance = 20;
+        public int outlawCriticalChance = 20;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 8, max = 128)
@@ -147,6 +151,9 @@ public class HarvestfallFabricConfig implements ConfigData {
     }
 
     public static class HarrowersSettings {
+        @ConfigEntry.Gui.Tooltip
+        public boolean enableHarrowerSpawns = true;
+
         @ConfigEntry.Gui.Tooltip
         public boolean enableHarrowerAlarm = true;
 
@@ -332,15 +339,15 @@ public class HarvestfallFabricConfig implements ConfigData {
     public static class MobStatsSettings {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
-        public int raiderHealth = 24;
+        public int outlawHealth = 24;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
-        public int raiderAttackDamage = 1;
+        public int outlawAttackDamage = 1;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 30)
-        public int raiderArmor = 2;
+        public int outlawArmor = 2;
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 1, max = 1024)
@@ -418,6 +425,26 @@ public class HarvestfallFabricConfig implements ConfigData {
         public int dustDevilHealth = 30;
     }
 
+    public static class PlaceNamesSettings {
+        @ConfigEntry.Gui.Tooltip
+        public boolean enablePlaceNames = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public double placeNameSizeMultiplier = 1.0;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = -500, max = 500)
+        public int placeNameOffsetX = 0;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = -300, max = 300)
+        public int placeNameOffsetY = 0;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 20, max = 400)
+        public int placeNameDuration = 80;
+    }
+
     public static class InfoTooltipsSettings {
         @ConfigEntry.Gui.Tooltip
         public boolean showSettlersBowlInfo = true;
@@ -442,6 +469,9 @@ public class HarvestfallFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         public boolean showMailboxInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showWardrobeInfo = true;
 
         @ConfigEntry.Gui.Tooltip
         public boolean showSaddleRackInfo = true;

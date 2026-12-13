@@ -1,51 +1,51 @@
 package net.satisfy.harvestfall;
 
-import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.CompoundEventResult;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.EntityEvent;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
-import net.minecraft.world.entity.animal.horse.Donkey;
-import net.minecraft.world.entity.animal.horse.Horse;
-import net.minecraft.world.entity.animal.horse.Mule;
-import net.satisfy.harvestfall.core.entity.ai.BreakShutterGoal;
-import net.satisfy.harvestfall.core.entity.ai.HorseDrinkFromTroughGoal;
-import net.satisfy.harvestfall.core.entity.Cinderraider;
-import net.satisfy.harvestfall.core.entity.Raider;
-import net.minecraft.world.entity.PathfinderMob;
-import net.satisfy.harvestfall.mixin.MobAccessor;
 import dev.architectury.event.events.common.InteractionEvent;
-import net.satisfy.harvestfall.core.emote.Emotes;
-import net.satisfy.harvestfall.core.entity.BigCheese;
-import net.satisfy.harvestfall.core.util.CompatLoot;
-import net.satisfy.harvestfall.core.ward.Wards;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.satisfy.harvestfall.core.block.entity.SpotlightBlockEntity;
+import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.hooks.item.tool.AxeItemHooks;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Donkey;
+import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.animal.horse.Mule;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.satisfy.harvestfall.core.registry.*;
-import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
-import net.satisfy.harvestfall.core.world.biome.HarvestfallRegions;
-import net.satisfy.harvestfall.core.world.spawner.HarvesterSpawner;
-import net.satisfy.harvestfall.core.world.spawner.MineSpawner;
-import net.satisfy.harvestfall.core.world.structure.MineTracker;
-import net.satisfy.harvestfall.core.redstone.AlarmSequence;
-import net.satisfy.harvestfall.core.world.spawner.RaiderSpawner;
-import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
-import net.satisfy.harvestfall.core.world.weather.DustStorm;
-import net.satisfy.harvestfall.core.world.weather.TumbleweedSpawner;
-import net.satisfy.harvestfall.core.world.weather.DustDevilSpawner;
-import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
 import net.satisfy.foundation.rarity.FoundationRarities;
 import net.satisfy.foundation.rarity.FoundationRarity;
+import net.satisfy.harvestfall.core.block.entity.SpotlightBlockEntity;
+import net.satisfy.harvestfall.core.emote.Emotes;
+import net.satisfy.harvestfall.core.entity.BigCheese;
+import net.satisfy.harvestfall.core.entity.ai.BreakShutterGoal;
+import net.satisfy.harvestfall.core.entity.ai.HorseDrinkFromTroughGoal;
 import net.satisfy.harvestfall.core.network.HarvestfallNetwork;
+import net.satisfy.harvestfall.core.redstone.AlarmSequence;
+import net.satisfy.harvestfall.core.registry.*;
+import net.satisfy.harvestfall.core.util.CompatLoot;
+import net.satisfy.harvestfall.core.ward.Wards;
+import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
+import net.satisfy.harvestfall.core.world.biome.HarvestfallRegions;
+import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
+import net.satisfy.harvestfall.core.world.brawl.HarvestBrawlStars;
+import net.satisfy.harvestfall.core.world.spawner.HarvesterSpawner;
+import net.satisfy.harvestfall.core.world.spawner.MineSpawner;
+import net.satisfy.harvestfall.core.world.spawner.RaiderSpawner;
+import net.satisfy.harvestfall.core.world.structure.MineFootprints;
+import net.satisfy.harvestfall.core.world.structure.MineTracker;
+import net.satisfy.harvestfall.core.world.structure.PlaceTracker;
+import net.satisfy.harvestfall.core.world.weather.DustDevilSpawner;
+import net.satisfy.harvestfall.core.world.weather.DustStorm;
+import net.satisfy.harvestfall.core.world.weather.TumbleweedSpawner;
+import net.satisfy.harvestfall.mixin.MobAccessor;
 
 public final class Harvestfall {
     public static final String MOD_ID = "harvestfall";
@@ -68,6 +68,8 @@ public final class Harvestfall {
         AlarmSequence.init();
         HarvesterSpawner.init();
         MineTracker.init();
+        MineFootprints.init();
+        PlaceTracker.init();
         MineSpawner.init();
         HarvestBrawlStars.init();
         Emotes.init();
@@ -97,7 +99,7 @@ public final class Harvestfall {
             if (!level.isClientSide && (entity instanceof Horse || entity instanceof Donkey || entity instanceof Mule)) {
                 ((MobAccessor) entity).harvestfall$getGoalSelector().addGoal(4, new HorseDrinkFromTroughGoal((AbstractHorse) entity));
             }
-            if (!level.isClientSide && entity instanceof PathfinderMob mob && (entity instanceof net.minecraft.world.entity.raid.Raider || entity instanceof Raider || entity instanceof Cinderraider)) {
+            if (!level.isClientSide && entity instanceof PathfinderMob mob && HarvestBrawlStars.breaksShutters(entity)) {
                 ((MobAccessor) mob).harvestfall$getGoalSelector().addGoal(2, new BreakShutterGoal(mob));
             }
             return EventResult.pass();
@@ -124,8 +126,8 @@ public final class Harvestfall {
                 ObjectRegistry.DUST_CHARGE, ObjectRegistry.MUSIC_DISC_BAD_OMEN, ObjectRegistry.HARVESTFALL_COMPASS);
         registerRarity(FoundationRarity.EPIC,
                 ObjectRegistry.BATTERED_CHESTPLATE, ObjectRegistry.BATTERED_LEGGINGS, ObjectRegistry.BATTERED_AXE, ObjectRegistry.SUNDERING_RUNESTONE, ObjectRegistry.GEARBREAKER_RUNESTONE, ObjectRegistry.TRUESIGHT_GOGGLES, ObjectRegistry.RAIDBREAKER_RUNESTONE,
-                ObjectRegistry.SHOCKED_ARROW, ObjectRegistry.MUSIC_DISC_BASSAGEDDON, ObjectRegistry.HOMESTONE,
-                ObjectRegistry.HARVESTER_SPAWN_EGG, ObjectRegistry.STRAWLURKER_SPAWN_EGG, ObjectRegistry.CINDERRAIDER_SPAWN_EGG, ObjectRegistry.IRONWARDEN_SPAWN_EGG, ObjectRegistry.COURIER_SPAWN_EGG, ObjectRegistry.HARROWER_SPAWN_EGG, ObjectRegistry.RAIDER_SPAWN_EGG, ObjectRegistry.BIG_CHEESE_SPAWN_EGG, ObjectRegistry.RAVING_PILLAGER_SPAWN_EGG, ObjectRegistry.SPEAKER_SPAWN_EGG, ObjectRegistry.DUST_DEVIL_SPAWN_EGG);
+                ObjectRegistry.SHOCKED_ARROW, ObjectRegistry.MUSIC_DISC_BASSAGEDDON, ObjectRegistry.HOMESTONE, ObjectRegistry.SEALED_HIGH_ORDER_LETTER, ObjectRegistry.HIGH_ORDER_LETTER, ObjectRegistry.I_WIN_BUTTON,
+                ObjectRegistry.HARVESTER_SPAWN_EGG, ObjectRegistry.STRAWLURKER_SPAWN_EGG, ObjectRegistry.CINDERRAIDER_SPAWN_EGG, ObjectRegistry.IRONWARDEN_SPAWN_EGG, ObjectRegistry.COURIER_SPAWN_EGG, ObjectRegistry.HARROWER_SPAWN_EGG, ObjectRegistry.OUTLAW_SPAWN_EGG, ObjectRegistry.BIG_CHEESE_SPAWN_EGG, ObjectRegistry.RAVING_PILLAGER_SPAWN_EGG, ObjectRegistry.SPEAKER_SPAWN_EGG, ObjectRegistry.DUST_DEVIL_SPAWN_EGG);
         registerRarity(FoundationRarity.LEGENDARY, ObjectRegistry.BATTERED_BANNER, ObjectRegistry.MYSTERIOUS_TICKET);
         registerRarity(FoundationRarity.ETERNAL, ObjectRegistry.WARD_BEACON, ObjectRegistry.RAID_DECK, ObjectRegistry.TERMINAL, ObjectRegistry.BIG_RED_BUTTON, ObjectRegistry.BIG_BLUE_BUTTON);
         for (Item item : BuiltInRegistries.ITEM) {

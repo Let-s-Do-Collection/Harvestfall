@@ -39,7 +39,7 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
-    public static float getRaiderCriticalChance() {
+    public static float getOutlawCriticalChance() {
         throw new AssertionError();
     }
 
@@ -70,6 +70,11 @@ public class PlatformHelper {
 
     @ExpectPlatform
     public static int getCinderraiderRingDamage() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isHarrowerSpawnsEnabled() {
         throw new AssertionError();
     }
 
@@ -239,17 +244,17 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
-    public static int getRaiderHealth() {
+    public static int getOutlawHealth() {
         throw new AssertionError();
     }
 
     @ExpectPlatform
-    public static int getRaiderAttackDamage() {
+    public static int getOutlawAttackDamage() {
         throw new AssertionError();
     }
 
     @ExpectPlatform
-    public static int getRaiderArmor() {
+    public static int getOutlawArmor() {
         throw new AssertionError();
     }
 
@@ -399,7 +404,37 @@ public class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static boolean showWardrobeInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static boolean showSaddleRackInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean isPlaceNamesEnabled() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static double getPlaceNameSizeMultiplier() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getPlaceNameOffsetX() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getPlaceNameOffsetY() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static int getPlaceNameDuration() {
         throw new AssertionError();
     }
 

@@ -231,7 +231,7 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
     public void handleEntityEvent(byte id) {
         if (id == AnimationAttackGoal.FEINT_EVENT) {
             this.feintTicks = AnimationAttackGoal.FEINT_TICKS;
-            OccludedSounds.play(this, SoundEventRegistry.RAIDER_LAUGH.get(), SoundSource.HOSTILE, 1.0F, 0.45F + this.random.nextFloat() * 0.1F);
+            OccludedSounds.play(this, SoundEventRegistry.OUTLAW_LAUGH.get(), SoundSource.HOSTILE, 1.0F, 0.45F + this.random.nextFloat() * 0.1F);
         } else {
             super.handleEntityEvent(id);
         }
@@ -453,7 +453,7 @@ public class Strawlurker extends Monster implements AttackAnimationMob {
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypeRegistry.STRAW.get(), this.getX(), this.getY(0.5D), this.getZ(), 60, 0.4D, 0.6D, 0.4D, 0.15D);
         }
-        this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEventRegistry.RAIDER_STEALTH.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEventRegistry.OUTLAW_STEALTH.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
     }
 
     @Override

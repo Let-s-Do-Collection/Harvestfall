@@ -41,8 +41,8 @@ public class SoundEventRegistry {
     public static final RegistrySupplier<SoundEvent> HARVESTER_ATTACK = create("entity.harvester.attack");
     public static final RegistrySupplier<SoundEvent> HARVESTER_CRITICAL = create("entity.harvester.critical");
     public static final RegistrySupplier<SoundEvent> AMBIENT_DUST_STORM = create("ambient.dust_storm");
-    public static final RegistrySupplier<SoundEvent> RAIDER_LAUGH = create("entity.raider.laugh");
-    public static final RegistrySupplier<SoundEvent> RAIDER_STEALTH = create("entity.raider.stealth");
+    public static final RegistrySupplier<SoundEvent> OUTLAW_LAUGH = create("entity.outlaw.laugh");
+    public static final RegistrySupplier<SoundEvent> OUTLAW_STEALTH = create("entity.outlaw.stealth");
     public static final RegistrySupplier<SoundEvent> BIG_CHEESE_RAVE_STAB = create("entity.big_cheese.rave_stab");
     public static final RegistrySupplier<SoundEvent> BIG_CHEESE_RAVE_SPIN_DOWN = create("entity.big_cheese.rave_spin_down");
     public static final RegistrySupplier<SoundEvent> MUSIC_DISC_BASSAGEDDON = create("music_disc.bassageddon");

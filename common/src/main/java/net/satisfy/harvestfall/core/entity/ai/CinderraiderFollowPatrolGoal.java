@@ -2,7 +2,7 @@ package net.satisfy.harvestfall.core.entity.ai;
 
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.satisfy.harvestfall.core.entity.Cinderraider;
-import net.satisfy.harvestfall.core.entity.Raider;
+import net.satisfy.harvestfall.core.entity.Outlaw;
 
 import java.util.EnumSet;
 
@@ -23,7 +23,7 @@ public class CinderraiderFollowPatrolGoal extends Goal {
         if (this.mob.getTarget() != null || this.mob.getPatrolLeaderId() == null) {
             return false;
         }
-        Raider leader = this.mob.findPatrolLeader();
+        Outlaw leader = this.mob.findPatrolLeader();
         if (leader == null) {
             return false;
         }
@@ -55,7 +55,7 @@ public class CinderraiderFollowPatrolGoal extends Goal {
             return;
         }
         this.recalculate = 10;
-        Raider leader = this.mob.findPatrolLeader();
+        Outlaw leader = this.mob.findPatrolLeader();
         if (leader != null) {
             this.mob.getNavigation().moveTo(leader, SPEED);
         }

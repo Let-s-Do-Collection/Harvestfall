@@ -32,7 +32,7 @@ import net.satisfy.harvestfall.client.model.armor.TruesightGogglesModel;
 import net.satisfy.harvestfall.client.model.block.MailBoxModel;
 import net.satisfy.harvestfall.client.model.block.HarvestBellModel;
 import net.satisfy.harvestfall.client.model.block.SlidingBarnDoorModel;
-import net.satisfy.harvestfall.client.model.entity.RaiderModel;
+import net.satisfy.harvestfall.client.model.entity.OutlawModel;
 import net.satisfy.harvestfall.client.model.entity.HarvesterModel;
 import net.satisfy.harvestfall.client.model.entity.CinderraiderModel;
 import net.satisfy.harvestfall.client.model.entity.IronwardenModel;
@@ -73,7 +73,7 @@ import net.satisfy.harvestfall.client.renderer.SlidingBarnDoorRenderer;
 import net.satisfy.harvestfall.client.renderer.SlidingGlassDoorRenderer;
 import net.satisfy.harvestfall.client.renderer.StrawlurkerRenderer;
 import net.satisfy.harvestfall.client.renderer.HarvesterRenderer;
-import net.satisfy.harvestfall.client.renderer.RaiderRenderer;
+import net.satisfy.harvestfall.client.renderer.OutlawRenderer;
 import net.satisfy.foundation.client.armor.ArmorModels;
 import net.satisfy.foundation.overlay.BlockInfoOverlay;
 import net.satisfy.harvestfall.client.gui.overlay.BigButtonInfoProvider;
@@ -84,6 +84,7 @@ import net.satisfy.harvestfall.client.gui.overlay.WardInfoProvider;
 import net.satisfy.harvestfall.client.gui.overlay.BigCheeseHud;
 import net.satisfy.harvestfall.client.gui.overlay.HarvesterInfoProvider;
 import net.satisfy.harvestfall.client.gui.overlay.MailboxInfoProvider;
+import net.satisfy.harvestfall.client.gui.overlay.WardrobeInfoProvider;
 import net.satisfy.harvestfall.client.gui.overlay.SaddleRackInfoProvider;
 import net.satisfy.harvestfall.client.renderer.LockedCellarRenderer;
 import net.satisfy.harvestfall.client.renderer.WardBeaconRenderer;
@@ -100,6 +101,7 @@ import net.satisfy.harvestfall.client.renderer.CandlelitLanternRenderer;
 import net.satisfy.harvestfall.client.renderer.WindVaneRenderer;
 import net.satisfy.harvestfall.client.renderer.RaidDeckRenderer;
 import net.satisfy.harvestfall.client.sound.MineMusic;
+import net.satisfy.harvestfall.client.gui.overlay.PlaceTitles;
 import net.satisfy.harvestfall.client.sound.RaiderTorchFlightSoundInstance;
 import net.satisfy.harvestfall.client.sound.WardBeamSoundInstance;
 import net.satisfy.harvestfall.client.sound.WindmillSoundInstance;
@@ -195,6 +197,7 @@ public class HarvestfallClient {
         BlockInfoOverlay.registerProvider(new WaterTankInfoProvider());
         BlockInfoOverlay.registerProvider(new CellarInfoProvider());
         BlockInfoOverlay.registerProvider(new MailboxInfoProvider());
+        BlockInfoOverlay.registerProvider(new WardrobeInfoProvider());
         BlockInfoOverlay.registerProvider(new SaddleRackInfoProvider());
         BlockInfoOverlay.registerProvider(new SpotlightInfoProvider());
         BlockInfoOverlay.registerProvider(new TransformerInfoProvider());
@@ -211,7 +214,7 @@ public class HarvestfallClient {
                     ClientPacketListener connection = Minecraft.getInstance().getConnection();
                     TabRegistry.acceptSpoils(connection != null ? connection.registryAccess() : null, output);
                 }),
-                CreativeSideTabs.SideTab.of(Component.translatable("creativetab.harvestfall.side.spawn_eggs"), RAIDER_SPAWN_EGG.get(), TabRegistry::acceptSpawnEggs));
+                CreativeSideTabs.SideTab.of(Component.translatable("creativetab.harvestfall.side.spawn_eggs"), OUTLAW_SPAWN_EGG.get(), TabRegistry::acceptSpawnEggs));
         CreativeTabTooltips.register(TabRegistry.HARVESTFALL_TAB.getKey(), FoundationRarity.solid("harvestfall:dust", 0xD08A50));
 
         FireflyAmbience.init(PlatformHelper::isFirefliesEnabled);
@@ -219,6 +222,7 @@ public class HarvestfallClient {
         BigCheeseMusic.init();
         RaidDeckMusic.init();
         MineMusic.init();
+        PlaceTitles.init();
         BigCheeseHud.init();
         FlashingLightsScreen.register();
 
@@ -241,8 +245,8 @@ public class HarvestfallClient {
         WoodClient.registerBoatLayers(HarvestfallWoodType.MESQUITE_BOAT);
         EntityRendererRegistry.register(EntityTypeRegistry.MESQUITE_BOAT, context -> new WoodBoatRenderer(context, false));
         EntityRendererRegistry.register(EntityTypeRegistry.MESQUITE_CHEST_BOAT, context -> new WoodBoatRenderer(context, true));
-        EntityModelLayerRegistry.register(RaiderModel.LAYER_LOCATION, RaiderModel::createBodyLayer);
-        EntityRendererRegistry.register(EntityTypeRegistry.RAIDER, RaiderRenderer::new);
+        EntityModelLayerRegistry.register(OutlawModel.LAYER_LOCATION, OutlawModel::createBodyLayer);
+        EntityRendererRegistry.register(EntityTypeRegistry.OUTLAW, OutlawRenderer::new);
         EntityModelLayerRegistry.register(HarvesterModel.LAYER_LOCATION, HarvesterModel::createBodyLayer);
         EntityRendererRegistry.register(EntityTypeRegistry.HARVESTER, HarvesterRenderer::new);
         EntityModelLayerRegistry.register(StrawlurkerModel.LAYER_LOCATION, StrawlurkerModel::createBodyLayer);

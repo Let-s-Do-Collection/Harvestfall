@@ -31,8 +31,8 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.raiderMaxNearby;
     }
 
-    public static float getRaiderCriticalChance() {
-        return HarvestfallNeoForgeConfig.raiderCriticalChance / 100.0F;
+    public static float getOutlawCriticalChance() {
+        return HarvestfallNeoForgeConfig.outlawCriticalChance / 100.0F;
     }
 
     public static int getRaiderReinforcementRange() {
@@ -57,6 +57,10 @@ public class PlatformHelperImpl {
 
     public static int getCinderraiderRingDamage() {
         return HarvestfallNeoForgeConfig.cinderraiderRingDamage;
+    }
+
+    public static boolean isHarrowerSpawnsEnabled() {
+        return HarvestfallNeoForgeConfig.enableHarrowerSpawns;
     }
 
     public static boolean isHarrowerAlarmEnabled() {
@@ -191,16 +195,16 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.dustStormCropDamageChance / 100.0F;
     }
 
-    public static int getRaiderHealth() {
-        return HarvestfallNeoForgeConfig.RAIDER_HEALTH.get();
+    public static int getOutlawHealth() {
+        return HarvestfallNeoForgeConfig.OUTLAW_HEALTH.get();
     }
 
-    public static int getRaiderAttackDamage() {
-        return HarvestfallNeoForgeConfig.RAIDER_ATTACK_DAMAGE.get();
+    public static int getOutlawAttackDamage() {
+        return HarvestfallNeoForgeConfig.OUTLAW_ATTACK_DAMAGE.get();
     }
 
-    public static int getRaiderArmor() {
-        return HarvestfallNeoForgeConfig.RAIDER_ARMOR.get();
+    public static int getOutlawArmor() {
+        return HarvestfallNeoForgeConfig.OUTLAW_ARMOR.get();
     }
 
     public static float getIronwardenPatrolChance() {
@@ -319,8 +323,32 @@ public class PlatformHelperImpl {
         return HarvestfallNeoForgeConfig.showMailboxInfo;
     }
 
+    public static boolean showWardrobeInfo() {
+        return HarvestfallNeoForgeConfig.showWardrobeInfo;
+    }
+
     public static boolean showSaddleRackInfo() {
         return HarvestfallNeoForgeConfig.showSaddleRackInfo;
+    }
+
+    public static boolean isPlaceNamesEnabled() {
+        return HarvestfallNeoForgeConfig.enablePlaceNames;
+    }
+
+    public static double getPlaceNameSizeMultiplier() {
+        return HarvestfallNeoForgeConfig.placeNameSizeMultiplier;
+    }
+
+    public static int getPlaceNameOffsetX() {
+        return HarvestfallNeoForgeConfig.placeNameOffsetX;
+    }
+
+    public static int getPlaceNameOffsetY() {
+        return HarvestfallNeoForgeConfig.placeNameOffsetY;
+    }
+
+    public static int getPlaceNameDuration() {
+        return HarvestfallNeoForgeConfig.placeNameDuration;
     }
 
     public static boolean showHarvesterInfo() {

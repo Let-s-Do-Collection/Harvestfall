@@ -2,6 +2,7 @@ package net.satisfy.harvestfall.core.world.spawner;
 
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.tags.BlockTags;
@@ -26,7 +27,7 @@ import net.satisfy.harvestfall.core.entity.Harrower;
 import net.satisfy.harvestfall.core.entity.Courier;
 import net.satisfy.harvestfall.core.entity.Harvester;
 import net.satisfy.harvestfall.core.entity.Ironwarden;
-import net.satisfy.harvestfall.core.entity.Raider;
+import net.satisfy.harvestfall.core.entity.Outlaw;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallBiomeKeys;
 import net.satisfy.harvestfall.core.world.biome.surface.HarvestfallRoadLayer;
@@ -104,10 +105,10 @@ public final class RaiderSpawner {
             if (PlatformHelper.isRaiderProwlersEnabled() && random.nextDouble() < (night ? NIGHT_PROWLER_CHANCE : PROWLER_CHANCE)) {
                 spawnProwlers(level, player, random);
             }
-            if (random.nextDouble() < HOMESTEAD_CHANCE) {
+            if (PlatformHelper.isHarrowerSpawnsEnabled() && random.nextDouble() < HOMESTEAD_CHANCE) {
                 spawnHomestead(level, player, random);
             }
-            if (random.nextDouble() < TOWN_CHANCE) {
+            if (PlatformHelper.isHarrowerSpawnsEnabled() && random.nextDouble() < TOWN_CHANCE) {
                 spawnTownsfolk(level, player, random);
             }
         }
@@ -116,7 +117,7 @@ public final class RaiderSpawner {
     private static boolean crowded(ServerLevel level, BlockPos center, boolean night) {
         AABB area = new AABB(center).inflate(CROWD_RANGE);
         long limit = Math.round(PlatformHelper.getRaiderMaxNearby() * (night ? NIGHT_CROWD_FACTOR : 1.0D));
-        return level.getEntities((Entity) null, area, entity -> entity instanceof Raider || entity instanceof Cinderraider).size() >= limit;
+        return level.getEntities((Entity) null, area, entity -> entity instanceof Outlaw || entity instanceof Cinderraider).size() >= limit;
     }
 
     private static void spawnPatrol(ServerLevel level, ServerPlayer player, RandomSource random) {
@@ -129,10 +130,10 @@ public final class RaiderSpawner {
             return;
         }
         int size = 2 + random.nextInt(2);
-        Raider leader = null;
+        Outlaw leader = null;
         for (int i = 0; i < size; i++) {
             BlockPos pos = i == 0 ? origin : surface(level, origin.getX() + random.nextInt(5) - 2, origin.getZ() + random.nextInt(5) - 2);
-            Raider raider = create(level, pos);
+            Outlaw raider = create(level, pos);
             if (raider == null) {
                 continue;
             }
@@ -354,7 +355,7 @@ public final class RaiderSpawner {
         }
         for (int i = 0; i < size; i++) {
             BlockPos pos = i == 0 ? origin : surface(level, origin.getX() + random.nextInt(5) - 2, origin.getZ() + random.nextInt(5) - 2);
-            Raider raider = create(level, pos);
+            Outlaw raider = create(level, pos);
             if (raider != null) {
                 raider.setTarget(target);
                 level.addFreshEntityWithPassengers(raider);
@@ -375,7 +376,7 @@ public final class RaiderSpawner {
             return;
         }
         HarvestfallRoadLayer.FarmGate gate = gates.get(random.nextInt(gates.size()));
-        if (!level.getEntitiesOfClass(Raider.class, new AABB(gate.x(), level.getMinBuildHeight(), gate.z(), gate.x() + 1, level.getMaxBuildHeight(), gate.z() + 1).inflate(32.0D, 0.0D, 32.0D)).isEmpty()) {
+        if (!level.getEntitiesOfClass(Outlaw.class, new AABB(gate.x(), level.getMinBuildHeight(), gate.z(), gate.x() + 1, level.getMaxBuildHeight(), gate.z() + 1).inflate(32.0D, 0.0D, 32.0D)).isEmpty()) {
             return;
         }
         int count = 1 + random.nextInt(2);
@@ -384,7 +385,7 @@ public final class RaiderSpawner {
             int side = random.nextInt(9) - 4;
             int x = gate.x() - gate.roadX() * back + gate.sideX() * side;
             int z = gate.z() - gate.roadZ() * back + gate.sideZ() * side;
-            Raider raider = create(level, surface(level, x, z));
+            Outlaw raider = create(level, surface(level, x, z));
             if (raider != null) {
                 raider.setHidden(true);
                 raider.setYRot(random.nextFloat() * 360.0F);
@@ -398,7 +399,7 @@ public final class RaiderSpawner {
         if (origin == null) {
             return;
         }
-        if (level.getEntitiesOfClass(Raider.class, new AABB(origin).inflate(PROWLER_RANGE), Raider::isProwler).size() >= 2) {
+        if (level.getEntitiesOfClass(Outlaw.class, new AABB(origin).inflate(PROWLER_RANGE), Outlaw::isProwler).size() >= 2) {
             return;
         }
         int count = 1 + random.nextInt(2);
@@ -407,7 +408,7 @@ public final class RaiderSpawner {
             if (!Harvester.isField(pos)) {
                 continue;
             }
-            Raider raider = create(level, pos);
+            Outlaw raider = create(level, pos);
             if (raider != null) {
                 raider.setProwler(true);
                 raider.setHidden(true);
@@ -455,6 +456,9 @@ public final class RaiderSpawner {
     }
 
     private static BlockPos surface(ServerLevel level, int x, int z) {
+        if (!level.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))) {
+            return new BlockPos(x, level.getMinBuildHeight(), z);
+        }
         return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
     }
 
@@ -488,11 +492,11 @@ public final class RaiderSpawner {
         return isTree(level.getBlockState(below)) && level.getBiome(below).is(HarvestfallBiomeKeys.IS_HARVESTFALL);
     }
 
-    private static @Nullable Raider create(ServerLevel level, BlockPos pos) {
+    private static @Nullable Outlaw create(ServerLevel level, BlockPos pos) {
         if (!canSpawnAt(level, pos)) {
             return null;
         }
-        Raider raider = EntityTypeRegistry.RAIDER.get().create(level);
+        Outlaw raider = EntityTypeRegistry.OUTLAW.get().create(level);
         if (raider == null) {
             return null;
         }

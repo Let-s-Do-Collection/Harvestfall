@@ -6,7 +6,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.satisfy.harvestfall.core.entity.Harvester;
-import net.satisfy.harvestfall.core.entity.Raider;
+import net.satisfy.harvestfall.core.entity.Outlaw;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -21,9 +21,9 @@ public class RaiderAmbushGoal extends Goal {
     private static final int PROWL_RANGE = 12;
     private static final int PROWL_CHANCE = 30;
     private static final int PROWL_ATTEMPTS = 6;
-    private final Raider raider;
+    private final Outlaw raider;
 
-    public RaiderAmbushGoal(Raider raider) {
+    public RaiderAmbushGoal(Outlaw raider) {
         this.raider = raider;
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }

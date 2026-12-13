@@ -1,14 +1,12 @@
 package net.satisfy.harvestfall.core.block;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -174,16 +172,8 @@ public class WoodenBoardBlock extends Block {
 
     @Override
     public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> tooltipList, TooltipFlag tooltipFlag) {
-        int beige = 0xF5DEB3;
-        int gold = 0xFFD700;
-        if (!Screen.hasShiftDown()) {
-            Component key = Component.literal("[SHIFT]").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(gold)));
-            tooltipList.add(Component.translatable("tooltip.harvestfall.tooltip_information.hold", key).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(beige))));
-            return;
-        }
-        tooltipList.add(Component.translatable("tooltip.harvestfall.board.info_0").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(beige))));
-        tooltipList.add(Component.empty());
-        tooltipList.add(Component.translatable("tooltip.harvestfall.board.info_1").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(beige))));
+        tooltipList.add(Component.translatable("tooltip.harvestfall.board.hint_add").withStyle(ChatFormatting.GRAY));
+        tooltipList.add(Component.translatable("tooltip.harvestfall.board.hint_remove").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

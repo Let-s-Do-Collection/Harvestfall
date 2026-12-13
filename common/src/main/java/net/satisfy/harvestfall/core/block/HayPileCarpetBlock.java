@@ -25,7 +25,7 @@ public class HayPileCarpetBlock extends CarpetBlock {
 
     public HayPileCarpetBlock(Properties properties) {
         super(properties.sound(SoundType.GRASS).noOcclusion());
-        this.registerDefaultState(this.stateDefinition.any().setValue(STYLE, Style.PLAIN));
+        this.registerDefaultState(this.stateDefinition.any().setValue(STYLE, Style.FLAT));
     }
 
     @Override
@@ -47,9 +47,9 @@ public class HayPileCarpetBlock extends CarpetBlock {
     }
 
     public enum Style implements StringRepresentable {
+        FLAT("flat"),
         PLAIN("plain"),
-        STRANDS("strands"),
-        FLAT("flat");
+        STRANDS("strands");
 
         private final String name;
 

@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.satisfy.harvestfall.core.entity.Raider;
+import net.satisfy.harvestfall.core.entity.Outlaw;
 import net.satisfy.harvestfall.core.registry.EntityTypeRegistry;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.registry.SoundEventRegistry;
@@ -231,7 +231,7 @@ public class RappelAnchorBlockEntity extends BlockEntity {
             return;
         }
         RandomSource random = level.getRandom();
-        Mob mob = (armored ? EntityTypeRegistry.IRONWARDEN.get() : EntityTypeRegistry.RAIDER.get()).create(level);
+        Mob mob = (armored ? EntityTypeRegistry.IRONWARDEN.get() : EntityTypeRegistry.OUTLAW.get()).create(level);
         if (mob == null) {
             return;
         }
@@ -239,7 +239,7 @@ public class RappelAnchorBlockEntity extends BlockEntity {
         double y = pos.getY() - mob.getBbHeight() - 0.2D;
         mob.moveTo(pos.getX() + 0.5D, y, pos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
-        if (mob instanceof Raider raider && raider.isArcher()) {
+        if (mob instanceof Outlaw raider && raider.isArcher()) {
             raider.setArcher(false);
         }
         mob.setPersistenceRequired();

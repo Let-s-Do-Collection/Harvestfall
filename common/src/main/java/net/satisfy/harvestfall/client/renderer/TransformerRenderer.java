@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
@@ -24,6 +25,7 @@ import net.satisfy.harvestfall.core.block.entity.TransformerBlockEntity;
 
 @Environment(EnvType.CLIENT)
 public class TransformerRenderer implements BlockEntityRenderer<TransformerBlockEntity> {
+    private static final ResourceLocation PARTS_TEXTURE = Harvestfall.identifier("block/transformer_parts");
     private static final float SHAKE = 0.25F / 16.0F;
     private static final float PURR_BUZZ = 0.12F / 16.0F;
     private static final float PURR_SQUASH = 0.02F;
@@ -92,7 +94,7 @@ public class TransformerRenderer implements BlockEntityRenderer<TransformerBlock
     }
 
     private static void renderNeedle(PoseStack poseStack, MultiBufferSource buffer, int light) {
-        TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(Harvestfall.identifier("block/transformer_parts"));
+        TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(PARTS_TEXTURE);
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
         PoseStack.Pose pose = poseStack.last();
         float half = 0.5F / 16.0F;

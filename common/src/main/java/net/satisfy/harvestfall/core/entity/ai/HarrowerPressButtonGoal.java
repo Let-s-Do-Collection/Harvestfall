@@ -18,6 +18,8 @@ public class HarrowerPressButtonGoal extends Goal {
     private static final double SPOT_RANGE = 16.0D;
     private static final int SEARCH_RADIUS = 16;
     private static final int SEARCH_HEIGHT = 6;
+    private static final int SPOT_COOLDOWN = 20;
+    private static final int BUTTON_COOLDOWN = 10;
     private static final double PRESS_REACH = 1.25D;
     private static final double SPEED = 0.8D;
     private static final int GIVE_UP_TICKS = 400;
@@ -40,12 +42,15 @@ public class HarrowerPressButtonGoal extends Goal {
         if (!this.mob.canSoundAlarm()) {
             return false;
         }
+        if (--this.cooldown > 0) {
+            return false;
+        }
         LivingEntity target = this.mob.getButtonTarget();
+        this.cooldown = target == null ? SPOT_COOLDOWN : BUTTON_COOLDOWN;
         if (target == null) {
-            if (--this.cooldown > 0 || this.mob.isTrading()) {
+            if (this.mob.isTrading()) {
                 return false;
             }
-            this.cooldown = 20;
             target = this.mob.level().getNearestPlayer(this.mob.getX(), this.mob.getY(), this.mob.getZ(), SPOT_RANGE,
                     entity -> entity instanceof Player player && !player.isCreative() && !player.isSpectator() && !Harrower.isDisguised(player) && this.mob.hasLineOfSight(player));
         }

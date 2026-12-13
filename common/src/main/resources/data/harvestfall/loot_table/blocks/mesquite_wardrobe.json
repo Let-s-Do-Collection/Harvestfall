@@ -13,15 +13,9 @@
       "conditions": [
         {
           "condition": "minecraft:survives_explosion"
-        },
-        {
-          "condition": "minecraft:block_state_property",
-          "block": "harvestfall:mesquite_wardrobe",
-          "properties": {
-            "half": "lower"
-          }
         }
       ]
     }
-  ]
+  ],
+  "random_sequence": "harvestfall:blocks/mesquite_wardrobe"
 }

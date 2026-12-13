@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.satisfy.harvestfall.core.network.MineSyncPayload;
@@ -19,8 +18,6 @@ public final class MineMusic {
     private static final int START_GRACE = 40;
     private static @Nullable Track track;
     private static boolean inside;
-    private static final long TITLE_COOLDOWN = 6000L;
-    private static long lastTitle = -TITLE_COOLDOWN;
 
     private MineMusic() {
     }
@@ -34,13 +31,6 @@ public final class MineMusic {
     }
 
     public static void handle(MineSyncPayload payload) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (payload.inside() && !inside && minecraft.level != null && minecraft.level.getGameTime() - lastTitle > TITLE_COOLDOWN) {
-            lastTitle = minecraft.level.getGameTime();
-            minecraft.gui.setTimes(10, 50, 20);
-            minecraft.gui.setSubtitle(Component.translatable("structure.harvestfall.the_hollow_seam"));
-            minecraft.gui.setTitle(Component.empty());
-        }
         inside = payload.inside();
     }
 

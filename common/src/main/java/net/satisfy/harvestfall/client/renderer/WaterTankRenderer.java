@@ -2,6 +2,7 @@ package net.satisfy.harvestfall.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -32,6 +33,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public class WaterTankRenderer implements BlockEntityRenderer<WaterTankBlockEntity> {
+    private static final ResourceLocation WINDOW_TEXTURE = Harvestfall.identifier("block/water_tank_window");
+    private static final ResourceLocation WINDOW_CONNECTED_TEXTURE = Harvestfall.identifier("block/water_tank_window_connected");
     private static final float INSET = 1.0F;
     private static final float WINDOW_MIN = 4.0F;
     private static final float WINDOW_MAX = 12.0F;
@@ -220,8 +223,8 @@ public class WaterTankRenderer implements BlockEntityRenderer<WaterTankBlockEnti
     }
 
     private static void renderFrame(PoseStack.Pose pose, VertexConsumer consumer, Direction direction, boolean down, boolean up, int light, float shade) {
-        TextureAtlasSprite single = sprite("block/water_tank_window");
-        TextureAtlasSprite connected = sprite("block/water_tank_window_connected");
+        TextureAtlasSprite single = sprite(WINDOW_TEXTURE);
+        TextureAtlasSprite connected = sprite(WINDOW_CONNECTED_TEXTURE);
         if (!down && !up) {
             frameRect(pose, consumer, direction, WINDOW_MIN, WINDOW_MAX, single, WINDOW_MIN, WINDOW_MIN, WINDOW_MAX, WINDOW_MAX, shade, light);
             return;
@@ -246,8 +249,8 @@ public class WaterTankRenderer implements BlockEntityRenderer<WaterTankBlockEnti
         quad(pose, consumer, points, uvs, direction.getStepX(), direction.getStepY(), direction.getStepZ(), shade, shade, shade, 1.0F, light);
     }
 
-    private static TextureAtlasSprite sprite(String path) {
-        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(Harvestfall.identifier(path));
+    private static TextureAtlasSprite sprite(ResourceLocation texture) {
+        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(texture);
     }
 
     private static float[] axis(Direction direction, int a, int b) {

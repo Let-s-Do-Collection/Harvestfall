@@ -260,7 +260,7 @@ public class Courier extends PathfinderMob {
         if (attacker instanceof Player player && (player.isCreative() || player.isSpectator())) {
             return;
         }
-        for (Raider raider : this.level().getEntitiesOfClass(Raider.class, this.getBoundingBox().inflate(ALERT_RANGE), Raider::isAlive)) {
+        for (Outlaw raider : this.level().getEntitiesOfClass(Outlaw.class, this.getBoundingBox().inflate(ALERT_RANGE), Outlaw::isAlive)) {
             if (raider.getTarget() == null) {
                 raider.setTarget(attacker);
             }
@@ -296,14 +296,14 @@ public class Courier extends PathfinderMob {
         this.escortLeaderId = id;
     }
 
-    public @Nullable Raider findEscortLeader() {
+    public @Nullable Outlaw findEscortLeader() {
         if (this.escortLeaderId == null || !(this.level() instanceof ServerLevel serverLevel)) {
             return null;
         }
-        if (serverLevel.getEntity(this.escortLeaderId) instanceof Raider leader && leader.isAlive()) {
+        if (serverLevel.getEntity(this.escortLeaderId) instanceof Outlaw leader && leader.isAlive()) {
             return leader;
         }
-        Raider successor = Raider.findSuccessor(this, this.escortLeaderId);
+        Outlaw successor = Outlaw.findSuccessor(this, this.escortLeaderId);
         this.escortLeaderId = successor != null ? successor.getUUID() : null;
         return successor;
     }

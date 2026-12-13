@@ -18,7 +18,7 @@ classes/
 .cs_data
 .vscode
 .settings
-*.launch.DS_Store
+*.launch
 neoforge/run
 .DS_Store
 .architectury-transformer/

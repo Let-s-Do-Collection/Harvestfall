@@ -8,6 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -36,7 +37,7 @@ public final class DustDevilSpawner {
     }
 
     private static void tick(ServerLevel level) {
-        if (level.getGameTime() % CHECK_INTERVAL != 0 || level.dimension() != Level.OVERWORLD || level.getDifficulty() == Difficulty.PEACEFUL || !PlatformHelper.isDustDevilsEnabled()) {
+        if (level.getGameTime() % CHECK_INTERVAL != 0 || level.dimension() != Level.OVERWORLD || level.getDifficulty() == Difficulty.PEACEFUL || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || !PlatformHelper.isDustDevilsEnabled()) {
             return;
         }
         RandomSource random = level.getRandom();

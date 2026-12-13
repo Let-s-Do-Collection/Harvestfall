@@ -51,7 +51,16 @@ public class HumanoidModelMixin {
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void harvestfall$staggeredAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+    private void harvestfall$animate(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+        harvestfall$staggeredAnim(entity, ageInTicks);
+        harvestfall$statusAnim(entity, ageInTicks);
+        harvestfall$shockedAnim(entity, ageInTicks);
+        harvestfall$flareGunAnim(entity, ageInTicks);
+        harvestfall$champagneAnim(entity, ageInTicks);
+    }
+
+    @Unique
+    private void harvestfall$staggeredAnim(LivingEntity entity, float ageInTicks) {
         if (!(entity instanceof Player player)) {
             return;
         }
@@ -91,15 +100,15 @@ public class HumanoidModelMixin {
         this.leftLeg.y = Mth.lerp(strength, this.leftLeg.y, 12.2F);
     }
 
-    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void harvestfall$statusAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+    @Unique
+    private void harvestfall$statusAnim(LivingEntity entity, float ageInTicks) {
         if (entity instanceof Player && StatusPose.apply(entity, ageInTicks, this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
             this.hat.copyFrom(this.head);
         }
     }
 
-    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void harvestfall$shockedAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+    @Unique
+    private void harvestfall$shockedAnim(LivingEntity entity, float ageInTicks) {
         if (!(entity instanceof Player player)) {
             return;
         }
@@ -146,8 +155,8 @@ public class HumanoidModelMixin {
         this.leftLeg.zRot = Mth.lerp(strength, this.leftLeg.zRot, -0.55F + Mth.sin(t * 3.0F) * 0.2F);
     }
 
-    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void harvestfall$flareGunAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+    @Unique
+    private void harvestfall$flareGunAnim(LivingEntity entity, float ageInTicks) {
         if (!entity.isUsingItem() || !(entity.getUseItem().getItem() instanceof FlareGunItem)) {
             return;
         }
@@ -172,8 +181,8 @@ public class HumanoidModelMixin {
         braceLeg.zRot = Mth.lerp(strength, braceLeg.zRot, -0.08F * side);
     }
 
-    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void harvestfall$champagneAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+    @Unique
+    private void harvestfall$champagneAnim(LivingEntity entity, float ageInTicks) {
         if (!entity.isUsingItem() || !(entity.getUseItem().getItem() instanceof ChampagneBottleItem)) {
             return;
         }

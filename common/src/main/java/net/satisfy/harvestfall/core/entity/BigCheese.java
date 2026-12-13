@@ -62,6 +62,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class BigCheese extends AbstractIllager implements PowerableMob {
+    private static volatile boolean motif;
     public static final ResourceKey<DamageType> CHAMPAGNE_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Harvestfall.identifier("champagne"));
     public static final ResourceKey<DamageType> STEAM_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Harvestfall.identifier("steam"));
     public static final ResourceKey<DamageType> SHOCK_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Harvestfall.identifier("shock"));
@@ -561,6 +562,14 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
     public static boolean protects(Level level, BlockPos pos) {
         Vec3 center = pos.getCenter();
         return arenas(level, center).stream().anyMatch(arena -> arena.contains(center));
+    }
+
+    public static boolean isMotif() {
+        return motif;
+    }
+
+    public static void setMotif(boolean active) {
+        motif = active;
     }
 
     public static float beats(long gameTime, float partialTick) {

@@ -3,7 +3,8 @@
 	"credit": "Made by Satisfy",
 	"textures": {
 		"0": "harvestfall:block/paper_stack_side",
-		"2": "harvestfall:block/paper_stack_bottom",
+		"2": "harvestfall:block/paper_stack_0_top",
+		"3": "harvestfall:block/paper_stack_bottom",
 		"particle": "harvestfall:block/paper_stack_side"
 	},
 	"elements": [
@@ -16,7 +17,7 @@
 				"south": {"uv": [0, 0, 16, 16], "texture": "#0"},
 				"west": {"uv": [0, 0, 16, 16], "texture": "#0"},
 				"up": {"uv": [0, 0, 16, 16], "texture": "#2"},
-				"down": {"uv": [0, 0, 16, 16], "texture": "#2"}
+				"down": {"uv": [0, 0, 16, 16], "texture": "#3"}
 			}
 		}
 	]
