@@ -30,7 +30,6 @@
     "BlockStateSignalMixin",
     "RedStoneWireBlockMixin",
     "LevelChunkMixin",
-    "MappedRegistryMixin",
     "ChestBlockEntityMixin"
   ],
   "server": [],

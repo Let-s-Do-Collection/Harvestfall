@@ -29,6 +29,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -275,6 +278,14 @@ public class BigCheese extends AbstractIllager implements PowerableMob {
         builder.define(SHIELD, false);
         builder.define(SPOTTED, false);
         builder.define(ARENA, Optional.empty());
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
+        if (spawnType == MobSpawnType.STRUCTURE) {
+            this.entityData.set(ARENA, Optional.of(this.blockPosition()));
+        }
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
 
     void syncSpraying(boolean spraying) {

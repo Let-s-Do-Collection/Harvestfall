@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -392,9 +393,7 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
                 level.setBlock(pos.set(x, y, z), ObjectRegistry.PARCHED_DIRT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
             }
             level.setBlock(pos.set(x, target, z), cover, Block.UPDATE_CLIENTS);
-            if (level.getBlockState(pos.set(x, target + 1, z)).canBeReplaced()) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-            }
+            clearPlant(level, pos.set(x, target + 1, z));
             return;
         }
         for (int y = surface + 1; y > target; y--) {
@@ -403,10 +402,22 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
                 return;
             }
         }
-        for (int y = surface + 1; y > target; y--) {
+        clearPlant(level, pos.set(x, surface + 1, z));
+        for (int y = surface; y > target; y--) {
             level.setBlock(pos.set(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         level.setBlock(pos.set(x, target, z), cover, Block.UPDATE_CLIENTS);
+    }
+
+    private static void clearPlant(WorldGenLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || !state.canBeReplaced() || !state.getFluidState().isEmpty()) {
+            return;
+        }
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER && level.getBlockState(pos.above()).is(state.getBlock())) {
+            level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     private static boolean isBlendable(BlockState state) {
@@ -477,9 +488,7 @@ public class FarmBuildingFeature extends Feature<NoneFeatureConfiguration> {
                 if (!above.isAir() && !above.canBeReplaced()) {
                     continue;
                 }
-                if (!above.isAir()) {
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
+                clearPlant(level, pos.set(x, surface + 1, z));
                 level.setBlock(pos.set(x, surface, z), ground, Block.UPDATE_CLIENTS);
                 painted = true;
             }
