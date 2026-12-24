@@ -2,7 +2,7 @@ All Rights Reserved
 
 Copyright (c) 2026 Satisfy
 
-This applies to all files within this repository, including source code, assets and data.
+This applies to all files within this repository, including source code, assets and data, except the third-party content listed below.
 
 No part of this project may be copied, modified, redistributed or reuploaded without prior written permission from the copyright holder.
 
@@ -11,6 +11,25 @@ This project is only distributed through its official pages on Modrinth and Curs
 https://modrinth.com/mod/harvestfall
 
 Hosting, mirroring or offering this project for download on any other website, launcher or service is not permitted. Modpacks are allowed as long as they download the files from Modrinth or CurseForge and do not include them directly.
+
+Third-party content
+
+The following files are not covered by the license above. They remain under their original licenses:
+
+common/src/main/resources/assets/harvestfall/sounds/music/dark_times.ogg
+"Dark Times" by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+common/src/main/resources/assets/harvestfall/sounds/music/myst_on_the_moor.ogg
+"Myst on the Moor" by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+Changes: shortened
+
+common/src/main/resources/assets/harvestfall/sounds/music/big_cheese_rave*.ogg
+"Rave Moments" by Bastian Slice, provided by Uppbeat (uppbeat.io), including edited versions
+Licensed under the Uppbeat license, all rights remain with the respective owners
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
 WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR

@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="https://lets-do.ch/assets/mod-logos/harvestfall.webp" width="480" alt="Harvestfall">
-</p>
+![Harvestfall](https://lets-do.ch/assets/mod-logos/harvestfall.webp?v=3)
 
 <p align="center">
   <strong>Dry Lands, Silent Machines & Raider Gangs</strong><br>
@@ -109,7 +107,7 @@ Thanks to everyone who helped make Harvestfall happen:<br>
 <p align="center">
   Let’s Do grows through its community.<br>
   <a href="https://github.com/Let-s-Do-Collection/Let-s-Do-Collection">GitHub</a> •
-  <a href="https://discord.gg/Jb2bgpYr">Discord</a> •
+  <a href="https://discord.gg/xa8DCaYFyq">Discord</a> •
   <a href="https://www.patreon.com/c/u78595058">Patreon</a>
 </p>
 
