@@ -29,7 +29,7 @@ public class ShutterInfoProvider implements BlockInfoProvider {
             sections.add(hint(open ? "hud.harvestfall.shutter.hint_unlatch" : "hud.harvestfall.shutter.hint_unbar"));
             return sections;
         }
-        if (open && level.canSeeSky(pos) && WindVaneBlockEntity.strength(level, 1.0F) >= 0.4F) {
+        if (open && PlatformHelper.isShutterSwingingEnabled() && level.canSeeSky(pos) && WindVaneBlockEntity.strength(level, 1.0F) >= 0.4F) {
             sections.add(InfoSection.title(Component.translatable("hud.harvestfall.shutter.swinging").withStyle(ChatFormatting.YELLOW)));
         }
         sections.add(hint(open ? "hud.harvestfall.shutter.hint_close" : "hud.harvestfall.shutter.hint_open"));

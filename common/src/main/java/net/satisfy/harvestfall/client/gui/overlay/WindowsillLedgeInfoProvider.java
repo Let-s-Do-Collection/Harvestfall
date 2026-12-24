@@ -43,7 +43,7 @@ public class WindowsillLedgeInfoProvider implements BlockInfoProvider {
                 }
             }
             if (!plants.isEmpty()) {
-                sections.add(0, InfoSection.icons(Component.translatable("hud.harvestfall.windowsill_ledge.in_pots"), plants, InfoSection.ROW_COLUMNS));
+                sections.add(0, InfoSection.icons(Component.translatable("hud.harvestfall.windowsill_ledge.in_pots"), plants, InfoSection.ROW_COLUMNS).withDecorations());
             }
             if (emptyPot) {
                 sections.add(InfoSection.title(Component.translatable("hud.harvestfall.windowsill_ledge.hint_plant").withStyle(ChatFormatting.GRAY)));

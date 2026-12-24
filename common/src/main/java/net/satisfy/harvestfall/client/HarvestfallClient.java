@@ -239,6 +239,7 @@ public class HarvestfallClient {
     }
 
     public static void preInitClient() {
+        ColorHandlerRegistry.registerBlockColors((state, level, pos, tintIndex) -> HarvestfallLeavesColor.tint(pos), MESQUITE_LEAVES);
         ColorHandlerRegistry.registerBlockColors((state, level, pos, tintIndex) -> state.getValue(WindmillSailBlock.COLOR).tint(), WINDMILL_SAIL);
         ColorHandlerRegistry.registerBlockColors((state, level, pos, tintIndex) -> state.getValue(TransformerBlock.COLOR).tint(), TRANSFORMER);
         ColorHandlerRegistry.registerBlockColors((state, level, pos, tintIndex) -> HarvestfallGrassColor.plantTint(level, pos), GRAMA_GRASS, TALL_GRAMA_GRASS, BUFFALO_GRASS, TALL_BUFFALO_GRASS, SUNTHORN_BLOSSOM, POTTED_SUNTHORN_BLOSSOM);
