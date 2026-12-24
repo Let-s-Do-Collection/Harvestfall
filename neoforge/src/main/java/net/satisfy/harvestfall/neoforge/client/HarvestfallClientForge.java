@@ -21,6 +21,7 @@ import net.satisfy.harvestfall.client.particle.StrawParticle;
 import net.satisfy.harvestfall.client.particle.WaterSprayParticle;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
+import net.satisfy.harvestfall.neoforge.client.model.NeoForgeConnectedPlasterModel;
 
 @SuppressWarnings("removal")
 @EventBusSubscriber(modid = Harvestfall.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -46,6 +47,11 @@ public class HarvestfallClientForge {
     @SubscribeEvent
     public static void registerExtraModels(ModelEvent.RegisterAdditional event) {
         ExtraModels.ALL.forEach(id -> event.register(ModelResourceLocation.standalone(id)));
+    }
+
+    @SubscribeEvent
+    public static void connectPlaster(ModelEvent.ModifyBakingResult event) {
+        NeoForgeConnectedPlasterModel.wrap(event);
     }
 
     @SubscribeEvent

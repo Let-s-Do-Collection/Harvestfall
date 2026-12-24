@@ -14,6 +14,7 @@ import net.satisfy.harvestfall.client.particle.StrawParticle;
 import net.satisfy.harvestfall.client.particle.WaterSprayParticle;
 import net.satisfy.harvestfall.core.registry.ObjectRegistry;
 import net.satisfy.harvestfall.core.registry.ParticleTypeRegistry;
+import net.satisfy.harvestfall.fabric.client.model.FabricConnectedPlasterModel;
 
 
 public final class HarvestfallFabricClient implements ClientModInitializer {
@@ -23,7 +24,10 @@ public final class HarvestfallFabricClient implements ClientModInitializer {
         HarvestfallClient.initClient();
         HarvestfallClient.preInitClient();
         registerParticles();
-        ModelLoadingPlugin.register(context -> context.addModels(ExtraModels.ALL));
+        ModelLoadingPlugin.register(context -> {
+            context.addModels(ExtraModels.ALL);
+            FabricConnectedPlasterModel.register(context);
+        });
         ArmorRenderer.register(FoundationArmorRenderer.INSTANCE, ObjectRegistry.BATTERED_HELMET.get(), ObjectRegistry.BATTERED_CHESTPLATE.get(), ObjectRegistry.BATTERED_LEGGINGS.get(), ObjectRegistry.BATTERED_BOOTS.get(), ObjectRegistry.RAIDER_MASK.get(), ObjectRegistry.TRUESIGHT_GOGGLES.get());
     }
 
