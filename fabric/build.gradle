@@ -97,6 +97,7 @@ modrinth {
 
     dependencies {
         required.project "lets-do-foundation"
+        required.project "fabric-api"
         required.project "architectury-api"
         required.project "cloth-config"
     }
@@ -115,6 +116,7 @@ tasks.register("curseforge1889092", net.darkhax.curseforgegradle.TaskPublishCurs
     mainFile.addModLoader("Fabric")
     mainFile.addEnvironment("Client", "Server")
     mainFile.addRequirement("lets-do-foundation")
+    mainFile.addRequirement("fabric-api")
     mainFile.addRequirement("architectury-api")
     mainFile.addRequirement("cloth-config")
 }
