@@ -145,7 +145,7 @@ tasks.register("releaseChangelog") {
         def block = m.find() ? m.group(1).trim() : full.trim()
         if (block.length() > 1900) block = block.substring(0, 1900) + "…"
 
-        def linksMd = "[Modrinth](https://modrinth.com/mod/harvestfall)\n[CurseForge](https://www.curseforge.com/minecraft/mc-mods/harvestfall)"
+        def linksMd = "[Modrinth](https://modrinth.com/mod/harvestfall)\n[CurseForge](https://www.curseforge.com/minecraft/mc-mods/lets-do-harvestfall)"
         def contentLine = "**${modName} ${versionLabel} has been released! 🎉**\n\nLearn about all changes and improvements below:"
         def payload = """{
   "username": "[Let’s Do] Assistant",
@@ -162,7 +162,7 @@ tasks.register("releaseChangelog") {
     "type": 1,
     "components": [
       { "type": 2, "style": 5, "label": "Download on Modrinth",   "url": "https://modrinth.com/mod/harvestfall" },
-      { "type": 2, "style": 5, "label": "Download on CurseForge", "url": "https://www.curseforge.com/minecraft/mc-mods/harvestfall" }
+      { "type": 2, "style": 5, "label": "Download on CurseForge", "url": "https://www.curseforge.com/minecraft/mc-mods/lets-do-harvestfall" }
     ]
   }]
 }"""
