@@ -19,15 +19,6 @@
         3,
         16
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          8,
-          8,
-          21
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
@@ -90,15 +81,6 @@
         3,
         16
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          21,
-          8,
-          21
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
@@ -161,15 +143,6 @@
         9,
         16
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          8,
-          11,
-          8
-        ]
-      },
       "faces": {
         "east": {
           "uv": [
@@ -236,15 +209,6 @@
         5,
         14
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          24,
-          13,
-          8
-        ]
-      },
       "faces": {
         "up": {
           "uv": [
@@ -279,15 +243,6 @@
         10,
         14
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          24,
-          18,
-          14
-        ]
-      },
       "faces": {
         "up": {
           "uv": [
@@ -322,15 +277,6 @@
         5,
         14
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          6,
-          13,
-          8
-        ]
-      },
       "faces": {
         "up": {
           "uv": [
@@ -365,15 +311,6 @@
         10,
         14
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          6,
-          18,
-          14
-        ]
-      },
       "faces": {
         "up": {
           "uv": [
@@ -408,15 +345,6 @@
         10,
         14
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          0,
-          5,
-          6
-        ]
-      },
       "faces": {
         "north": {
           "uv": [

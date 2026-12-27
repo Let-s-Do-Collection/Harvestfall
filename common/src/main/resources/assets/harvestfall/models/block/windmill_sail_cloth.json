@@ -17,15 +17,6 @@
 				16,
 				8
 			],
-			"rotation": {
-				"angle": 0,
-				"axis": "y",
-				"origin": [
-					0,
-					0,
-					6
-				]
-			},
 			"faces": {
 				"north": {
 					"uv": [
@@ -102,15 +93,6 @@
 				2,
 				9
 			],
-			"rotation": {
-				"angle": 0,
-				"axis": "y",
-				"origin": [
-					0,
-					0,
-					8
-				]
-			},
 			"faces": {
 				"east": {
 					"uv": [
@@ -175,15 +157,6 @@
 				2,
 				9
 			],
-			"rotation": {
-				"angle": 0,
-				"axis": "y",
-				"origin": [
-					14,
-					0,
-					8
-				]
-			},
 			"faces": {
 				"east": {
 					"uv": [
@@ -248,15 +221,6 @@
 				16,
 				9
 			],
-			"rotation": {
-				"angle": 0,
-				"axis": "y",
-				"origin": [
-					0,
-					14,
-					8
-				]
-			},
 			"faces": {
 				"east": {
 					"uv": [
@@ -321,15 +285,6 @@
 				16,
 				9
 			],
-			"rotation": {
-				"angle": 0,
-				"axis": "y",
-				"origin": [
-					14,
-					14,
-					8
-				]
-			},
 			"faces": {
 				"east": {
 					"uv": [

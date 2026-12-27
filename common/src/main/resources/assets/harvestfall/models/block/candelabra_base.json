@@ -117,15 +117,6 @@
         16,
         9
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          7,
-          4,
-          7
-        ]
-      },
       "faces": {
         "north": {
           "uv": [

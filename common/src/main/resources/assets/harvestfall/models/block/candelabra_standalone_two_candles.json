@@ -11,7 +11,6 @@
 		{
 			"from": [7, 2, 7],
 			"to": [9, 6, 9],
-			"rotation": {"angle": 0, "axis": "y", "origin": [7, 2, 7]},
 			"faces": {
 				"north": {"uv": [0, 7, 2, 11], "texture": "#0"},
 				"east": {"uv": [0, 7, 2, 11], "texture": "#0"},
@@ -23,7 +22,6 @@
 		{
 			"from": [6, 0, 6],
 			"to": [10, 2, 10],
-			"rotation": {"angle": 0, "axis": "y", "origin": [6, 0, 6]},
 			"faces": {
 				"north": {"uv": [10, 6, 14, 8], "texture": "#0"},
 				"east": {"uv": [10, 6, 14, 8], "texture": "#0"},
@@ -36,7 +34,6 @@
 		{
 			"from": [9, 3, 8],
 			"to": [15, 8, 8],
-			"rotation": {"angle": 0, "axis": "y", "origin": [9, 3, 8]},
 			"faces": {
 				"north": {"uv": [3, 5, 9, 10], "texture": "#0"},
 				"south": {"uv": [9, 5, 3, 10], "texture": "#0"}
@@ -54,7 +51,6 @@
 		{
 			"from": [11, 8, 6],
 			"to": [15, 9, 10],
-			"rotation": {"angle": 0, "axis": "y", "origin": [11, 8, 6]},
 			"faces": {
 				"north": {"uv": [6, 11, 10, 12], "texture": "#0"},
 				"east": {"uv": [6, 11, 10, 12], "texture": "#0"},
@@ -67,7 +63,6 @@
 		{
 			"from": [12, 9, 7],
 			"to": [14, 14, 9],
-			"rotation": {"angle": 0, "axis": "y", "origin": [12, 9, 7]},
 			"faces": {
 				"north": {"uv": [0, 8, 2, 13], "texture": "#candle"},
 				"east": {"uv": [0, 8, 2, 13], "texture": "#candle"},
@@ -88,7 +83,6 @@
 		{
 			"from": [1, 3, 8],
 			"to": [7, 8, 8],
-			"rotation": {"angle": 0, "axis": "y", "origin": [1, 3, 8]},
 			"faces": {
 				"north": {"uv": [9, 5, 3, 10], "texture": "#0"},
 				"south": {"uv": [3, 5, 9, 10], "texture": "#0"}
@@ -106,7 +100,6 @@
 		{
 			"from": [1, 8, 6],
 			"to": [5, 9, 10],
-			"rotation": {"angle": 0, "axis": "y", "origin": [1, 8, 6]},
 			"faces": {
 				"north": {"uv": [6, 11, 10, 12], "texture": "#0"},
 				"east": {"uv": [6, 11, 10, 12], "texture": "#0"},
@@ -119,7 +112,6 @@
 		{
 			"from": [2, 9, 7],
 			"to": [4, 14, 9],
-			"rotation": {"angle": 0, "axis": "y", "origin": [2, 9, 7]},
 			"faces": {
 				"north": {"uv": [0, 8, 2, 13], "texture": "#candle"},
 				"east": {"uv": [0, 8, 2, 13], "texture": "#candle"},

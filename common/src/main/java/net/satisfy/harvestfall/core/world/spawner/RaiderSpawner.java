@@ -41,11 +41,12 @@ import java.util.List;
 import java.util.UUID;
 
 public final class RaiderSpawner {
-    private static final double PATROL_CHANCE = 0.75D;
-    private static final double AMBUSH_CHANCE = 0.5D;
+    private static final double PATROL_CHANCE = 0.3075D;
+    private static final double NIGHT_PATROL_CHANCE = 0.41D;
+    private static final double AMBUSH_CHANCE = 0.205D;
     private static final double HOMESTEAD_CHANCE = 0.5D;
-    private static final double PROWLER_CHANCE = 0.45D;
-    private static final double NIGHT_PROWLER_CHANCE = 0.6D;
+    private static final double PROWLER_CHANCE = 0.1845D;
+    private static final double NIGHT_PROWLER_CHANCE = 0.246D;
     private static final double PROWLER_RANGE = 32.0D;
     private static final int PROWLER_MAX_DISTANCE = 48;
     private static final double HOMESTEAD_RANGE = 48.0D;
@@ -96,7 +97,7 @@ public final class RaiderSpawner {
                 continue;
             }
             RandomSource random = level.getRandom();
-            if (PlatformHelper.isRaiderPatrolsEnabled() && (night || random.nextDouble() < PATROL_CHANCE)) {
+            if (PlatformHelper.isRaiderPatrolsEnabled() && random.nextDouble() < (night ? NIGHT_PATROL_CHANCE : PATROL_CHANCE)) {
                 spawnPatrol(level, player, random);
             }
             if (PlatformHelper.isRaiderAmbushesEnabled() && random.nextDouble() < AMBUSH_CHANCE) {

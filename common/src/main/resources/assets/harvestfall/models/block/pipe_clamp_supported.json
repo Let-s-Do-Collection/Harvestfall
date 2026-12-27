@@ -65,7 +65,6 @@
 		{
 			"from": [4, 2, 7],
 			"to": [12, 4, 9],
-			"rotation": {"angle": 0, "axis": "y", "origin": [0, 2, 0]},
 			"faces": {
 				"north": {"uv": [6, 2, 14, 4], "texture": "#1"},
 				"south": {"uv": [6, 2, 14, 4], "texture": "#1"},

@@ -14,15 +14,6 @@
         2,
         16
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          16,
-          0,
-          0
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
@@ -125,15 +116,6 @@
         16,
         16
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          0,
-          2,
-          0
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
@@ -194,15 +176,6 @@
         16,
         15.975
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          15.975,
-          8,
-          0.025
-        ]
-      },
       "faces": {
         "north": {
           "uv": [

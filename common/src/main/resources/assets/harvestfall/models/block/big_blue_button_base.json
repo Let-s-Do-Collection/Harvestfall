@@ -16,15 +16,6 @@
         10.5,
         16
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          2.5,
-          5.5,
-          11
-        ]
-      },
       "faces": {
         "north": {
           "uv": [

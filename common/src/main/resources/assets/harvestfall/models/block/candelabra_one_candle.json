@@ -18,15 +18,6 @@
         4,
         9
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          7,
-          0,
-          7
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
@@ -95,15 +86,6 @@
         5,
         10
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          6,
-          4,
-          6
-        ]
-      },
       "faces": {
         "north": {
           "uv": [
@@ -172,15 +154,6 @@
         10,
         9
       ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          7,
-          5,
-          7
-        ]
-      },
       "faces": {
         "north": {
           "uv": [

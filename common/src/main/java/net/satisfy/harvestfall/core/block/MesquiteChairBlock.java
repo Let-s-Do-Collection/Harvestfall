@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class MesquiteChairBlock extends ChairBlock {
     public MesquiteChairBlock(Properties properties) {
-        super(properties);
+        super(properties, -0.2);
     }
 
     @Override
