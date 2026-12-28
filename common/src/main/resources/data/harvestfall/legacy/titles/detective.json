@@ -1,0 +1,13 @@
+{
+  "id": "harvestfall_detective",
+  "translation_key": "title.harvestfall.detective",
+  "category": "exploration",
+  "icon": "harvestfall:weathered_clue",
+  "rarity": "uncommon",
+  "placement": "prefix",
+  "display_priority": 115,
+  "trigger": {
+    "type": "advancement",
+    "id": "harvestfall:harvestfall/root"
+  }
+}

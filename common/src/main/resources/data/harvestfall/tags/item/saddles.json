@@ -1,0 +1,7 @@
+{
+  "values": [
+    "minecraft:saddle",
+    { "id": "griffins:griffin_saddle", "required": false },
+    { "id": "griffins:double_saddle", "required": false }
+  ]
+}

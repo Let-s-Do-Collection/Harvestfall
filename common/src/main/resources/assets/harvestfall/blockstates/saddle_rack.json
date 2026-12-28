@@ -1,33 +1,93 @@
 {
   "variants": {
-    "facing=north,saddled=false": {
+    "facing=north,look=saddle,saddled=false": {
       "model": "harvestfall:block/saddle_rack"
     },
-    "facing=north,saddled=true": {
+    "facing=north,look=saddle,saddled=true": {
       "model": "harvestfall:block/saddle_rack_saddled"
     },
-    "facing=east,saddled=false": {
+    "facing=north,look=griffin,saddled=false": {
+      "model": "harvestfall:block/saddle_rack"
+    },
+    "facing=north,look=griffin,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled_griffin"
+    },
+    "facing=north,look=double,saddled=false": {
+      "model": "harvestfall:block/saddle_rack"
+    },
+    "facing=north,look=double,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled_double"
+    },
+    "facing=east,look=saddle,saddled=false": {
       "model": "harvestfall:block/saddle_rack",
       "y": 90
     },
-    "facing=east,saddled=true": {
+    "facing=east,look=saddle,saddled=true": {
       "model": "harvestfall:block/saddle_rack_saddled",
       "y": 90
     },
-    "facing=south,saddled=false": {
+    "facing=east,look=griffin,saddled=false": {
+      "model": "harvestfall:block/saddle_rack",
+      "y": 90
+    },
+    "facing=east,look=griffin,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled_griffin",
+      "y": 90
+    },
+    "facing=east,look=double,saddled=false": {
+      "model": "harvestfall:block/saddle_rack",
+      "y": 90
+    },
+    "facing=east,look=double,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled_double",
+      "y": 90
+    },
+    "facing=south,look=saddle,saddled=false": {
       "model": "harvestfall:block/saddle_rack",
       "y": 180
     },
-    "facing=south,saddled=true": {
+    "facing=south,look=saddle,saddled=true": {
       "model": "harvestfall:block/saddle_rack_saddled",
       "y": 180
     },
-    "facing=west,saddled=false": {
+    "facing=south,look=griffin,saddled=false": {
+      "model": "harvestfall:block/saddle_rack",
+      "y": 180
+    },
+    "facing=south,look=griffin,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled_griffin",
+      "y": 180
+    },
+    "facing=south,look=double,saddled=false": {
+      "model": "harvestfall:block/saddle_rack",
+      "y": 180
+    },
+    "facing=south,look=double,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled_double",
+      "y": 180
+    },
+    "facing=west,look=saddle,saddled=false": {
       "model": "harvestfall:block/saddle_rack",
       "y": 270
     },
-    "facing=west,saddled=true": {
+    "facing=west,look=saddle,saddled=true": {
       "model": "harvestfall:block/saddle_rack_saddled",
+      "y": 270
+    },
+    "facing=west,look=griffin,saddled=false": {
+      "model": "harvestfall:block/saddle_rack",
+      "y": 270
+    },
+    "facing=west,look=griffin,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled_griffin",
+      "y": 270
+    },
+    "facing=west,look=double,saddled=false": {
+      "model": "harvestfall:block/saddle_rack",
+      "y": 270
+    },
+    "facing=west,look=double,saddled=true": {
+      "model": "harvestfall:block/saddle_rack_saddled_double",
       "y": 270
     }
   }

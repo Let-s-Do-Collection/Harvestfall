@@ -25,6 +25,7 @@ import net.satisfy.harvestfall.core.block.entity.WardBeaconBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.DiscoBallBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.ShutterBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.SlidingWindowBlockEntity;
+import net.satisfy.harvestfall.core.block.entity.SaddleRackBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.WindowsillLedgeBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.SlidingBarnDoorBlockEntity;
 import net.satisfy.harvestfall.core.block.entity.SlidingGlassDoorBlockEntity;
@@ -91,6 +92,7 @@ public class EntityTypeRegistry {
     public static final RegistrySupplier<BlockEntityType<TransformerBlockEntity>> TRANSFORMER = registerBlockEntity("transformer", () -> BlockEntityType.Builder.of(TransformerBlockEntity::new, ObjectRegistry.TRANSFORMER.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<DiscoBallBlockEntity>> DISCO_BALL = registerBlockEntity("disco_ball", () -> BlockEntityType.Builder.of(DiscoBallBlockEntity::new, ObjectRegistry.DISCO_BALL.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<SlidingGlassDoorBlockEntity>> SLIDING_GLASS_DOOR = registerBlockEntity("sliding_glass_door", () -> BlockEntityType.Builder.of(SlidingGlassDoorBlockEntity::new, ObjectRegistry.SLIDING_GLASS_DOOR.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<SaddleRackBlockEntity>> SADDLE_RACK = registerBlockEntity("saddle_rack", () -> BlockEntityType.Builder.of(SaddleRackBlockEntity::new, ObjectRegistry.SADDLE_RACK.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<WindowsillLedgeBlockEntity>> WINDOWSILL_LEDGE = registerBlockEntity("windowsill_ledge", () -> BlockEntityType.Builder.of(WindowsillLedgeBlockEntity::new, ObjectRegistry.WINDOWSILL_LEDGE.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<SlidingWindowBlockEntity>> SLIDING_WINDOW = registerBlockEntity("sliding_window", () -> BlockEntityType.Builder.of(SlidingWindowBlockEntity::new, ObjectRegistry.MESQUITE_WINDOW_PANE.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<ShutterBlockEntity>> SHUTTER = registerBlockEntity("shutter", () -> BlockEntityType.Builder.of(ShutterBlockEntity::new, ObjectRegistry.MESQUITE_SHUTTER.get()).build(null));

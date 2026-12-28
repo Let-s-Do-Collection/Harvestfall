@@ -3,8 +3,6 @@ package net.satisfy.harvestfall.client.gui.overlay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -28,7 +26,7 @@ public class SaddleRackInfoProvider implements BlockInfoProvider {
             sections.add(InfoSection.title(Component.translatable("hud.harvestfall.saddle_rack.hint_put").withStyle(ChatFormatting.GRAY)));
             return sections;
         }
-        sections.add(InfoSection.icons(Component.translatable("hud.harvestfall.saddle_rack.on_saddle_rack"), List.of(new ItemStack(Items.SADDLE)), InfoSection.ROW_COLUMNS).withDecorations());
+        sections.add(InfoSection.icons(Component.translatable("hud.harvestfall.saddle_rack.on_saddle_rack"), List.of(SaddleRackBlock.getSaddle(level, pos)), InfoSection.ROW_COLUMNS).withDecorations());
         sections.add(InfoSection.title(Component.translatable("hud.harvestfall.saddle_rack.hint_take").withStyle(ChatFormatting.GRAY)));
         return sections;
     }
