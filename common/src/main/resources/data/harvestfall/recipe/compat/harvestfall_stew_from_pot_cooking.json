@@ -23,7 +23,7 @@
     "id": "harvestfall:harvestfall_stew",
     "count": 1
   },
-  "requiresLearning": false,
+  "requiresLearning": true,
   "experience": 0.35,
   "fabric:load_conditions": [
     {

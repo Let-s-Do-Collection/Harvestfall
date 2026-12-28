@@ -29,6 +29,7 @@ import net.satisfy.harvestfall.core.item.BatteredHorseArmorItem;
 import net.satisfy.harvestfall.core.item.BatteredAxeItem;
 import net.satisfy.harvestfall.core.item.ChampagneBottleItem;
 import net.satisfy.harvestfall.core.item.HarvestfallStewItem;
+import net.satisfy.harvestfall.core.item.StewRecipeItem;
 import net.satisfy.harvestfall.core.item.RunestoneItem;
 import net.satisfy.harvestfall.core.item.TruesightGogglesItem;
 import net.satisfy.harvestfall.core.item.ClueItem;
@@ -269,6 +270,7 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Item> DUST_CHARGE = registerItem("dust_charge", () -> new DustChargeItem(getSettings()));
     public static final RegistrySupplier<Item> DUST_DEVIL_SPAWN_EGG = registerItem("dust_devil_spawn_egg", () -> new ArchitecturySpawnEggItem(EntityTypeRegistry.DUST_DEVIL, -1, -1, getSettings()));
     public static final RegistrySupplier<Item> HARVESTFALL_STEW = registerItem("harvestfall_stew", () -> new HarvestfallStewItem(getSettings().food(new FoodProperties.Builder().nutrition(PlatformHelper.getHarvestfallStewNutrition()).saturationModifier((float) PlatformHelper.getHarvestfallStewSaturation()).build())));
+    public static final RegistrySupplier<Item> HARVESTFALL_STEW_RECIPE = registerItem("harvestfall_stew_recipe", () -> new StewRecipeItem(getSettings().stacksTo(1)));
     public static final RegistrySupplier<Item> CHAMPAGNE_BOTTLE = registerItem("champagne_bottle", () -> new ChampagneBottleItem(getSettings().stacksTo(16)));
     public static final RegistrySupplier<Item> MUSIC_DISC_BASSAGEDDON = registerItem("music_disc_bassageddon", () -> new Item(getSettings().stacksTo(1).jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG, Harvestfall.identifier("bassageddon")))));
     public static final RegistrySupplier<Item> MUSIC_DISC_BAD_OMEN = registerItem("music_disc_bad_omen", () -> new Item(getSettings().stacksTo(1).jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG, Harvestfall.identifier("bad_omen")))));

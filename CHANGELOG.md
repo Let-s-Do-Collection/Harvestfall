@@ -1,3 +1,20 @@
+[1.0.1]
+
+**Added**
+* The Saddle Rack now also holds the Griffin Saddle and Double Saddle from Griffins
+* New Title if you have Legacy installed: Detective. Awarded to players finding the HarvestFall Biome
+* If Smoker is installed, the Weathered Smokehouse can be used as a Smoker
+
+**Changed**
+* Raider patrols, ambushes and prowlers show up less often
+
+**Fixed**
+* You no longer sit too high on the Mesquite Chair
+* Fixed the look of connected desks
+* The Weathered Smokehouse now counts as a Smoker, so villagers can use it to become Butchers
+
+***
+
 [1.0.0]
 
 **Initial Release**

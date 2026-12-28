@@ -1,5 +1,7 @@
 package net.satisfy.harvestfall.core.registry;
 
+import net.satisfy.harvestfall.core.item.StewRecipeItem;
+import dev.architectury.platform.Platform;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.HolderLookup;
@@ -208,6 +210,9 @@ public class TabRegistry {
 
         output.accept(ObjectRegistry.SETTLERS_BOWL.get());
         output.accept(ObjectRegistry.HARVESTFALL_STEW.get());
+        if (Platform.isModLoaded(StewRecipeItem.REQUIRED_MOD)) {
+            output.accept(ObjectRegistry.HARVESTFALL_STEW_RECIPE.get());
+        }
         output.accept(ObjectRegistry.CHAMPAGNE_BOTTLE.get());
         
         output.accept(ObjectRegistry.REAVERS_MARK.get());
