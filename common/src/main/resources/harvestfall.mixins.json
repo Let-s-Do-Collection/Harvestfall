@@ -30,7 +30,8 @@
     "BlockStateSignalMixin",
     "RedStoneWireBlockMixin",
     "LevelChunkMixin",
-    "ChestBlockEntityMixin"
+    "ChestBlockEntityMixin",
+    "PoiTypesMixin"
   ],
   "server": [],
   "injectors": {
