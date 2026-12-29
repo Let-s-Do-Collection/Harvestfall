@@ -49,6 +49,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Locale;
 
 public class RailingBlock extends Block implements SimpleWaterloggedBlock {
     public static final MapCodec<RailingBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(BlockState.CODEC.fieldOf("base_state").forGetter(b -> b.baseState), propertiesCodec()).apply(i, RailingBlock::new));
@@ -394,7 +395,7 @@ public class RailingBlock extends Block implements SimpleWaterloggedBlock {
         FULL, HALF, QUARTER, NO_HANDLE;
 
         public @NotNull String getSerializedName() {
-            return name().toLowerCase();
+            return name().toLowerCase(Locale.ROOT);
         }
     }
 

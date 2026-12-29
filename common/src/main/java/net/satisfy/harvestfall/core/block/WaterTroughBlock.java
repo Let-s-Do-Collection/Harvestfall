@@ -47,6 +47,8 @@ import net.satisfy.harvestfall.core.block.entity.WaterTroughBlockEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
+
 public class WaterTroughBlock extends BaseEntityBlock {
     public static final MapCodec<WaterTroughBlock> CODEC = simpleCodec(WaterTroughBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -246,7 +248,7 @@ public class WaterTroughBlock extends BaseEntityBlock {
 
         @Override
         public @NotNull String getSerializedName() {
-            return name().toLowerCase();
+            return name().toLowerCase(Locale.ROOT);
         }
     }
 }

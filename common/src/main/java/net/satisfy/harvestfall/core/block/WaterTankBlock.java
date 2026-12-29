@@ -51,6 +51,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 public class WaterTankBlock extends BaseEntityBlock {
@@ -460,7 +461,7 @@ public class WaterTankBlock extends BaseEntityBlock {
 
         @Override
         public @NotNull String getSerializedName() {
-            return name().toLowerCase();
+            return name().toLowerCase(Locale.ROOT);
         }
     }
 }

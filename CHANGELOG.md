@@ -1,3 +1,10 @@
+[1.0.2]
+
+**Fixed**
+* Fixed a crash when your game language is set to turkish
+
+***
+
 [1.0.1]
 
 **Added**
