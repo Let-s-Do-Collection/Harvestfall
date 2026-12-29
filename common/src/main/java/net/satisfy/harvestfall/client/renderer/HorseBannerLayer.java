@@ -26,16 +26,12 @@ import org.jetbrains.annotations.NotNull;
 public class HorseBannerLayer<T extends AbstractHorse, M extends HorseModel<T>> extends RenderLayer<T, M> {
     private static final ResourceLocation FLAG_TEXTURE = Harvestfall.identifier("textures/banner/battered_banner.png");
     private static final float SCALE = 0.66F;
-    private final ModelPart flag;
-    private final ModelPart pole;
-    private final ModelPart bar;
+    private final EntityModelSet models;
+    private ModelPart banner;
 
     public HorseBannerLayer(RenderLayerParent<T, M> parent, EntityModelSet models) {
         super(parent);
-        ModelPart root = models.bakeLayer(BatteredBannerRenderer.LAYER_LOCATION);
-        this.flag = root.getChild(BatteredBannerRenderer.FLAG);
-        this.pole = root.getChild(BatteredBannerRenderer.POLE);
-        this.bar = root.getChild(BatteredBannerRenderer.BAR);
+        this.models = models;
     }
 
     @Override
@@ -43,18 +39,22 @@ public class HorseBannerLayer<T extends AbstractHorse, M extends HorseModel<T>> 
         if (horse.isInvisible() || !horse.getBodyArmorItem().is(ObjectRegistry.BATTERED_HORSE_ARMOR.get())) {
             return;
         }
+        if (this.banner == null) {
+            this.banner = this.models.bakeLayer(BatteredBannerRenderer.LAYER_LOCATION);
+        }
+        ModelPart flag = this.banner.getChild(BatteredBannerRenderer.FLAG);
         poseStack.pushPose();
         ((HorseModelAccessor) this.getParentModel()).harvestfall$getBody().translateAndRotate(poseStack);
         poseStack.translate(0.0F, (-8.0F - 12.0F * SCALE) / 16.0F, 3.0F / 16.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(SCALE, SCALE, SCALE);
         VertexConsumer base = ModelBakery.BANNER_BASE.buffer(buffer, RenderType::entitySolid);
-        this.pole.render(poseStack, base, packedLight, OverlayTexture.NO_OVERLAY);
-        this.bar.render(poseStack, base, packedLight, OverlayTexture.NO_OVERLAY);
+        this.banner.getChild(BatteredBannerRenderer.POLE).render(poseStack, base, packedLight, OverlayTexture.NO_OVERLAY);
+        this.banner.getChild(BatteredBannerRenderer.BAR).render(poseStack, base, packedLight, OverlayTexture.NO_OVERLAY);
         float wave = (horse.getId() * 7 + ageInTicks) / 100.0F;
-        this.flag.y = -32.0F;
-        this.flag.xRot = (-0.0125F + 0.01F * Mth.cos(Mth.TWO_PI * wave)) * Mth.PI - limbSwingAmount * 0.35F;
-        this.flag.render(poseStack, buffer.getBuffer(RenderType.entitySolid(FLAG_TEXTURE)), packedLight, OverlayTexture.NO_OVERLAY);
+        flag.y = -32.0F;
+        flag.xRot = (-0.0125F + 0.01F * Mth.cos(Mth.TWO_PI * wave)) * Mth.PI - limbSwingAmount * 0.35F;
+        flag.render(poseStack, buffer.getBuffer(RenderType.entitySolid(FLAG_TEXTURE)), packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }
 }

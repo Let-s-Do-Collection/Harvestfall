@@ -1,3 +1,10 @@
+[1.0.3]
+
+**Fixed**
+* Possible crash related to Horse Armor 
+
+***
+
 [1.0.2]
 
 **Fixed**
