@@ -17,6 +17,7 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.satisfy.harvestfall.core.world.biome.HarvestfallRegionBiomes;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallRegionRouter;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallRegionSource;
 import net.satisfy.harvestfall.core.world.biome.HarvestfallRegions;
@@ -64,12 +65,14 @@ public abstract class ChunkMapMixin {
         if (level.dimension() != Level.OVERWORLD) {
             return;
         }
+        BiomeSource source = generator().getBiomeSource();
+        if (!(source instanceof HarvestfallRegionSource regionSource)) {
+            HarvestfallRegions.setProbe(null);
+            return;
+        }
+        regionSource.harvestfall$markRegionSource();
         if (generator() instanceof NoiseBasedChunkGenerator) {
             ((HarvestfallRegionRouter) (Object) randomState).harvestfall$flattenRegions();
-        }
-        BiomeSource source = generator().getBiomeSource();
-        if (source instanceof HarvestfallRegionSource regionSource) {
-            regionSource.harvestfall$markRegionSource();
         }
         Climate.Sampler sampler = randomState.sampler();
         int quartY = QuartPos.fromBlock(HARVESTFALL$SURFACE_Y);
@@ -97,7 +100,7 @@ public abstract class ChunkMapMixin {
                 int quartZ = QuartPos.fromBlock(blockZ);
                 return source instanceof MultiNoiseBiomeSource multiNoise
                         ? multiNoise.getNoiseBiome(sampler.sample(quartX, quartY, quartZ))
-                        : source.getNoiseBiome(quartX, quartY, quartZ, sampler);
+                        : HarvestfallRegionBiomes.withoutRegions(() -> source.getNoiseBiome(quartX, quartY, quartZ, sampler));
             }
         });
     }

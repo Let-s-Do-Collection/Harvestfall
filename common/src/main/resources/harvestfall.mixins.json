@@ -19,6 +19,7 @@
     "worldgen.RandomStateMixin",
     "worldgen.NoiseBasedChunkGeneratorMixin",
     "worldgen.ChunkMapMixin",
+    "worldgen.BlueprintBiomeSourceMixin",
     "worldgen.StructureStartMixin",
     "MobAccessor",
     "PlayerMixin",
